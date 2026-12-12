@@ -47,11 +47,11 @@ const ru: Dictionary = {
   'account.title': 'Аккаунты',
   'account.close': 'Закрыть',
   'account.microsoft': 'Войти через Microsoft',
-  'account.offlineHint': 'Тестовый режим: офлайн-аккаунт (только одиночная игра)',
+  'account.offlineHint': 'Только имя, без пароля. Работает только на серверах без входа через Microsoft.',
   'account.namePlaceholder': 'Имя игрока',
   'account.add': 'Добавить',
   'account.typeMicrosoft': 'Аккаунт Microsoft',
-  'account.typeOffline': 'Офлайн (тест)',
+  'account.typeOffline': 'Аккаунт LOW',
   'account.remove': 'Удалить',
   'account.loggedIn': 'Вход выполнен!',
 

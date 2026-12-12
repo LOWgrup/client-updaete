@@ -36,6 +36,7 @@ import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 //#if MC < 1.20
 //$$ import com.mojang.blaze3d.vertex.PoseStack;
 //#endif
+import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -96,6 +97,7 @@ public class EzClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(EzClient::onTick);
 		ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
 			if (Modules.DISCORD.enabled()) DiscordPresence.start();
+			maximizeWindow(client);
 			CosmeticsManager.start();
 			DevScreenshots.startIfRequested();
 		});
@@ -103,6 +105,16 @@ public class EzClient implements ClientModInitializer {
 			DiscordPresence.stop();
 			Modules.save();
 		});
+	}
+
+	/** Fenster im Fenstermodus maximieren (nicht Vollbild): Minecraft füllt den Bildschirm bis zur Taskleiste. */
+	private static void maximizeWindow(Minecraft client) {
+		//#if MC >= 1.21.11
+		long handle = client.getWindow().handle();
+		//#else
+		//$$ long handle = client.getWindow().getWindow();
+		//#endif
+		GLFW.glfwMaximizeWindow(handle);
 	}
 
 	private static void onTick(Minecraft mc) {

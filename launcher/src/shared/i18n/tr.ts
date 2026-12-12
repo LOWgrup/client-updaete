@@ -47,11 +47,11 @@ const tr: Dictionary = {
   'account.title': 'Hesaplar',
   'account.close': 'Kapat',
   'account.microsoft': 'Microsoft ile giriş yap',
-  'account.offlineHint': 'Test modu: çevrimdışı hesap (yalnızca tek oyunculu)',
+  'account.offlineHint': 'Sadece isim, şifre yok. Yalnızca orijinal Minecraft hesabı istemeyen sunucularda çalışır.',
   'account.namePlaceholder': 'Oyuncu adı',
   'account.add': 'Ekle',
   'account.typeMicrosoft': 'Microsoft hesabı',
-  'account.typeOffline': 'Çevrimdışı (test)',
+  'account.typeOffline': 'LOW Hesabı',
   'account.remove': 'Kaldır',
   'account.loggedIn': 'Giriş yapıldı!',
 

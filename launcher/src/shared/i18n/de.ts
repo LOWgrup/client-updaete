@@ -47,11 +47,11 @@ const de: Dictionary = {
   'account.title': 'Accounts',
   'account.close': 'Schließen',
   'account.microsoft': 'Mit Microsoft anmelden',
-  'account.offlineHint': 'Testmodus: Offline-Account (nur Einzelspieler)',
+  'account.offlineHint': 'Nur Name, kein Passwort. Funktioniert nur auf Servern ohne Microsoft-Anmeldung.',
   'account.namePlaceholder': 'Spielername',
   'account.add': 'Hinzufügen',
   'account.typeMicrosoft': 'Microsoft-Account',
-  'account.typeOffline': 'Offline (Test)',
+  'account.typeOffline': 'LOW-Konto',
   'account.remove': 'Entfernen',
   'account.loggedIn': 'Angemeldet!',
 

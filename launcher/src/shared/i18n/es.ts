@@ -47,11 +47,11 @@ const es: Dictionary = {
   'account.title': 'Cuentas',
   'account.close': 'Cerrar',
   'account.microsoft': 'Iniciar sesión con Microsoft',
-  'account.offlineHint': 'Modo de prueba: cuenta sin conexión (solo un jugador)',
+  'account.offlineHint': 'Solo nombre, sin contraseña. Funciona solo en servidores sin inicio de sesión de Microsoft.',
   'account.namePlaceholder': 'Nombre de jugador',
   'account.add': 'Añadir',
   'account.typeMicrosoft': 'Cuenta de Microsoft',
-  'account.typeOffline': 'Sin conexión (prueba)',
+  'account.typeOffline': 'Cuenta LOW',
   'account.remove': 'Eliminar',
   'account.loggedIn': '¡Sesión iniciada!',
 

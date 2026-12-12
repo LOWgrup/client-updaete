@@ -1,4 +1,4 @@
-// Account-Verwaltung: Microsoft-Login mit Gerätecode, Token-Erneuerung, Offline-Accounts (nur Dev).
+// Account-Verwaltung: Microsoft-Login mit Gerätecode, Token-Erneuerung, LOW-Accounts (offline, nur Name).
 import { randomUUID } from 'node:crypto';
 import { shell, type BrowserWindow } from 'electron';
 import { LocalizedError } from '../shared/i18n';
@@ -13,14 +13,14 @@ import {
   type MinecraftSession,
 } from '../core/microsoft';
 import { MS_CLIENT_ID } from './constants';
-import { DEV_MODE, getAccountsFile, protect, saveAccountsFile, unprotect, type StoredAccount } from './store';
+import { getAccountsFile, protect, saveAccountsFile, unprotect, type StoredAccount } from './store';
 
 export function accountsState(): AccountsState {
   const file = getAccountsFile();
   return {
     accounts: file.accounts.map(({ id, type, name, uuid }) => ({ id, type, name, uuid })),
     selectedId: file.selectedId,
-    offlineAllowed: DEV_MODE,
+    offlineAllowed: true,
   };
 }
 
@@ -82,7 +82,6 @@ export function cancelMicrosoftLogin(): void {
 }
 
 export function addOffline(name: string): AccountsState {
-  if (!DEV_MODE) throw new LocalizedError('error.offlineDevOnly');
   if (!/^[A-Za-z0-9_]{3,16}$/.test(name)) throw new LocalizedError('error.invalidName');
   saveAccountsFile((file) => {
     const id = randomUUID();
@@ -129,7 +128,6 @@ export async function launchAccount(): Promise<LaunchAccount> {
   const account = selectedAccount();
   if (!account) throw new LocalizedError('error.notLoggedIn');
   if (account.type === 'offline') {
-    if (!DEV_MODE) throw new LocalizedError('error.offlineDevOnly');
     return { name: account.name, uuid: account.uuid, accessToken: '0', xuid: '0', userType: 'legacy' };
   }
   const accessToken = await validMinecraftToken(account);

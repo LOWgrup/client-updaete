@@ -47,11 +47,11 @@ const fr: Dictionary = {
   'account.title': 'Comptes',
   'account.close': 'Fermer',
   'account.microsoft': 'Se connecter avec Microsoft',
-  'account.offlineHint': 'Mode test : compte hors ligne (solo uniquement)',
+  'account.offlineHint': 'Pseudo seulement, sans mot de passe. Fonctionne uniquement sur les serveurs sans connexion Microsoft.',
   'account.namePlaceholder': 'Pseudo',
   'account.add': 'Ajouter',
   'account.typeMicrosoft': 'Compte Microsoft',
-  'account.typeOffline': 'Hors ligne (test)',
+  'account.typeOffline': 'Compte LOW',
   'account.remove': 'Supprimer',
   'account.loggedIn': 'Connecté !',
 

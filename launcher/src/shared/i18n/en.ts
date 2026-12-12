@@ -46,11 +46,11 @@ const en = {
   'account.title': 'Accounts',
   'account.close': 'Close',
   'account.microsoft': 'Sign in with Microsoft',
-  'account.offlineHint': 'Test mode: offline account (singleplayer only)',
+  'account.offlineHint': 'Name only, no password. Works only on servers that allow logins without a Microsoft account.',
   'account.namePlaceholder': 'Player name',
   'account.add': 'Add',
   'account.typeMicrosoft': 'Microsoft account',
-  'account.typeOffline': 'Offline (test)',
+  'account.typeOffline': 'LOW Account',
   'account.remove': 'Remove',
   'account.loggedIn': 'Signed in!',
 

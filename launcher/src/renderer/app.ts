@@ -1442,15 +1442,6 @@ async function initSettings(): Promise<void> {
   memory.addEventListener('input', showMemory);
   memory.addEventListener('change', async () => (settings = await ez.saveSettings({ memoryMb: Number(memory.value) })));
 
-  const width = $<HTMLInputElement>('game-width');
-  const height = $<HTMLInputElement>('game-height');
-  width.value = settings.gameWidth ? String(settings.gameWidth) : '';
-  height.value = settings.gameHeight ? String(settings.gameHeight) : '';
-  const saveSize = async () => {
-    settings = await ez.saveSettings({ gameWidth: Number(width.value) || null, gameHeight: Number(height.value) || null });
-  };
-  width.addEventListener('change', saveSize);
-  height.addEventListener('change', saveSize);
 
   const api = $<HTMLInputElement>('api-url');
   api.value = settings.apiUrl;
