@@ -1,4 +1,4 @@
-// Account-Verwaltung: Microsoft-Login mit Gerätecode, Token-Erneuerung, Offline-Accounts (nur Dev).
+// Account-Verwaltung: Microsoft-Login mit Gerätecode, Token-Erneuerung, LOW-Accounts (offline, nur Name).
 import { randomUUID } from 'node:crypto';
 import { shell, type BrowserWindow } from 'electron';
 import { LocalizedError } from '../shared/i18n';
@@ -81,15 +81,9 @@ export function cancelMicrosoftLogin(): void {
   loginAttempt?.abort();
 }
 
-/** Low Giriş: nur ein Name, kein Passwort. Ist der Name schon da, wird dieser Account gewählt statt einen neuen anzulegen. */
 export function addOffline(name: string): AccountsState {
   if (!/^[A-Za-z0-9_]{3,16}$/.test(name)) throw new LocalizedError('error.invalidName');
   saveAccountsFile((file) => {
-    const existing = file.accounts.find((a) => a.type === 'offline' && a.name === name);
-    if (existing) {
-      file.selectedId = existing.id;
-      return;
-    }
     const id = randomUUID();
     file.accounts.push({ id, type: 'offline', name, uuid: offlineUuid(name) });
     file.selectedId = id;

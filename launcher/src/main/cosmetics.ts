@@ -67,11 +67,7 @@ async function authHeaders(): Promise<Record<string, string>> {
 }
 
 export async function cosmeticsState(): Promise<CosmeticsState> {
-  // Low Giriş: keine Kozmetik – deshalb wird nicht einmal der Kozmetik-Server gefragt
-  if (selectedAccount()?.type === 'offline') {
-    return { online: true, catalog: [], equipped: NOTHING, customCape: null, error: t('cosmetics.lowGirisLocked'), locked: true };
-  }
-  if (!api()) return { online: false, catalog: [], equipped: NOTHING, customCape: null, error: t('cosmetics.noServer'), locked: false };
+  if (!api()) return { online: false, catalog: [], equipped: NOTHING, customCape: null, error: t('cosmetics.noServer') };
   let catalog: Cosmetic[];
   try {
     const list = await fetchJson<CatalogEntry[]>(`${api()}/api/cosmetics`);
@@ -85,11 +81,11 @@ export async function cosmeticsState(): Promise<CosmeticsState> {
       thumbnailUrl: c.thumbnail ? api() + c.thumbnail : null,
     }));
   } catch {
-    return { online: false, catalog: [], equipped: NOTHING, customCape: null, error: t('cosmetics.offline'), locked: false };
+    return { online: false, catalog: [], equipped: NOTHING, customCape: null, error: t('cosmetics.offline') };
   }
 
   const account = selectedAccount();
-  if (!account) return { online: true, catalog, equipped: NOTHING, customCape: null, error: t('cosmetics.loginRequired'), locked: false };
+  if (!account) return { online: true, catalog, equipped: NOTHING, customCape: null, error: t('cosmetics.loginRequired') };
 
   const players = await fetchJson<Record<string, PlayerEntry>>(`${api()}/api/players?uuids=${account.uuid}`).catch(
     () => ({}) as Record<string, PlayerEntry>,
@@ -108,7 +104,8 @@ export async function cosmeticsState(): Promise<CosmeticsState> {
       custom: true,
     });
   }
-  return { online: true, catalog, equipped: { ...NOTHING, ...slots }, customCape, error: null, locked: false };
+  const error = account.type === 'offline' && !DEV_MODE ? t('cosmetics.microsoftOnly') : null;
+  return { online: true, catalog, equipped: { ...NOTHING, ...slots }, customCape, error };
 }
 
 /** 3D-Modell eines Cosmetics (JSON) – über den Hauptprozess, weil die Oberfläche keine fremden Server abfragen darf. */

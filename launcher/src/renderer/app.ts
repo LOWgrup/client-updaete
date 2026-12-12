@@ -14,7 +14,6 @@ import type {
   SearchSort,
   ServerInfo,
   Settings,
-  UpdateStatus,
 } from '../shared/types';
 import { averageColor, buildCapeTexture, canUseAsTemplate, canvasToPng, hasTransparency, looksLikeTemplate, type CapeOptions } from './capeart.js';
 import { Dropdown, type DropdownOption } from './dropdown.js';
@@ -62,7 +61,6 @@ function icon(paths: string): SVGSVGElement {
 const ICON = {
   power: 'M12 3v8|M6.3 7.3a8 8 0 1 0 11.4 0',
   trash: 'M4 7h16|M9 7V4h6v3|M6 7l1 13h10l1-13',
-  lock: 'M6 11h12v9H6z|M8 11V8a4 4 0 0 1 8 0v3',
   globe: 'M3 12h18|M12 3a14 14 0 0 1 0 18|M12 3a14 14 0 0 0 0 18|M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18',
   cube: 'M12 3l8 4.5v9L12 21l-8-4.5v-9z|M12 12l8-4.5|M12 12v9|M12 12L4 7.5',
   cape: 'M8 3h8l2 4-2 14H8L6 7z|M8 3l4 3 4-3',
@@ -110,8 +108,6 @@ let official: OfficialCapesState | null = null;
 let accounts: AccountsState;
 let game: GameState = { running: false };
 let starting = false;
-let installedVersion = '';
-let updateStatus: UpdateStatus | null = null;
 let servers: ServerInfo[] = [];
 
 // ---------- Hintergrund: bewegtes Panorama ----------
@@ -206,7 +202,6 @@ function applyI18n(): void {
     ],
     settings?.launcherBehavior,
   );
-  renderUpdates();
   renderProfilePicker();
   renderPlayButton();
   renderAccounts();
@@ -513,15 +508,7 @@ function playersLine(s: ServerInfo): HTMLElement {
 }
 
 function joinButton(s: ServerInfo): HTMLButtonElement {
-  // Low Giriş: Server mit Pflicht-Mojang-Anmeldung sind gesperrt
-  const locked = s.originalRequired === true;
-  const b = h('button', {
-    type: 'button',
-    className: 'join-button',
-    textContent: locked ? t('servers.lockedJoin') : t('servers.join'),
-    disabled: !s.online || game.running || locked,
-    ...(locked ? { title: t('servers.originalRequired') } : {}),
-  });
+  const b = h('button', { type: 'button', className: 'join-button', textContent: t('servers.join'), disabled: !s.online || game.running });
   b.addEventListener('click', () => void launch(s.address));
   return b;
 }
@@ -559,7 +546,6 @@ function renderServers(): void {
               { className: 'server-info' },
               h('div', { className: 'server-name', textContent: s.name }),
               h('div', { className: 'server-address', textContent: s.address }),
-              s.originalRequired === true ? h('div', { className: 'server-lock' }, icon(ICON.lock), t('servers.originalRequired')) : null,
             ),
             s.featured ? h('span', { className: 'featured-badge', textContent: t('servers.featured') }) : null,
           ),
@@ -681,7 +667,6 @@ $('ms-login').addEventListener('click', async () => {
 
 $('offline-form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  showError($('account-error'), null); // clear the previous message before trying again
   try {
     accounts = await ez.addOffline($<HTMLInputElement>('offline-name').value.trim());
     $<HTMLInputElement>('offline-name').value = '';
@@ -997,8 +982,6 @@ const previewTokens = new WeakMap<PlayerPreview, Record<string, number>>();
 function accountChanged(): void {
   skinVersion++;
   void refreshCosmetics();
-  // Die Server-Sperren hängen vom gewählten Account ab
-  void loadServers(true);
 }
 
 function cosmeticName(c: Cosmetic): string {
@@ -1242,7 +1225,7 @@ function renderCosmetics(): void {
   const upload = slotTab === 'cape' && !query ? [uploadCard()] : [];
   // Pelerinen: Keine, Rastgele, eigener Upload, Minecraft-Pelerinen, dann die LOW-Pelerinen
   const extras = slotTab === 'cape' && !query ? [randomCard(), ...(official?.capes ?? []).map(officialCard)] : [];
-  $('cosmetic-grid').replaceChildren(...(state.online && !state.locked ? [card(null), ...extras, ...upload, ...items.map(card)] : []));
+  $('cosmetic-grid').replaceChildren(...(state.online ? [card(null), ...extras, ...upload, ...items.map(card)] : []));
 }
 
 /** Karte "Cape hochladen" – öffnet den Cape-Editor. */
@@ -1459,15 +1442,6 @@ async function initSettings(): Promise<void> {
   memory.addEventListener('input', showMemory);
   memory.addEventListener('change', async () => (settings = await ez.saveSettings({ memoryMb: Number(memory.value) })));
 
-  const width = $<HTMLInputElement>('game-width');
-  const height = $<HTMLInputElement>('game-height');
-  width.value = settings.gameWidth ? String(settings.gameWidth) : '';
-  height.value = settings.gameHeight ? String(settings.gameHeight) : '';
-  const saveSize = async () => {
-    settings = await ez.saveSettings({ gameWidth: Number(width.value) || null, gameHeight: Number(height.value) || null });
-  };
-  width.addEventListener('change', saveSize);
-  height.addEventListener('change', saveSize);
 
   const api = $<HTMLInputElement>('api-url');
   api.value = settings.apiUrl;
@@ -1480,55 +1454,59 @@ async function initSettings(): Promise<void> {
   });
 
   $('open-data').addEventListener('click', () => ez.openFolder('data'));
+  $('pc-scan').addEventListener('click', () => void runPcScan());
 }
 
-// ---------- Updates ----------
-/** Text for the update state, shown under "Updates" on the settings page. */
-function describeUpdate(s: UpdateStatus): string {
-  switch (s.state) {
-    case 'idle':
-      return t('settings.updatesIdle', { version: installedVersion });
-    case 'dev':
-      return t('settings.updatesDev');
-    case 'checking':
-      return t('settings.updatesChecking');
-    case 'none':
-      return t('settings.updatesNone', { version: installedVersion });
-    case 'available':
-      return t('settings.updatesAvailable', { version: s.version });
-    case 'downloading':
-      return t('settings.updatesDownloading', { version: s.version, percent: s.percent });
-    case 'downloaded':
-      return t('settings.updatesDownloaded', { version: s.version });
-    case 'error':
-      return t('settings.updatesError', { error: s.detail });
-  }
-}
-
-function renderUpdates(): void {
-  const s = updateStatus;
-  const busy = s?.state === 'checking' || s?.state === 'available' || s?.state === 'downloading';
-  $<HTMLButtonElement>('check-updates').disabled = busy;
-  $('updates-icon').classList.toggle('busy', busy);
-  const line = $('update-status');
-  line.textContent = s ? describeUpdate(s) : '';
-  line.classList.toggle('update-error', s?.state === 'error');
-}
-
-$('check-updates').addEventListener('click', async () => {
-  updateStatus = { state: 'checking' };
-  renderUpdates();
+// ---------- PC taraması ----------
+async function runPcScan(): Promise<void> {
+  const button = $<HTMLButtonElement>('pc-scan');
+  const result = $('pc-result');
+  const profileId = modsVersion();
+  if (!profileId) return toast(t('pc.noProfile'));
+  button.disabled = true;
+  button.textContent = t('pc.scanning');
   try {
-    updateStatus = await ez.checkUpdates();
+    const scan = await ez.scanPc(profileId);
+    const gb = (mb: number) => (mb / 1024).toFixed(1);
+    const apply = h('button', { type: 'button', className: 'secondary', textContent: t('pc.apply') });
+    apply.addEventListener('click', async () => {
+      settings = await ez.saveSettings({ memoryMb: scan.recommendedMemoryMb });
+      const memory = $<HTMLInputElement>('memory');
+      memory.value = String(settings.memoryMb);
+      $('memory-value').textContent = `${gb(settings.memoryMb)} GB`;
+      apply.disabled = true;
+    });
+    const rows = scan.mods.map((mod) => {
+      const add = h('button', { type: 'button', className: 'primary-small', disabled: mod.installed, textContent: t(mod.installed ? 'mods.installed' : 'mods.install') });
+      add.addEventListener('click', async () => {
+        add.disabled = true;
+        add.textContent = t('mods.installing');
+        try {
+          await ez.install(profileId, mod.projectId, 'mod');
+          add.textContent = t('mods.installed');
+          toast(t('mods.installedToast', { name: mod.title }));
+        } catch (e) {
+          add.disabled = false;
+          add.textContent = t('mods.install');
+          toast(errorText(e));
+        }
+      });
+      return h('div', { className: 'pc-row' }, h('span', { textContent: mod.title }), add);
+    });
+    result.replaceChildren(
+      h('p', { className: 'muted', textContent: `${scan.cpu} (${scan.threads}) | ${gb(scan.memoryMb)} GB RAM | ${scan.gpu}` }),
+      h('p', { textContent: t(`pc.tier.${scan.tier}` as I18nKey) }),
+      h('div', { className: 'pc-row' }, h('span', { textContent: t('pc.memory', { gb: gb(scan.recommendedMemoryMb) }) }), apply),
+      ...(scan.supported ? rows : [h('p', { className: 'muted', textContent: t('pc.unsupported') })]),
+    );
+    result.hidden = false;
   } catch (e) {
-    updateStatus = { state: 'error', detail: errorText(e) };
+    toast(errorText(e));
+  } finally {
+    button.disabled = false;
+    button.textContent = t('pc.scan');
   }
-  renderUpdates();
-});
-ez.onUpdaterStatus((s) => {
-  updateStatus = s;
-  renderUpdates();
-});
+}
 
 // ---------- Start ----------
 /** Versionsliste laden; ohne Internet (und ohne gemerkte Liste) alle 15 Sekunden neu versuchen. */
@@ -1551,13 +1529,10 @@ async function init(): Promise<void> {
   const info = await ez.appInfo();
   $('app-version').textContent = `LOW CLIENT ${info.version}${info.dev ? ' · Dev' : ''}`;
   $('data-dir').textContent = info.dataDir;
-  installedVersion = info.version;
 
   [settings, accounts, game] = await Promise.all([ez.getSettings(), ez.accounts(), ez.gameState()]);
   lang = settings.language;
   await initSettings();
-  updateStatus = await ez.updaterStatus();
-  renderUpdates();
   void loadPanorama();
 
   await loadVersions();

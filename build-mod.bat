@@ -25,8 +25,8 @@ echo Using Java: %JAVA_HOME%
 cd mod
 for %%f in (versions\*.properties) do (
   echo.
-  echo === Minecraft %%~nf ===
-  call "%~dp0mod\gradlew.bat" build -Pmc=%%~nf
+  echo === Minecraft "%%~nf" ===
+  call "%~dp0mod\gradlew.bat" build "-Pmc=%%~nf"
   if errorlevel 1 goto failed
 )
 cd ..
@@ -34,8 +34,8 @@ cd ..
 cd mod-legacy
 for %%f in (versions\*.properties) do (
   echo.
-  echo === Minecraft %%~nf ===
-  call "%~dp0mod-legacy\gradlew.bat" build -Pmc=%%~nf
+  echo === Minecraft "%%~nf" ===
+  call "%~dp0mod-legacy\gradlew.bat" build "-Pmc=%%~nf"
   if errorlevel 1 goto failed
 )
 cd ..

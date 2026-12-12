@@ -40,7 +40,7 @@ export interface AccountInfo {
 export interface AccountsState {
   accounts: AccountInfo[];
   selectedId: string | null;
-  /** Low Giriş (Offline-Account, nur Name) ist für alle erlaubt. */
+  /** Offline-Accounts sind nur im Entwicklermodus erlaubt. */
   offlineAllowed: boolean;
 }
 
@@ -175,8 +175,6 @@ export interface CosmeticsState {
   customCape: string | null;
   /** Grund (schon übersetzt), warum man gerade nichts auswählen kann. */
   error: string | null;
-  /** Low Giriş: Kozmetik ist für diesen Account gesperrt (keine Auswahl). */
-  locked: boolean;
 }
 
 export interface SkinInfo {
@@ -196,8 +194,6 @@ export interface ServerInfo {
   /** Server-Symbol als data:-URL */
   icon: string | null;
   version: string | null;
-  /** Low Giriş: true = verlangt Mojang-Anmeldung, false = offen, null = nicht geprüft oder unbekannt */
-  originalRequired: boolean | null;
 }
 
 export interface NewsItem {
@@ -217,23 +213,13 @@ export interface AppInfo {
   defaultApiUrl: string;
 }
 
-/** State of the update check, sent from the main process to the UI. */
-export type UpdateStatus =
-  | { state: 'idle' } // no check yet
-  | { state: 'dev' } // npm start: updates are not checked
-  | { state: 'checking' }
-  | { state: 'none' } // already the newest version
-  | { state: 'available'; version: string }
-  | { state: 'downloading'; version: string; percent: number }
-  | { state: 'downloaded'; version: string } // installed when the launcher is closed
-  | { state: 'error'; detail: string };
-
 export interface EzApi {
   appInfo(): Promise<AppInfo>;
   getVersions(): Promise<GameVersion[]>;
   getSettings(): Promise<Settings>;
   saveSettings(patch: Partial<Settings>): Promise<Settings>;
   systemMemoryMb(): Promise<number>;
+  scanPc(profileId: string): Promise<PcScan>;
 
   accounts(): Promise<AccountsState>;
   loginMicrosoft(): Promise<AccountsState>;
@@ -292,10 +278,18 @@ export interface EzApi {
   onProgress(cb: (p: Progress | null) => void): void;
   onGameState(cb: (s: GameState) => void): void;
   onGameLog(cb: (line: string) => void): void;
-  /** Checks for a new version now (button on the settings page). */
-  checkUpdates(): Promise<UpdateStatus>;
-  /** Current state of the update check. */
-  updaterStatus(): Promise<UpdateStatus>;
-  /** Called on every change of the update state. */
-  onUpdaterStatus(cb: (s: UpdateStatus) => void): void;
+}
+
+export type PcTier = 'low' | 'medium' | 'high';
+
+export interface PcScan {
+  cpu: string;
+  threads: number;
+  memoryMb: number;
+  gpu: string;
+  tier: PcTier;
+  recommendedMemoryMb: number;
+  /** Mod önerisi yalnızca Fabric sürümlerinde */
+  supported: boolean;
+  mods: { projectId: string; title: string; installed: boolean }[];
 }
