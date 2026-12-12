@@ -1,0 +1,5 @@
+LOW CLIENT - OTOMATIK GUNCELLEME (GitHub)
+
+main dalina gonderilen her kod degisikligi GitHub Actions ile yeni surum (0.3.N) derler ve Releases bolumune koyar.
+Launcher acilista ve 30 dakikada bir kontrol eder, kullaniciya sorar.
+Durum: https://github.com/LOWgrup/client-updaete/actions
