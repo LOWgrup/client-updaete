@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "low-client-hud",
+  "version": "${version}",
+  "name": "LOW CLIENT HUD",
+  "description": "LOW CLIENT HUD for Minecraft 26.4 Fabric. Client-side HUD modules and editor.",
+  "authors": [
+    "Yokedicibler"
+  ],
+  "contact": {
+    "email": "vientoclient@gmail.com",
+    "sources": "https://github.com/oguzemrehank-rgb/viento-client"
+  },
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "gg.viento.hud.VientoHud"
+    ]
+  },
+  "mixins": [
+    "viento-hud.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.4",
+    "fabric-api": ">=0.169.3",
+    "java": ">=25"
+  }
+}
