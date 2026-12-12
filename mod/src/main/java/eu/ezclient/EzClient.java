@@ -36,7 +36,6 @@ import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 //#if MC < 1.20
 //$$ import com.mojang.blaze3d.vertex.PoseStack;
 //#endif
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -97,7 +96,7 @@ public class EzClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(EzClient::onTick);
 		ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
 			if (Modules.DISCORD.enabled()) DiscordPresence.start();
-			maximizeWindow();
+			maximizeWindow(client);
 			CosmeticsManager.start();
 			DevScreenshots.startIfRequested();
 		});
@@ -108,10 +107,20 @@ public class EzClient implements ClientModInitializer {
 	}
 
 	/** Fenster im Fenstermodus maximieren (nicht Vollbild), damit die Taskleiste sichtbar bleibt. */
-	private static void maximizeWindow() {
-		// Das Hauptfenster ist beim Start der aktuelle GLFW-Kontext (versionsunabhängig, LWJGL 3)
-		long window = GLFW.glfwGetCurrentContext();
-		if (window != 0L) GLFW.glfwMaximizeWindow(window);
+	private static void maximizeWindow(Minecraft client) {
+		//#if MC >= 26.3
+		// Ab 26.3 läuft das Fenster über SDL (wie beim Dateidialog im FilePicker). Über Reflection, damit der Build nicht bricht.
+		try {
+			Object window = client.getClass().getMethod("getWindow").invoke(client);
+			long handle = (Long) window.getClass().getMethod("handle").invoke(window);
+			Class.forName("org.lwjgl.sdl.SDLVideo").getMethod("SDL_MaximizeWindow", long.class).invoke(null, handle);
+		} catch (Throwable ignored) {
+			// Maximieren ist nur Komfort: ohne Erfolg bleibt das Fenster normal
+		}
+		//#else
+		//$$ long window = org.lwjgl.glfw.GLFW.glfwGetCurrentContext();
+		//$$ if (window != 0L) org.lwjgl.glfw.GLFW.glfwMaximizeWindow(window);
+		//#endif
 	}
 
 	private static void onTick(Minecraft mc) {
