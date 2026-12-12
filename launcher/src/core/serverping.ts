@@ -9,6 +9,8 @@ export interface PingResult {
   motd: string;
   icon: string | null;
   version: string | null;
+  /** Protokollnummer laut Status (für den Login-Test); null, wenn der Server keine (gültige) meldet */
+  protocol: number | null;
 }
 
 /** Protokoll 1.8 – darauf antworten praktisch alle Server, auch PvP-Netzwerke mit ViaVersion */
@@ -111,7 +113,7 @@ export async function pingServer(address: string, timeoutMs = 5000): Promise<Pin
     description?: Chat;
     players?: { online?: number; max?: number };
     favicon?: string;
-    version?: { name?: string };
+    version?: { name?: string; protocol?: number };
   };
   return {
     players: status.players?.online ?? 0,
@@ -125,5 +127,58 @@ export async function pingServer(address: string, timeoutMs = 5000): Promise<Pin
       .trim(),
     icon: status.favicon?.startsWith('data:image/') ? status.favicon : null,
     version: status.version?.name?.replace(/§./g, '') ?? null,
+    protocol: status.version?.protocol && status.version.protocol > 0 ? status.version.protocol : null,
   };
+}
+
+/** Ergebnis der Login-Prüfung: 'original' = nur mit Mojang-Anmeldung, 'open' = ohne Mojang möglich, 'unknown' = nicht feststellbar. */
+export type LoginMode = 'original' | 'open' | 'unknown';
+
+/** Login-Start: ab 1.20.2 gehört eine UUID dazu, bei 1.19–1.20.1 ein Flag (hier immer „ohne Zusatzdaten“). */
+function loginStart(name: string, protocol: number): Buffer {
+  if (protocol >= 764) return packet(0x00, mcString(name), Buffer.alloc(16));
+  if (protocol >= 759) return packet(0x00, mcString(name), Buffer.from([0x00]));
+  return packet(0x00, mcString(name));
+}
+
+/**
+ * Prüft, ob ein Server nur Spieler mit Mojang-Anmeldung annimmt (online-mode). Es wird kein echter Account benutzt:
+ * Der Server antwortet auf den Login-Start mit einer Verschlüsselungsanfrage (Paket 0x01), wenn er online-mode ist,
+ * sonst direkt mit Login-Erfolg (0x02) oder Kompression (0x03). Danach wird die Verbindung sofort geschlossen.
+ * https://minecraft.wiki/w/Java_Edition_protocol/Login
+ */
+export async function probeLoginMode(address: string, protocol: number, timeoutMs = 4000): Promise<LoginMode> {
+  const { host, port } = await target(address);
+  return new Promise<LoginMode>((resolve) => {
+    const socket = connect({ host, port });
+    let data = Buffer.alloc(0);
+    const done = (mode: LoginMode) => {
+      socket.destroy();
+      resolve(mode);
+    };
+    socket.setTimeout(timeoutMs, () => done('unknown'));
+    socket.on('error', () => done('unknown'));
+    socket.on('close', () => done('unknown'));
+    socket.on('connect', () => {
+      const portBuf = Buffer.alloc(2);
+      portBuf.writeUInt16BE(port);
+      // Handshake (nächster Zustand 2 = Login), dann Login-Start mit einem neutralen Testnamen
+      socket.write(packet(0x00, varInt(protocol), mcString(host), portBuf, varInt(2)));
+      socket.write(loginStart('LowCheck', protocol));
+    });
+    socket.on('data', (chunk) => {
+      try {
+        data = Buffer.concat([data, chunk]);
+        const length = readVarInt(data, 0);
+        if (!length || data.length < length.size + length.value) return;
+        const id = readVarInt(data, length.size);
+        if (!id) return done('unknown');
+        if (id.value === 0x01) return done('original');
+        if (id.value === 0x02 || id.value === 0x03) return done('open');
+        done('unknown');
+      } catch {
+        done('unknown');
+      }
+    });
+  });
 }

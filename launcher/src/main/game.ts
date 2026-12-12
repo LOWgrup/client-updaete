@@ -11,6 +11,7 @@ import { listGameVersions } from '../core/versions';
 import { launchAccount, selectedAccount } from './accounts';
 import { applyRandomCape, cosmeticsSession } from './cosmetics';
 import { findProfile } from './profiles';
+import { assertCanJoin } from './servers';
 import { apiUrl, CLIENT_MODS_DIR, DATA_DIR, getAccountsFile, getSettings } from './store';
 
 let versionsCache: GameVersion[] | null = null;
@@ -49,6 +50,7 @@ export function killGame(): void {
 
 export async function play(profileId: string, win: BrowserWindow, server: string | null = null): Promise<void> {
   if (child || starting) throw new LocalizedError('error.alreadyRunning');
+  if (server) await assertCanJoin(server);
   const profile = findProfile(profileId);
   starting = true;
   busyProfileId = profile.id;
@@ -67,7 +69,7 @@ export async function play(profileId: string, win: BrowserWindow, server: string
     const info = await versionInfo(version);
     const account = await launchAccount();
     // Zufällige Pelerin: vor dem Start eine neue aus allen eigenen Pelerinen anziehen
-    if (getSettings().randomCape) {
+    if (getSettings().randomCape && account.userType === 'msa') {
       await applyRandomCape().catch((e) => log(`[ezclient] Random cape not changed: ${(e as Error).message}`));
     }
     const minJava = info.ezclient ? await ezclientJava(CLIENT_MODS_DIR, version) : 0;
@@ -91,6 +93,8 @@ export async function play(profileId: string, win: BrowserWindow, server: string
       account,
       clientId: getAccountsFile().clientId,
       memoryMb: profile.memoryMb ?? settings.memoryMb,
+      width: settings.gameWidth,
+      height: settings.gameHeight,
       systemProperties: { 'ezclient.api': apiUrl(), ...(cosmetics ? { 'ezclient.session': cosmetics } : {}) },
       joinServer: server,
     });

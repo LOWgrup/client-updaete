@@ -1,6 +1,6 @@
 // Brücke zwischen Oberfläche und Hauptprozess: nur diese Funktionen sind für die Webseite erreichbar.
 import { contextBridge, ipcRenderer } from 'electron';
-import type { DeviceCodeInfo, EzApi } from '../shared/types';
+import type { DeviceCodeInfo, EzApi, UpdateStatus } from '../shared/types';
 
 const invoke = (channel: string, ...args: unknown[]) => ipcRenderer.invoke(channel, ...args);
 
@@ -10,7 +10,6 @@ const api: EzApi = {
   getSettings: () => invoke('settings:get'),
   saveSettings: (patch) => invoke('settings:save', patch),
   systemMemoryMb: () => invoke('system-memory'),
-  scanPc: (profileId) => invoke('pc-scan', profileId),
 
   accounts: () => invoke('accounts'),
   loginMicrosoft: () => invoke('accounts:microsoft'),
@@ -56,10 +55,13 @@ const api: EzApi = {
   copyText: (text) => invoke('clipboard:write', text),
   openExternal: (url) => invoke('open-external', url),
   windowControl: (action) => ipcRenderer.send('window', action),
+  checkUpdates: () => invoke('updates:check'),
+  updaterStatus: () => invoke('updates:status'),
 
   onProgress: (cb) => void ipcRenderer.on('progress', (_e, p) => cb(p)),
   onGameState: (cb) => void ipcRenderer.on('game-state', (_e, s) => cb(s)),
   onGameLog: (cb) => void ipcRenderer.on('game-log', (_e, line) => cb(line)),
+  onUpdaterStatus: (cb) => void ipcRenderer.on('update-status', (_e, s: UpdateStatus) => cb(s)),
 };
 
 contextBridge.exposeInMainWorld('ez', api);
