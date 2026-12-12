@@ -97,7 +97,7 @@ public class EzClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(EzClient::onTick);
 		ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
 			if (Modules.DISCORD.enabled()) DiscordPresence.start();
-			maximizeWindow(client);
+			maximizeWindow();
 			CosmeticsManager.start();
 			DevScreenshots.startIfRequested();
 		});
@@ -107,14 +107,11 @@ public class EzClient implements ClientModInitializer {
 		});
 	}
 
-	/** Fenster im Fenstermodus maximieren (nicht Vollbild): Minecraft füllt den Bildschirm bis zur Taskleiste. */
-	private static void maximizeWindow(Minecraft client) {
-		//#if MC >= 1.21.11
-		long handle = client.getWindow().handle();
-		//#else
-		//$$ long handle = client.getWindow().getWindow();
-		//#endif
-		GLFW.glfwMaximizeWindow(handle);
+	/** Fenster im Fenstermodus maximieren (nicht Vollbild), damit die Taskleiste sichtbar bleibt. */
+	private static void maximizeWindow() {
+		// Das Hauptfenster ist beim Start der aktuelle GLFW-Kontext (versionsunabhängig, LWJGL 3)
+		long window = GLFW.glfwGetCurrentContext();
+		if (window != 0L) GLFW.glfwMaximizeWindow(window);
 	}
 
 	private static void onTick(Minecraft mc) {

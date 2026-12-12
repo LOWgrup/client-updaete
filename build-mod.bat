@@ -2,8 +2,10 @@
 rem Baut die LOW CLIENT-Mod fuer ALLE Minecraft-Versionen (mod\versions\*.properties und mod-legacy)
 rem und kopiert sie in den Launcher (launcher\client-mods\<Version>).
 rem Laedt beim ersten Mal ein Java 25 (JDK) in den Ordner .tools herunter.
+rem Bricht bei einem Fehler NICHT ab: alle Versionen werden gebaut, am Ende steht die Liste der fehlerhaften.
 setlocal
 cd /d "%~dp0"
+set "FAILED="
 
 set "JDK_DIR="
 for /d %%d in (".tools\jdk-25*") do set "JDK_DIR=%%~fd"
@@ -23,30 +25,47 @@ set "JAVA_HOME=%JDK_DIR%"
 echo Using Java: %JAVA_HOME%
 
 cd mod
-for %%f in (versions\*.properties) do (
-  echo.
-  echo === Minecraft "%%~nf" ===
-  call "%~dp0mod\gradlew.bat" build "-Pmc=%%~nf"
-  if errorlevel 1 goto failed
-)
+for %%f in (versions\*.properties) do call :build_one "%~dp0mod" "%%~nf" mod
 cd ..
 
 cd mod-legacy
-for %%f in (versions\*.properties) do (
-  echo.
-  echo === Minecraft "%%~nf" ===
-  call "%~dp0mod-legacy\gradlew.bat" build "-Pmc=%%~nf"
-  if errorlevel 1 goto failed
-)
+for %%f in (versions\*.properties) do call :build_one "%~dp0mod-legacy" "%%~nf" mod-legacy
 cd ..
 
 echo.
+if defined FAILED (
+  echo ==========================================================
+  echo Fehler bei diesen Versionen:%FAILED%
+  echo Bitte die Logs dieser Versionen schicken.
+  echo ==========================================================
+  if not "%~1"=="nopause" pause
+  exit /b 1
+)
+
 echo Done! The mod is now in launcher\client-mods\
-if not "%1"=="nopause" pause
+if not "%~1"=="nopause" pause
 exit /b 0
+
+rem ---------------------------------------------------------------
+rem Baut eine Version. %~1 = Modul-Ordner, %~2 = Minecraft-Version, %~3 = Modul-Name
+rem ---------------------------------------------------------------
+:build_one
+echo "%~2"| findstr /c:"(" >nul
+if not errorlevel 1 (
+  echo Atlandi, Kopie-Datei: "%~2"
+  goto :eof
+)
+echo.
+echo === Minecraft "%~2" ===
+call "%~1\gradlew.bat" build "-Pmc=%~2"
+if errorlevel 1 (
+  echo [FEHLER] Minecraft "%~2" konnte nicht gebaut werden.
+  set "FAILED=%FAILED% %~3:%~2"
+)
+goto :eof
 
 :failed
 echo.
 echo Building the mod failed.
-if not "%1"=="nopause" pause
+if not "%~1"=="nopause" pause
 exit /b 1
