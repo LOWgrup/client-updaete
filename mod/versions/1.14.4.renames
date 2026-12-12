@@ -58,6 +58,8 @@ RenderSystem.defaultBlendFunc() -> GlStateManager.blendFunc(770, 771)
 com.mojang.blaze3d.systems.RenderSystem -> com.mojang.blaze3d.platform.GlStateManager
 RenderSystem -> GlStateManager
 .getWindow() -> .window
+# Das Fenster-Handle (GLFW) ist in 1.14.4 ein privates Feld: stattdessen den Handle des aktuellen OpenGL-Kontexts nehmen
+client.window.window -> org.lwjgl.glfw.GLFW.glfwGetCurrentContext()
 p.isShiftKeyDown() -> p.isSneaking()
 keyShift -> keySneak
 p.getX() -> p.x
