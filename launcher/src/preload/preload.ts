@@ -10,6 +10,7 @@ const api: EzApi = {
   getSettings: () => invoke('settings:get'),
   saveSettings: (patch) => invoke('settings:save', patch),
   systemMemoryMb: () => invoke('system-memory'),
+  scanPc: (profileId) => invoke('pc-scan', profileId),
 
   accounts: () => invoke('accounts'),
   loginMicrosoft: () => invoke('accounts:microsoft'),

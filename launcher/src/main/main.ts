@@ -1,5 +1,5 @@
 // Einstiegspunkt des Launchers: Fenster erstellen und die Oberfläche mit dem Kern verbinden.
-import { app, BrowserWindow, clipboard, dialog, ipcMain, shell } from 'electron';
+import { app, BrowserWindow, clipboard, dialog, ipcMain, screen, shell } from 'electron';
 import { autoUpdater } from 'electron-updater';
 import { readFile, stat } from 'node:fs/promises';
 import os from 'node:os';
@@ -35,6 +35,7 @@ import {
   setActiveProfile,
   updateProfile,
 } from './profiles';
+import { scanPc } from './pcscan';
 import { serverList } from './servers';
 import { currentSkin } from './skin';
 import { DATA_DIR, DEFAULT_API_URL, DEV_MODE, getSettings, saveSettings } from './store';
@@ -42,11 +43,16 @@ import { DATA_DIR, DEFAULT_API_URL, DEV_MODE, getSettings, saveSettings } from '
 let win: BrowserWindow | null = null;
 
 function createWindow(): void {
+  // Pencere ekrana göre: büyük ekranda daha geniş ve %10 daha büyük, küçük ekranda ekrana sığar.
+  const area = screen.getPrimaryDisplay().workAreaSize;
+  const width = Math.min(1440, area.width);
+  const height = Math.min(880, area.height);
+  const zoomFactor = width >= 1380 && height >= 820 ? 1.1 : 1;
   win = new BrowserWindow({
-    width: 1180,
-    height: 720,
-    minWidth: 980,
-    minHeight: 620,
+    width,
+    height,
+    minWidth: Math.min(1100, area.width),
+    minHeight: Math.min(680, area.height),
     frame: false,
     show: false,
     backgroundColor: '#05080f',
@@ -57,6 +63,7 @@ function createWindow(): void {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      zoomFactor,
     },
   });
   win.once('ready-to-show', () => win?.show());
@@ -164,6 +171,8 @@ function registerIpc(): void {
   handle('settings:get', () => getSettings());
   handle('settings:save', (patch: Partial<Settings>) => saveSettings(patch));
   handle('system-memory', () => Math.floor(os.totalmem() / 1024 / 1024));
+
+  handle('pc-scan', (profileId: string) => scanPc(profileId));
 
   handle('accounts', () => accountsState());
   handle('accounts:microsoft', () => loginMicrosoft(mainWindow()));

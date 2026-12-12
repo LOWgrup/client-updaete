@@ -1463,6 +1463,58 @@ async function initSettings(): Promise<void> {
   });
 
   $('open-data').addEventListener('click', () => ez.openFolder('data'));
+  $('pc-scan').addEventListener('click', () => void runPcScan());
+}
+
+// ---------- PC taraması ----------
+async function runPcScan(): Promise<void> {
+  const button = $<HTMLButtonElement>('pc-scan');
+  const result = $('pc-result');
+  const profileId = modsVersion();
+  if (!profileId) return toast(t('pc.noProfile'));
+  button.disabled = true;
+  button.textContent = t('pc.scanning');
+  try {
+    const scan = await ez.scanPc(profileId);
+    const gb = (mb: number) => (mb / 1024).toFixed(1);
+    const apply = h('button', { type: 'button', className: 'secondary', textContent: t('pc.apply') });
+    apply.addEventListener('click', async () => {
+      settings = await ez.saveSettings({ memoryMb: scan.recommendedMemoryMb });
+      const memory = $<HTMLInputElement>('memory');
+      memory.value = String(settings.memoryMb);
+      $('memory-value').textContent = `${gb(settings.memoryMb)} GB`;
+      apply.disabled = true;
+    });
+    const rows = scan.mods.map((mod) => {
+      const add = h('button', { type: 'button', className: 'primary-small', disabled: mod.installed, textContent: t(mod.installed ? 'mods.installed' : 'mods.install') });
+      add.addEventListener('click', async () => {
+        add.disabled = true;
+        add.textContent = t('mods.installing');
+        try {
+          await ez.install(profileId, mod.projectId, 'mod');
+          add.textContent = t('mods.installed');
+          toast(t('mods.installedToast', { name: mod.title }));
+        } catch (e) {
+          add.disabled = false;
+          add.textContent = t('mods.install');
+          toast(errorText(e));
+        }
+      });
+      return h('div', { className: 'pc-row' }, h('span', { textContent: mod.title }), add);
+    });
+    result.replaceChildren(
+      h('p', { className: 'muted', textContent: `${scan.cpu} (${scan.threads}) | ${gb(scan.memoryMb)} GB RAM | ${scan.gpu}` }),
+      h('p', { textContent: t(`pc.tier.${scan.tier}` as I18nKey) }),
+      h('div', { className: 'pc-row' }, h('span', { textContent: t('pc.memory', { gb: gb(scan.recommendedMemoryMb) }) }), apply),
+      ...(scan.supported ? rows : [h('p', { className: 'muted', textContent: t('pc.unsupported') })]),
+    );
+    result.hidden = false;
+  } catch (e) {
+    toast(errorText(e));
+  } finally {
+    button.disabled = false;
+    button.textContent = t('pc.scan');
+  }
 }
 
 // ---------- Start ----------

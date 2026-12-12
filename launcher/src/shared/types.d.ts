@@ -219,6 +219,7 @@ export interface EzApi {
   getSettings(): Promise<Settings>;
   saveSettings(patch: Partial<Settings>): Promise<Settings>;
   systemMemoryMb(): Promise<number>;
+  scanPc(profileId: string): Promise<PcScan>;
 
   accounts(): Promise<AccountsState>;
   loginMicrosoft(): Promise<AccountsState>;
@@ -277,4 +278,18 @@ export interface EzApi {
   onProgress(cb: (p: Progress | null) => void): void;
   onGameState(cb: (s: GameState) => void): void;
   onGameLog(cb: (line: string) => void): void;
+}
+
+export type PcTier = 'low' | 'medium' | 'high';
+
+export interface PcScan {
+  cpu: string;
+  threads: number;
+  memoryMb: number;
+  gpu: string;
+  tier: PcTier;
+  recommendedMemoryMb: number;
+  /** Mod önerisi yalnızca Fabric sürümlerinde */
+  supported: boolean;
+  mods: { projectId: string; title: string; installed: boolean }[];
 }
