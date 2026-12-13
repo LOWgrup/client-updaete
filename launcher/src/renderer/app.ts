@@ -538,6 +538,7 @@ $('crash-close').addEventListener('click', () => ($('crash-box').hidden = true))
 /** Unsere Partner: Karte anklicken → Minecraft startet und verbindet direkt mit dem Server (wie bei den Servern). */
 const PARTNERS: { name: string; address: string; logo: string }[] = [
   { name: 'Craft Frostia', address: 'play.craftfrostia.net', logo: 'assets/partners/craftfrostia.png' },
+  { name: 'BandırmaCraft', address: 'play.bandirmacraft.com', logo: 'assets/partners/bandirmacraft.png' },
 ];
 
 function renderPartners(): void {
