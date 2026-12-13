@@ -1539,9 +1539,12 @@ $('cape-save').addEventListener('click', async () => {
 $('cosmetic-search').addEventListener('input', () => renderCosmetics());
 
 async function refreshCosmetics(): Promise<void> {
-  cosmetics = await ez.cosmetics();
-  official = await ez.officialCapes().catch(() => null);
-  renderCosmetics();
+  // Im Wartungsmodus keine Kosmetik-Abfragen – die Skin-Vorschau wird trotzdem aktualisiert.
+  if (!COSMETICS_MAINTENANCE) {
+    cosmetics = await ez.cosmetics();
+    official = await ez.officialCapes().catch(() => null);
+    renderCosmetics();
+  }
   void syncPreview(homePreview);
   if (preview) void syncPreview(preview);
 }
