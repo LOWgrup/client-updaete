@@ -48,3 +48,10 @@
 ## Ek: Profil kartında „Mod ekle“
 
 - Profiller sayfasında her profil kartında „Mod ekle“ düğmesi var. Mods sayfasındaki import ile aynı işi yapar (`.jar` dosyaları, birden çok seçilebilir).
+
+## Ek: Profil klasörü ve kurulu modlar
+
+- Her profilin kendi klasörü var: `%AppData%\.ezclient\instances\<profil-id>`.
+- Profil kartına tıklanınca (veya „Modları görüntüle“ düğmesiyle) bölüm açılır: klasör yolu, „Klasörü aç“ düğmesi ve kurulu modların listesi.
+- Devre dışı modlar soluk gösterilir; Pack modları ayrıca etiketlenir.
+- „Klasörü aç“, klasör yoksa önce oluşturur.

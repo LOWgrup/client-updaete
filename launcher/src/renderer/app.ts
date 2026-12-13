@@ -323,21 +323,80 @@ function renderStyleChoices(): void {
   $('profile-colors').replaceChildren(...colors);
 }
 
+/** Welche Profilkarten gerade den Bereich „Ordner und Mods“ offen haben. */
+const openProfiles = new Set<string>();
+
+/** Lädt den Ordner und die installierten Mods eines Profils in seinen Bereich. */
+async function loadProfileDetails(p: GameProfile, box: HTMLElement): Promise<void> {
+  box.replaceChildren(h('p', { className: 'muted', textContent: t('profiles.loadingMods') }));
+  try {
+    const [mods, info] = await Promise.all([ez.installed(p.id, 'mod'), ez.appInfo()]);
+    const sep = info.dataDir.includes('\\') ? '\\' : '/';
+    const folder = [info.dataDir, 'instances', p.id].join(sep);
+    const openBtn = h('button', { className: 'secondary', type: 'button' }, t('profiles.openFolder'));
+    openBtn.addEventListener('click', () => ez.openFolder('instance', p.id).catch((e) => toast(errorText(e))));
+    const list = mods.length
+      ? mods.map((m) =>
+          h(
+            'div',
+            { className: `profile-mod${m.enabled ? '' : ' disabled'}`, title: m.file },
+            h('span', { className: 'profile-mod-name', textContent: m.title }),
+            m.source === 'pack' ? h('span', { className: 'tag', textContent: t('mods.tagPack') }) : null,
+            !m.enabled ? h('span', { className: 'tag', textContent: t('profiles.modOff') }) : null,
+          ),
+        )
+      : [h('p', { className: 'muted', textContent: t('profiles.noMods') })];
+    box.replaceChildren(
+      h(
+        'div',
+        { className: 'profile-folder' },
+        h('span', { className: 'muted', textContent: t('profiles.folder') }),
+        h('code', { className: 'profile-path', textContent: folder }),
+        openBtn,
+      ),
+      h('h4', { className: 'profile-mods-title', textContent: t('profiles.modCount', { count: mods.length }) }),
+      h('div', { className: 'profile-mod-list' }, ...list),
+    );
+  } catch (e) {
+    box.replaceChildren(h('p', { className: 'error', textContent: errorText(e) }));
+  }
+}
+
 function profileCard(p: GameProfile): HTMLElement {
   const isActive = p.id === profilesCache.activeId;
-  const memory = p.memoryMb ? ` · ${(p.memoryMb / 1024).toFixed(1).replace(/\.0$/, '')} GB` : '';
+  const memory = p.memoryMb ? ` · ${(p.memoryMb / 1024).toFixed(1).replace(/\\.0$/, '')} GB` : '';
   const title: HTMLElement[] = [h('h3', { className: 'profile-card-name', textContent: p.name })];
   if (isActive) title.push(h('span', { className: 'profile-badge', textContent: t('profiles.active') }));
+
+  const details = h('div', { className: 'profile-details' });
+  const isOpen = openProfiles.has(p.id);
+  details.hidden = !isOpen;
+  if (isOpen) void loadProfileDetails(p, details);
+  const toggle = () => {
+    if (openProfiles.has(p.id)) {
+      openProfiles.delete(p.id);
+      details.hidden = true;
+    } else {
+      openProfiles.add(p.id);
+      details.hidden = false;
+      void loadProfileDetails(p, details);
+    }
+  };
 
   const play = h('button', { className: 'primary-small', type: 'button' }, icon(ICON.play), t('nav.play'));
   play.addEventListener('click', () => void playProfile(p.id).catch((e) => toast(errorText(e))));
   const select = h('button', { className: 'secondary', type: 'button' }, t('profiles.select'));
   select.addEventListener('click', () => void activateProfile(p.id).catch((e) => toast(errorText(e))));
+  const viewMods = h('button', { className: 'secondary', type: 'button' }, t('profiles.viewMods'));
+  viewMods.addEventListener('click', toggle);
   const addMods = h('button', { className: 'secondary', type: 'button', title: t('profiles.addMods') }, t('profiles.addMods'));
   addMods.addEventListener('click', async () => {
     try {
       const count = await ez.importMods(p.id, 'mod');
-      if (count > 0) toast(t('mods.importedToast', { count }));
+      if (count > 0) {
+        toast(t('mods.importedToast', { count }));
+        renderProfilesPage();
+      }
     } catch (e) {
       toast(errorText(e));
     }
@@ -354,10 +413,16 @@ function profileCard(p: GameProfile): HTMLElement {
   const card = h(
     'div',
     { className: `glass profile-card${isActive ? ' active' : ''}` },
-    h('div', { className: 'profile-card-head' }, avatar, h('div', { className: 'profile-card-title' }, ...title)),
+    h('div', { className: 'profile-card-head', title: t('profiles.clickHint') }, avatar, h('div', { className: 'profile-card-title' }, ...title)),
     h('p', { className: 'profile-card-meta muted', textContent: `Minecraft ${p.versionId}${memory}` }),
-    h('div', { className: 'profile-card-actions' }, play, ...(isActive ? [] : [select]), addMods, edit, copy, remove),
+    h('div', { className: 'profile-card-actions' }, play, ...(isActive ? [] : [select]), viewMods, addMods, edit, copy, remove),
+    details,
   );
+  // Klick auf die Karte (nicht auf einen Knopf) klappt den Bereich auf oder zu.
+  card.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('button, input, select, a')) return;
+    toggle();
+  });
   card.style.setProperty('--profile-color', p.color ?? DEFAULT_PROFILE_COLOR);
   return card;
 }

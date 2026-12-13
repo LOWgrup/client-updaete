@@ -2,7 +2,7 @@
 import { app, BrowserWindow, clipboard, dialog, ipcMain, screen, shell } from 'electron';
 import type { UpdateChoice, UpdatePrompt } from '../shared/types';
 import { autoUpdater } from 'electron-updater';
-import { readFile, stat } from 'node:fs/promises';
+import { mkdir, readFile, stat } from 'node:fs/promises';
 import os from 'node:os';
 import { join } from 'node:path';
 import { LocalizedError, translate } from '../shared/i18n';
@@ -287,6 +287,7 @@ function registerIpc(): void {
 
   handle('open-folder', async (kind: 'data' | 'instance' | 'logs', profileId?: string) => {
     const dir = kind === 'data' ? DATA_DIR : profileFolder(findProfile(profileId ?? '').id);
+    await mkdir(dir, { recursive: true });
     const error = await shell.openPath(kind === 'logs' ? join(dir, 'logs') : dir);
     if (error) throw new LocalizedError('error.folderMissing');
   });
