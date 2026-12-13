@@ -3,8 +3,9 @@ import AdmZip from 'adm-zip';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { copyFile, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import type { InstalledItem, Loader, ProjectType } from '../shared/types';
+import { LocalizedError } from '../shared/i18n';
 import { downloadFile } from './http';
 import { getProject, latestVersion, loadersFor, primaryFile, resolveWithDependencies, type ModrinthVersion } from './modrinth';
 
@@ -12,7 +13,7 @@ const FOLDERS: Record<ProjectType, string> = { mod: 'mods', resourcepack: 'resou
 
 /** Mods, die ezclient automatisch mitinstalliert (Performance + Grundlagen). */
 const PACK: Record<Loader, string[]> = {
-  fabric: ['fabric-api', 'sodium', 'lithium', 'ferrite-core', 'modmenu'],
+  fabric: ['fabric-api', 'sodium', 'lithium', 'ferrite-core', 'modmenu', 'iris'],
   'legacy-fabric': ['legacy-fabric-api'],
 };
 
@@ -34,6 +35,8 @@ interface InstanceIndex {
   files: Record<string, IndexEntry>;
   packCheckedAt?: number;
   packFpsBoost?: boolean;
+  /** Liste der Pack-Mods, mit der zuletzt vollständig geprüft wurde */
+  packKey?: string;
 }
 
 export function instanceDir(dataDir: string, profileId: string): string {
@@ -111,6 +114,12 @@ class Instance {
     return join(this.dir, FOLDERS[type]);
   }
 
+  /** Ist die Datei noch da (aktiv oder deaktiviert)? */
+  present(type: ProjectType, file: string): boolean {
+    const path = join(this.folder(type), file);
+    return existsSync(path) || existsSync(`${path}.disabled`);
+  }
+
   async list(type: ProjectType): Promise<InstalledItem[]> {
     const index = await this.readIndex();
     const files = await readdir(this.folder(type)).catch(() => [] as string[]);
@@ -148,8 +157,10 @@ class Instance {
     const index = await this.readIndex();
     for (const version of versions) {
       const file = primaryFile(version);
-      const current = Object.values(index.files).find((m) => m.projectId === version.project_id);
-      if (current?.versionId === version.id) continue;
+      const found = Object.entries(index.files).find(([, m]) => m.projectId === version.project_id);
+      const current = found?.[1];
+      // Gleiche Version, aber Datei fehlt (z. B. gelöscht)? Dann wird sie neu geladen.
+      if (current?.versionId === version.id && found && this.present(type, found[0])) continue;
 
       const project = await getProject(version.project_id).catch(() => null);
       // Abhängigkeiten, die der Nutzer schon selbst installiert hat, behalten ihre Herkunft.
@@ -167,6 +178,47 @@ class Instance {
       };
     }
     await this.writeIndex(index);
+  }
+
+  /**
+   * Kopiert Dateien von der eigenen Festplatte in den Ordner des Profils (Mods als .jar mit fabric.mod.json,
+   * Pakete als .zip). Ungültige oder doppelte Dateien brechen den ganzen Import ab, bevor etwas kopiert wird.
+   */
+  async importFiles(type: ProjectType, sources: string[]): Promise<number> {
+    const ext = type === 'mod' ? '.jar' : '.zip';
+    const plan: { src: string; file: string; title: string }[] = [];
+    for (const src of sources) {
+      const file = basename(src);
+      const bad = () => new LocalizedError('mods.importBadFile', { name: file });
+      if (!file.toLowerCase().endsWith(ext)) throw bad();
+      let zip: AdmZip;
+      try {
+        zip = new AdmZip(src);
+      } catch {
+        throw bad();
+      }
+      let title = file.slice(0, -ext.length);
+      if (type === 'mod') {
+        const entry = zip.getEntry('fabric.mod.json');
+        if (!entry) throw bad();
+        try {
+          title = JSON.parse(entry.getData().toString('utf8')).name || title;
+        } catch {
+          throw bad();
+        }
+      }
+      if (this.present(type, file) || plan.some((p) => p.file === file)) throw new LocalizedError('mods.importExists', { name: file });
+      plan.push({ src, file, title });
+    }
+
+    await mkdir(this.folder(type), { recursive: true });
+    const index = await this.readIndex();
+    for (const { src, file, title } of plan) {
+      await copyFile(src, join(this.folder(type), file));
+      index.files[file] = { projectId: null, versionId: null, title, iconUrl: null, source: 'user' };
+    }
+    await this.writeIndex(index);
+    return plan.length;
   }
 
   async install(type: ProjectType, projectId: string): Promise<void> {
@@ -198,15 +250,25 @@ class Instance {
 
     const index = await this.readIndex();
     const hourAgo = Date.now() - 60 * 60 * 1000;
-    if (index.packCheckedAt && index.packCheckedAt > hourAgo && index.packFpsBoost === fpsBoost) return;
+    const slugs = [...PACK[this.loader], ...(fpsBoost ? FPS_BOOST_EXTRA[this.loader] : [])];
+    const key = slugs.join(',');
+    // Schneller Weg: Liste unverändert, alle Pack-Mods sind noch da und wurden vor Kurzem geprüft.
+    // Fehlt eine Datei oder wurde die Liste geändert, wird sofort vollständig geprüft.
+    const allPresent = Object.entries(index.files)
+      .filter(([, m]) => m.source === 'pack')
+      .every(([file]) => this.present('mod', file));
+    if (allPresent && index.packCheckedAt && index.packCheckedAt > hourAgo && index.packFpsBoost === fpsBoost && index.packKey === key) return;
 
     const loaders = loadersFor('mod', this.loader);
     const versions: ModrinthVersion[] = [];
-    for (const slug of [...PACK[this.loader], ...(fpsBoost ? FPS_BOOST_EXTRA[this.loader] : [])]) {
+    let complete = true;
+    for (const slug of slugs) {
       try {
         const v = await latestVersion(slug, this.mcVersion, loaders);
         if (v) versions.push(v);
+        else log(`[LOW CLIENT] ${slug} has no build for ${this.mcVersion}`);
       } catch (e) {
+        complete = false;
         log(`[LOW CLIENT] Could not check ${slug}: ${(e as Error).message}`);
       }
     }
@@ -215,6 +277,8 @@ class Instance {
       const updated = await this.readIndex();
       updated.packCheckedAt = Date.now();
       updated.packFpsBoost = fpsBoost;
+      // Nur vollständige Prüfungen merken; sonst wird beim nächsten Start erneut versucht.
+      updated.packKey = complete ? key : undefined;
       await this.writeIndex(updated);
     } catch (e) {
       log(`[LOW CLIENT] Pack update failed: ${(e as Error).message}`);

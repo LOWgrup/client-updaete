@@ -40,6 +40,7 @@ const api: EzApi = {
   install: (profileId, projectId, type) => invoke('mods:install', profileId, projectId, type),
   removeInstalled: (profileId, type, file) => invoke('mods:remove', profileId, type, file),
   toggleInstalled: (profileId, type, file) => invoke('mods:toggle', profileId, type, file),
+  importMods: (profileId, type) => invoke('mods:import', profileId, type),
   shadersSupported: (version) => invoke('mods:shaders-supported', version),
 
   cosmetics: () => invoke('cosmetics'),

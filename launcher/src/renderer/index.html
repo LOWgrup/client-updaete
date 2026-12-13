@@ -140,6 +140,9 @@
 
       <!-- Cosmetics -->
       <section class="page" id="page-cosmetics">
+        <div class="maintenance-card glass" id="cosmetics-maintenance" hidden>
+          <h2 data-i18n="cosmetics.maintenanceTitle"></h2>
+        </div>
         <div class="cosmetics-layout">
           <div class="preview-panel glass">
             <canvas id="preview-canvas"></canvas>
@@ -196,7 +199,10 @@
             <button type="button" class="secondary more" id="mods-more" hidden data-i18n="mods.loadMore"></button>
           </div>
           <div class="mods-installed glass">
-            <h3 data-i18n="mods.installedTitle"></h3>
+            <div class="mods-installed-head">
+              <h3 data-i18n="mods.installedTitle"></h3>
+              <button type="button" class="secondary" id="mods-import" data-i18n="mods.import"></button>
+            </div>
             <div class="result-list compact" id="mods-installed"></div>
           </div>
         </div>

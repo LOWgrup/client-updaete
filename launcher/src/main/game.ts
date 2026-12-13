@@ -13,6 +13,9 @@ import { applyRandomCape, cosmeticsSession } from './cosmetics';
 import { findProfile } from './profiles';
 import { apiUrl, CLIENT_MODS_DIR, DATA_DIR, getAccountsFile, getSettings } from './store';
 
+/** Wie lange der Launcher nach dem Start von Minecraft sichtbar bleibt, bevor er sich schließt (Modus „hide“). */
+const LAUNCHER_CLOSE_DELAY_MS = 3000;
+
 let versionsCache: GameVersion[] | null = null;
 let child: ChildProcess | null = null;
 let starting = false;
@@ -108,7 +111,12 @@ export async function play(profileId: string, win: BrowserWindow, server: string
 
   state = { running: true, version: profile.versionId };
   send('game-state', state);
-  if (getSettings().launcherBehavior === 'hide') win.hide();
+  // Modus „hide“: der Launcher bleibt 3 Sekunden sichtbar und schließt sich dann. Minecraft läuft weiter.
+  if (getSettings().launcherBehavior === 'hide') {
+    setTimeout(() => {
+      if (!win.isDestroyed()) win.close();
+    }, LAUNCHER_CLOSE_DELAY_MS);
+  }
 
   killedByUser = false;
   const finished = (code: number | null, crashed: boolean) => {

@@ -1,0 +1,46 @@
+# LOW CLIENT v7: değişiklik notları
+
+## Özet
+
+- v6'nın güncelleme penceresi değişikliği geri alındı (orijinal metinler ve pencere).
+- Kozmetik menüsü: menüde rozet yok; yalnızca kozmetik sekmesine tıklanınca sayfada „Bakımda“ yazar.
+- Standart Modrinth modları: eksik veya silinmiş olanlar açılışta otomatik yeniden kurulur.
+- Profillere dışarıdan mod (.jar) ve paket (.zip) eklenebilir: Mods sayfasında „Dosyadan ekle“.
+- Oyun başlatıldıktan 3 saniye sonra launcher kapanma davranışı (Ayarlar → „Kapat (3 sn sonra)“) korundu.
+
+## 1. Kozmetik: bakım
+
+- `launcher/src/shared/flags.ts` içindeki `COSMETICS_MAINTENANCE` (`true` = bakımda).
+- Kozmetik sekmesine tıklanınca sayfada yalnızca „Bakımda“ görünür.
+- Ana süreçte tüm `cosmetics:*` işlemleri reddedilir; Kosmetik-Server'a istek gitmez.
+
+## 2. Modrinth standart modları
+
+- Fabric paketi: Fabric API, Sodium, Lithium, FerriteCore, Mod Menu, Iris.
+- Açılışta her paket dosyasının diskte olup olmadığına bakılır. Eksikse (silinmişse veya paket listesi değiştiyse) Modrinth'ten yeniden indirilir.
+- Devre dışı bırakılmış (.disabled) paket modları eksik sayılmaz; kullanıcı kararı korunur.
+- Modrinth'e ulaşılamazsa mevcut dosyalarla başlatılır, bir sonraki açılışta tekrar denenir.
+- FPS Boost modları (Entity Culling, ImmediatelyFast, Dynamic FPS) yalnızca FPS Boost açıkken kurulur.
+- Modrinth proje adları bu ortamdan doğrulanamadı; ilk gerçek başlatmada kontrol edilmeli.
+
+## 3. Dosyadan mod ekleme
+
+- Mods sayfasında „Dosyadan ekle“: Mod sekmesinde `.jar`, Resourcepack/Shader sekmelerinde `.zip` seçilebilir (birden çok dosya).
+- Mod için `fabric.mod.json` gerekir; Forge modları (mods.toml) reddedilir.
+- Aynı adlı dosya zaten varsa import tamamen iptal edilir ve hangi dosyanın sorun olduğu gösterilir.
+- Eklenen modlar „Kullanıcı“ olarak işaretlenir ve launcher tarafından silinmez.
+
+## 4. Oyun başlatma
+
+- „Oynarken başlatıcı“ ayarı: „Kapat (3 sn sonra)“ (değer `hide`). Minecraft başladıktan 3 saniye sonra launcher kapanır; Minecraft çalışmaya devam eder.
+
+## Doğrulama
+
+- `npm run build` (ana süreç + renderer) hatasız geçti.
+- Dosya import testi: geçerli mod kopyalandı ve listelendi; tekrar eden, Forge, bozuk zip ve yanlış uzantılı dosyalar reddedildi.
+
+## Doğrulanmayanlar
+
+- Electron arayüzü (Mods sayfası düğmesi, bakım sayfası).
+- Windows'ta 3 saniye sonra kapanma ve Minecraft'ın bu sırada çalışmaya devam etmesi.
+- Modrinth indirmeleri ve gerçek Minecraft oturumu.

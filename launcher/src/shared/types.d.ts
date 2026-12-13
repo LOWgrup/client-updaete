@@ -280,6 +280,8 @@ export interface EzApi {
   install(profileId: string, projectId: string, type: ProjectType): Promise<void>;
   removeInstalled(profileId: string, type: ProjectType, file: string): Promise<void>;
   toggleInstalled(profileId: string, type: ProjectType, file: string): Promise<void>;
+  /** Öffnet einen Dateidialog und kopiert die gewählten Dateien in das Profil. Gibt die Anzahl zurück. */
+  importMods(profileId: string, type: ProjectType): Promise<number>;
   /** Gibt es Iris (und damit Shader) für diese Version? */
   shadersSupported(version: string): Promise<boolean>;
 
