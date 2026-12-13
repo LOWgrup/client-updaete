@@ -8,7 +8,7 @@ import { versionInfo } from './game';
 import { findProfile } from './profiles';
 import { DATA_DIR } from './store';
 
-const BASE = ['sodium', 'lithium', 'ferrite-core', 'immediatelyfast', 'entityculling'];
+const BASE = ['sodium', 'sodium-extra', 'lithium', 'ferrite-core', 'immediatelyfast', 'entityculling', 'moreculling', 'badoptimizations', 'modernfix', 'noisium', 'krypton', 'memoryleakfix'];
 
 async function gpuName(): Promise<string> {
   try {
@@ -35,7 +35,7 @@ export async function scanPc(profileId: string): Promise<PcScan> {
   if (loader === 'fabric') {
     const instance = await openInstance(DATA_DIR, profile.id, profile.versionId, loader);
     const installed = new Set((await instance.list('mod')).map((m) => m.projectId));
-    for (const slug of tier === 'high' ? BASE : [...BASE, 'dynamic-fps']) {
+    for (const slug of tier === 'high' ? [...BASE, 'dynamic-fps', 'c2me-fabric', 'vmp-fabric'] : [...BASE, 'dynamic-fps']) {
       const version = await latestVersion(slug, profile.versionId, [loader]).catch(() => null);
       if (!version) continue;
       const title = (await getProject(version.project_id).catch(() => null))?.title ?? slug;

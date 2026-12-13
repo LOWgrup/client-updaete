@@ -8,7 +8,7 @@ import { pipeline } from 'node:stream/promises';
 import { LocalizedError } from '../shared/i18n';
 
 export const LAUNCHER_VERSION = '0.2.0';
-export const USER_AGENT = `ezclient-launcher/${LAUNCHER_VERSION} (github.com/ezclient/ezclient)`;
+export const USER_AGENT = `lowclient-launcher/${LAUNCHER_VERSION} (github.com/lowclient/lowclient)`;
 
 export class HttpError extends LocalizedError {
   constructor(

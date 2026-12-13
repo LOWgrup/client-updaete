@@ -217,7 +217,7 @@ function applyI18n(): void {
 // ---------- Versionen ----------
 const profilePicker = new Dropdown($('profile-picker'), { icon: icon(ICON.cube).outerHTML, up: true });
 
-/** Nur Versionen, für die es die ezclient-Mod gibt – dort funktioniert alles (HUD, Menü, Cosmetics …). */
+/** Only versions that include the LOW CLIENT mod – dort funktioniert alles (HUD, Menü, Cosmetics …). */
 function supportedVersions(): GameVersion[] {
   return versions.filter((v) => v.ezclient);
 }
@@ -491,7 +491,7 @@ $('crash-close').addEventListener('click', () => ($('crash-box').hidden = true))
 
 /** Automatisch für FPS installierte Mods werden nicht in der Liste gezeigt. */
 function hiddenFromList(item: { source: string; title: string }): boolean {
-  return item.source === 'fps' || (item.source === 'pack' && /sodium|lithium|ferrite|entity culling|immediatelyfast|dynamic fps/i.test(item.title));
+  return item.source === 'fps' || (item.source === 'pack' && /sodium|lithium|ferrite|entity culling|immediatelyfast|dynamic fps|more culling|badoptimizations|modernfix|noisium|krypton|memoryleak|starlight|scalablelux|c2me|vmp/i.test(item.title));
 }
 
 // ---------- Startseite: Ortaklar + Server ----------

@@ -68,7 +68,7 @@ export async function play(profileId: string, win: BrowserWindow, server: string
     const account = await launchAccount();
     // Zufällige Pelerin: vor dem Start eine neue aus allen eigenen Pelerinen anziehen
     if (getSettings().randomCape) {
-      await applyRandomCape().catch((e) => log(`[ezclient] Random cape not changed: ${(e as Error).message}`));
+      await applyRandomCape().catch((e) => log(`[lowclient] Random cape not changed: ${(e as Error).message}`));
     }
     const minJava = info.ezclient ? await ezclientJava(CLIENT_MODS_DIR, version) : 0;
     const install = await installVersion(DATA_DIR, version, info.loader, progress, minJava);
@@ -80,7 +80,7 @@ export async function play(profileId: string, win: BrowserWindow, server: string
     const settings = getSettings();
     const gameDir = instanceDir(DATA_DIR, profile.id);
     await writeDefaultOptions(gameDir, minecraftLang(settings.language, info.releaseTime));
-    await applyFpsBoost(gameDir).catch((e) => log(`[ezclient] FPS boost not applied: ${(e as Error).message}`));
+    await applyFpsBoost(gameDir).catch((e) => log(`[lowclient] FPS boost not applied: ${(e as Error).message}`));
     // Damit man auch im Spiel Cosmetics anziehen kann – ohne dass die Mod den Minecraft-Token weitergeben muss.
     // Ist der Cosmetics-Server gerade nicht erreichbar, startet das Spiel trotzdem.
     const selected = selectedAccount();
@@ -92,7 +92,7 @@ export async function play(profileId: string, win: BrowserWindow, server: string
       account,
       clientId: getAccountsFile().clientId,
       memoryMb: profile.memoryMb ?? settings.memoryMb,
-      systemProperties: { 'ezclient.api': apiUrl(), ...(cosmetics ? { 'ezclient.session': cosmetics } : {}) },
+      systemProperties: { 'ezclient.api': apiUrl(), 'lowclient.api': apiUrl(), ...(cosmetics ? { 'ezclient.session': cosmetics, 'lowclient.session': cosmetics } : {}) },
       joinServer: server,
     });
   } finally {
@@ -123,7 +123,7 @@ export async function play(profileId: string, win: BrowserWindow, server: string
   };
   // Java ließ sich gar nicht starten: dann kommt oft kein "exit" – Launcher trotzdem wieder zeigen
   proc.on('error', (e) => {
-    log(`[ezclient] Could not start Java: ${e.message}`);
+    log(`[lowclient] Could not start Java: ${e.message}`);
     finished(null, true);
   });
   proc.on('exit', (code) => finished(code, code !== 0 && code !== null && !killedByUser));

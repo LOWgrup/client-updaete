@@ -46,7 +46,7 @@ export async function ensureJava(
   onProgress?: (done: number, total: number) => void,
 ): Promise<string> {
   const home = join(dataDir, 'runtime', component);
-  const marker = join(home, '.ezclient-installed');
+  const marker = join(home, '.lowclient-installed');
   const exe = javaExecutable(home);
 
   let index: RuntimeIndex;

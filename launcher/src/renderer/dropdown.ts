@@ -129,30 +129,64 @@ export class Dropdown {
   }
 
   open(): void {
-    document.querySelectorAll<HTMLElement>('.dropdown-menu').forEach((m) => (m.hidden = true));
+    document.querySelectorAll<HTMLElement>('.dropdown-menu').forEach((m) => {
+      m.hidden = true;
+      m.style.position = '';
+      m.style.top = '';
+      m.style.left = '';
+      m.style.right = '';
+      m.style.bottom = '';
+      m.style.width = '';
+    });
     this.menu.hidden = false;
     this.element.classList.add('open');
     this.fit();
     this.menu.querySelector<HTMLElement>('.selected')?.scrollIntoView({ block: 'nearest' });
   }
 
-  /** Menü nie abschneiden: Richtung und Höhe an den freien Platz im Fenster (unter der Titelleiste) anpassen. */
+  /** Menü asla kesilmesin: fixed konum + pencere boşluğuna göre yön/yükseklik. */
   private fit(): void {
     const rect = this.button.getBoundingClientRect();
-    const top = document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0;
-    const gap = 18;
-    const above = rect.top - top - gap;
+    const topBar = document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0;
+    const gap = 8;
+    const above = rect.top - topBar - gap;
     const below = window.innerHeight - rect.bottom - gap;
-    const up = this.opts.up ? above >= 220 || above >= below : below < 220 && above > below;
+    const up = this.opts.up ? above >= 180 || above >= below : below < 180 && above > below;
     this.menu.classList.toggle('up', up);
+
+    // Fixed positioning so parent overflow (#main) never clips the language / settings menus
+    this.menu.style.position = 'fixed';
+    this.menu.style.zIndex = '10000';
+    this.menu.style.width = `${Math.max(rect.width, 160)}px`;
+    if (this.opts.align === 'right' || this.menu.classList.contains('right')) {
+      this.menu.style.left = 'auto';
+      this.menu.style.right = `${window.innerWidth - rect.right}px`;
+    } else {
+      this.menu.style.right = 'auto';
+      this.menu.style.left = `${rect.left}px`;
+    }
+    if (up) {
+      this.menu.style.top = 'auto';
+      this.menu.style.bottom = `${window.innerHeight - rect.top + gap}px`;
+    } else {
+      this.menu.style.bottom = 'auto';
+      this.menu.style.top = `${rect.bottom + gap}px`;
+    }
+
     const list = this.menu.querySelector<HTMLElement>('.dropdown-list');
     if (!list) return;
-    const extra = this.menu.offsetHeight - list.offsetHeight;
+    const extra = Math.max(0, this.menu.offsetHeight - list.offsetHeight);
     list.style.maxHeight = `${Math.max(96, Math.min(300, (up ? above : below) - extra))}px`;
   }
 
   close(): void {
     this.menu.hidden = true;
     this.element.classList.remove('open');
+    this.menu.style.position = '';
+    this.menu.style.top = '';
+    this.menu.style.left = '';
+    this.menu.style.right = '';
+    this.menu.style.bottom = '';
+    this.menu.style.width = '';
   }
 }

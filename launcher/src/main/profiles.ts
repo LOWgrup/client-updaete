@@ -10,7 +10,7 @@ import { instanceDir } from '../core/instances';
 import { DATA_DIR, getProfilesFile, saveProfilesFile } from './store';
 
 /** Diese Teile eines Spielordners werden beim Kopieren mitgenommen – keine Welten, Screenshots oder Logs. */
-const COPIED_ITEMS = ['mods', 'config', 'resourcepacks', 'shaderpacks', 'options.txt', 'ezclient-index.json'];
+const COPIED_ITEMS = ['mods', 'config', 'resourcepacks', 'shaderpacks', 'options.txt', 'lowclient-index.json', 'ezclient-index.json'];
 
 export function profilesState(): ProfilesState {
   const file = getProfilesFile();

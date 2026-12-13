@@ -39,7 +39,7 @@ import {
 import { scanPc } from './pcscan';
 import { serverList } from './servers';
 import { currentSkin } from './skin';
-import { DATA_DIR, DEFAULT_API_URL, DEV_MODE, getSettings, saveSettings } from './store';
+import { DATA_DIR, migrateDataDir, DEFAULT_API_URL, DEV_MODE, getSettings, saveSettings } from './store';
 
 let win: BrowserWindow | null = null;
 
@@ -291,7 +291,8 @@ if (!app.requestSingleInstanceLock()) {
       win.focus();
     }
   });
-  void app.whenReady().then(() => {
+  void migrateDataDir();
+  app.whenReady().then(() => {
     registerIpc();
     createWindow();
     // Güncelleme kontrolü arka planda yapılır; açılışı engellemez.

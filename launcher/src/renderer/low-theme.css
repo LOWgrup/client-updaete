@@ -71,3 +71,18 @@ body{background:#080808}.backdrop{opacity:.22}.backdrop-tint{background:linear-g
 .update-actions .secondary:hover{border-color:rgba(245,196,0,.5);color:#f5c400}
 .update-actions .primary-small{background:linear-gradient(135deg,#ffd60a,#c99a00);color:#0b0b0b;border:0;padding:10px 20px;border-radius:12px;font-weight:900;box-shadow:0 10px 26px rgba(245,196,0,.26)}
 .update-actions .primary-small:hover{filter:brightness(1.07)}
+
+/* FPS Boost card – settings en üstte */
+.fps-boost-card {
+  margin-bottom: 16px;
+  max-width: 980px;
+  border-color: rgba(245, 196, 0, 0.35) !important;
+  background: linear-gradient(135deg, rgba(245, 196, 0, 0.08), transparent 60%), var(--glass);
+}
+.fps-boost-card .pc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+

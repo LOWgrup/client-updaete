@@ -41,7 +41,7 @@ import org.slf4j.LoggerFactory;
 
 public class EzClient implements ClientModInitializer {
 	public static final String MOD_ID = "ezclient";
-	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+	public static final Logger LOGGER = LoggerFactory.getLogger("lowclient");
 	public static final String VERSION = FabricLoader.getInstance()
 		.getModContainer(MOD_ID)
 		.map(c -> c.getMetadata().getVersion().getFriendlyString())

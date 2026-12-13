@@ -3,7 +3,7 @@
 	"id": "ezclient",
 	"version": "${version}",
 	"name": "LOW CLIENT",
-	"description": "LOW CLIENT - HUD, zoom, cosmetics and Discord Rich Presence for Minecraft PvP.",
+	"description": "LOW CLIENT - High FPS boost, HUD, zoom, cosmetics and Discord Rich Presence for Minecraft PvP.",
 	"authors": [
 		"LOW CLIENT Team"
 	],
