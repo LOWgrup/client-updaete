@@ -333,6 +333,15 @@ function profileCard(p: GameProfile): HTMLElement {
   play.addEventListener('click', () => void playProfile(p.id).catch((e) => toast(errorText(e))));
   const select = h('button', { className: 'secondary', type: 'button' }, t('profiles.select'));
   select.addEventListener('click', () => void activateProfile(p.id).catch((e) => toast(errorText(e))));
+  const addMods = h('button', { className: 'secondary', type: 'button', title: t('profiles.addMods') }, t('profiles.addMods'));
+  addMods.addEventListener('click', async () => {
+    try {
+      const count = await ez.importMods(p.id, 'mod');
+      if (count > 0) toast(t('mods.importedToast', { count }));
+    } catch (e) {
+      toast(errorText(e));
+    }
+  });
   const edit = h('button', { className: 'icon-button', type: 'button', title: t('profiles.edit') }, icon(ICON.edit));
   edit.addEventListener('click', () => openProfileEditor(p));
   const copy = h('button', { className: 'icon-button', type: 'button', title: t('profiles.duplicate') }, icon(ICON.copy));
@@ -347,7 +356,7 @@ function profileCard(p: GameProfile): HTMLElement {
     { className: `glass profile-card${isActive ? ' active' : ''}` },
     h('div', { className: 'profile-card-head' }, avatar, h('div', { className: 'profile-card-title' }, ...title)),
     h('p', { className: 'profile-card-meta muted', textContent: `Minecraft ${p.versionId}${memory}` }),
-    h('div', { className: 'profile-card-actions' }, play, ...(isActive ? [] : [select]), edit, copy, remove),
+    h('div', { className: 'profile-card-actions' }, play, ...(isActive ? [] : [select]), addMods, edit, copy, remove),
   );
   card.style.setProperty('--profile-color', p.color ?? DEFAULT_PROFILE_COLOR);
   return card;

@@ -9,6 +9,7 @@ const tr: Dictionary = {
   'nav.settings': 'Ayarlar',
   'nav.profiles': 'Profiller',
   'profiles.new': 'Yeni profil',
+  'profiles.addMods': 'Mod ekle',
   'profiles.empty': 'Henüz profil yok. Başlamak için bir tane oluştur.',
   'profiles.active': 'Aktif',
   'profiles.select': 'Seç',

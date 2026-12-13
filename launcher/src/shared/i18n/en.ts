@@ -8,6 +8,7 @@ const en = {
   'nav.settings': 'Settings',
   'nav.profiles': 'Profiles',
   'profiles.new': 'New profile',
+  'profiles.addMods': 'Add mods',
   'profiles.empty': 'No profiles yet. Create one to get started.',
   'profiles.active': 'Active',
   'profiles.select': 'Select',

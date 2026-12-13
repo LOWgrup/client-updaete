@@ -44,3 +44,7 @@
 - Electron arayüzü (Mods sayfası düğmesi, bakım sayfası).
 - Windows'ta 3 saniye sonra kapanma ve Minecraft'ın bu sırada çalışmaya devam etmesi.
 - Modrinth indirmeleri ve gerçek Minecraft oturumu.
+
+## Ek: Profil kartında „Mod ekle“
+
+- Profiller sayfasında her profil kartında „Mod ekle“ düğmesi var. Mods sayfasındaki import ile aynı işi yapar (`.jar` dosyaları, birden çok seçilebilir).

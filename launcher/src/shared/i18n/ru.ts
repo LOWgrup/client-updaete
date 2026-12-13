@@ -9,6 +9,7 @@ const ru: Dictionary = {
   'nav.settings': 'Настройки',
   'nav.profiles': 'Профили',
   'profiles.new': 'Новый профиль',
+  'profiles.addMods': 'Добавить моды',
   'profiles.empty': 'Профилей пока нет. Создай первый, чтобы начать.',
   'profiles.active': 'Активен',
   'profiles.select': 'Выбрать',

@@ -9,6 +9,7 @@ const fr: Dictionary = {
   'nav.settings': 'Paramètres',
   'nav.profiles': 'Profils',
   'profiles.new': 'Nouveau profil',
+  'profiles.addMods': 'Ajouter des mods',
   'profiles.empty': 'Aucun profil pour l’instant. Crée-en un pour commencer.',
   'profiles.active': 'Actif',
   'profiles.select': 'Choisir',
