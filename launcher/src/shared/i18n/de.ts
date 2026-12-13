@@ -138,8 +138,6 @@ const de: Dictionary = {
   'settings.memoryDesc': 'Wie viel RAM Minecraft benutzen darf. 4–6 GB reichen meistens.',
   'settings.behavior': 'Launcher beim Spielen',
   'settings.behaviorDesc': 'Was mit dem Launcher passiert, während Minecraft läuft.',
-  'settings.fpsBoost': 'FPS-Boost',
-  'settings.fpsBoostDesc': 'Senkt beim Start die Grafik und installiert Entity Culling, ImmediatelyFast und Dynamic FPS. Beim Ausschalten bleiben die Mods.',
   'update.availableTitle': 'Neue Version verfügbar',
   'update.availableText': 'LOW CLIENT {version} ist erschienen. Jetzt herunterladen und installieren?',
   'update.readyTitle': 'Update heruntergeladen',

@@ -28,8 +28,6 @@ export interface Settings {
   gameHeight: number | null;
   /** Bei jedem Spielstart eine zufällige Pelerin anziehen */
   randomCape: boolean;
-  /** Beim Spielstart niedrigere Grafikwerte für mehr FPS (nur options.txt des Spielordners) */
-  fpsBoost: boolean;
 }
 
 export interface AccountInfo {
@@ -124,7 +122,7 @@ export interface InstalledItem {
   title: string;
   enabled: boolean;
   /** pack = automatisch von ezclient, ezclient = eigene Mod, user = selbst installiert */
-  source: 'pack' | 'ezclient' | 'user' | 'unknown';
+  source: 'pack' | 'fps' | 'ezclient' | 'user' | 'unknown';
   projectId: string | null;
   iconUrl: string | null;
 }

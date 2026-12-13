@@ -137,8 +137,6 @@ const en = {
   'settings.memoryDesc': 'How much RAM Minecraft may use. 4–6 GB is usually enough.',
   'settings.behavior': 'Launcher while playing',
   'settings.behaviorDesc': 'What happens to the launcher while Minecraft is running.',
-  'settings.fpsBoost': 'FPS Boost',
-  'settings.fpsBoostDesc': 'Lowers graphics when the game starts and installs Entity Culling, ImmediatelyFast and Dynamic FPS. Turning it off keeps those mods.',
   'update.availableTitle': 'New version available',
   'update.availableText': 'LOW CLIENT {version} is out. Do you want to download and install it?',
   'update.readyTitle': 'Update downloaded',

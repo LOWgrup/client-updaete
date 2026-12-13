@@ -22,6 +22,9 @@ const FPS_BOOST_EXTRA: Record<Loader, string[]> = {
   'legacy-fabric': [],
 };
 
+/** Erhöhen, wenn sich die Mod-Listen ändern: dann wird die Pack sofort neu geprüft. */
+const PACK_VERSION = 2;
+
 interface IndexEntry {
   projectId: string | null;
   versionId: string | null;
@@ -33,7 +36,7 @@ interface IndexEntry {
 interface InstanceIndex {
   files: Record<string, IndexEntry>;
   packCheckedAt?: number;
-  packFpsBoost?: boolean;
+  packVersion?: number;
 }
 
 export function instanceDir(dataDir: string, profileId: string): string {
@@ -191,30 +194,37 @@ class Instance {
    * Hält das ezclient-Paket aktuell: Performance-Mods von Modrinth + unsere eigene Mod.
    * Ohne Internet wird einfach mit dem gestartet, was schon da ist.
    */
-  async syncPack(clientModsDir: string, log: (msg: string) => void, fpsBoost = false): Promise<void> {
+  async syncPack(clientModsDir: string, log: (msg: string) => void): Promise<void> {
     if (!this.loader) return;
     await mkdir(this.folder('mod'), { recursive: true });
     await this.syncOwnMod(clientModsDir);
 
     const index = await this.readIndex();
     const hourAgo = Date.now() - 60 * 60 * 1000;
-    if (index.packCheckedAt && index.packCheckedAt > hourAgo && index.packFpsBoost === fpsBoost) return;
+    if (index.packCheckedAt && index.packCheckedAt > hourAgo && index.packVersion === PACK_VERSION) return;
 
     const loaders = loadersFor('mod', this.loader);
-    const versions: ModrinthVersion[] = [];
-    for (const slug of [...PACK[this.loader], ...(fpsBoost ? FPS_BOOST_EXTRA[this.loader] : [])]) {
-      try {
-        const v = await latestVersion(slug, this.mcVersion, loaders);
-        if (v) versions.push(v);
-      } catch (e) {
-        log(`[ezclient] Could not check ${slug}: ${(e as Error).message}`);
+    const latest = async (slugs: string[]): Promise<ModrinthVersion[]> => {
+      const found: ModrinthVersion[] = [];
+      for (const slug of slugs) {
+        try {
+          const v = await latestVersion(slug, this.mcVersion, loaders);
+          if (v) found.push(v);
+        } catch (e) {
+          log(`[ezclient] Could not check ${slug}: ${(e as Error).message}`);
+        }
       }
-    }
+      return found;
+    };
+    const pack = await latest(PACK[this.loader]);
+    // FPS-Mods bekommen die Herkunft „fps“ und werden in der Modliste ausgeblendet.
+    const fps = await latest(FPS_BOOST_EXTRA[this.loader]);
     try {
-      await this.installVersions('mod', versions, 'pack');
+      await this.installVersions('mod', pack, 'pack');
+      await this.installVersions('mod', fps, 'fps');
       const updated = await this.readIndex();
       updated.packCheckedAt = Date.now();
-      updated.packFpsBoost = fpsBoost;
+      updated.packVersion = PACK_VERSION;
       await this.writeIndex(updated);
     } catch (e) {
       log(`[ezclient] Pack update failed: ${(e as Error).message}`);

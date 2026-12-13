@@ -138,8 +138,6 @@ const tr: Dictionary = {
   'settings.memoryDesc': 'Minecraft’ın kullanabileceği RAM. Genellikle 4–6 GB yeterlidir.',
   'settings.behavior': 'Oynarken başlatıcı',
   'settings.behaviorDesc': 'Minecraft açıkken başlatıcıya ne olacağı.',
-  'settings.fpsBoost': 'FPS Boost',
-  'settings.fpsBoostDesc': 'Oyun açılırken grafik ayarlarını düşürür ve Entity Culling, ImmediatelyFast, Dynamic FPS modlarını kurar. Kapatınca bu modlar kalır.',
   'update.availableTitle': 'Yeni sürüm hazır',
   'update.availableText': 'LOW CLIENT {version} yayında. İndirip kurmak ister misin?',
   'update.readyTitle': 'Güncelleme indirildi',

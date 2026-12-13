@@ -350,6 +350,7 @@ function closeConfirm(ok: boolean): void {
 // ---------- Update-Fenster ----------
 ez.onUpdatePrompt((prompt) => {
   const available = prompt.kind === 'available';
+  $('update-version').textContent = `v${prompt.version}`;
   $('update-title').textContent = t(available ? 'update.availableTitle' : 'update.readyTitle');
   $('update-text').textContent = available ? t('update.availableText', { version: prompt.version }) : t('update.readyText');
   $('update-notes').textContent = prompt.notes;
@@ -488,10 +489,16 @@ ez.onGameState((s) => {
 });
 $('crash-close').addEventListener('click', () => ($('crash-box').hidden = true));
 
+/** Automatisch für FPS installierte Mods werden nicht in der Liste gezeigt. */
+function hiddenFromList(item: { source: string; title: string }): boolean {
+  return item.source === 'fps' || (item.source === 'pack' && /sodium|lithium|ferrite|entity culling|immediatelyfast|dynamic fps/i.test(item.title));
+}
+
 // ---------- Startseite: Ortaklar + Server ----------
 /** Unsere Partner: Karte anklicken → Minecraft startet und verbindet direkt mit dem Server (wie bei den Servern). */
 const PARTNERS: { name: string; address: string; logo: string }[] = [
   { name: 'Craft Frostia', address: 'play.craftfrostia.net', logo: 'assets/partners/craftfrostia.png' },
+  { name: 'BandırmaCraft', address: 'play.bandirmacraft.com', logo: 'assets/partners/bandirmacraft.png' },
 ];
 
 function renderPartners(): void {
@@ -800,7 +807,7 @@ function renderInstalled(): void {
     return;
   }
   list.replaceChildren(
-    ...installed.map((item) => {
+    ...installed.filter((item) => !hiddenFromList(item)).map((item) => {
       const actions = h('div', { className: 'result-actions' });
       if (item.source !== 'ezclient') {
         const toggle = h('button', { className: 'icon-button', type: 'button', title: t(item.enabled ? 'mods.disable' : 'mods.enable') }, icon(ICON.power));
@@ -1475,9 +1482,6 @@ async function initSettings(): Promise<void> {
     void refreshCosmetics();
   });
 
-  const fpsBoost = $<HTMLInputElement>('fps-boost');
-  fpsBoost.checked = settings.fpsBoost;
-  fpsBoost.addEventListener('change', async () => (settings = await ez.saveSettings({ fpsBoost: fpsBoost.checked })));
   $('open-data').addEventListener('click', () => ez.openFolder('data'));
   $('pc-scan').addEventListener('click', () => void runPcScan());
 }

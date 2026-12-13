@@ -56,3 +56,18 @@ body{background:#080808}.backdrop{opacity:.22}.backdrop-tint{background:linear-g
 .pc-head h3{margin:0 0 4px;font-size:15px}.pc-head p{margin:0;font-size:13px}
 #pc-result{margin-top:12px;font-size:13px}
 .pc-row{padding:8px 0;border-top:1px solid var(--border)}
+
+/* ---- Update-Fenster (LOW CLIENT, Lunar-artig) ---- */
+.update-box{width:min(520px,92vw);padding:0;overflow:hidden;border-radius:20px}
+.update-banner{position:relative;height:132px;display:flex;align-items:flex-end;padding:20px 24px;background:radial-gradient(120% 150% at 0% 0%,rgba(245,196,0,.38),transparent 62%),linear-gradient(135deg,#1d1907,#0b0b0b 72%);border-bottom:1px solid #302a1a;overflow:hidden}
+.update-banner::after{content:"";position:absolute;right:-70px;top:-90px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(245,196,0,.24),transparent 66%);pointer-events:none}
+.update-version{position:relative;z-index:1;display:inline-flex;align-items:center;padding:6px 14px;border-radius:999px;background:#f5c400;color:#0b0b0b;font-size:13px;font-weight:900;letter-spacing:.08em;box-shadow:0 10px 26px rgba(245,196,0,.28)}
+.update-body{display:grid;gap:14px;padding:22px 24px 24px}
+.update-body h2{margin:0;font-size:22px;font-weight:900;color:#f6f3e9;line-height:1.2}
+.update-body p{margin:0;line-height:1.5}
+.update-notes{max-height:180px;overflow:auto;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid #302a1a;white-space:pre-line;font-size:13px;line-height:1.55}
+.update-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:4px}
+.update-actions .secondary{background:transparent;border:1px solid #393326;color:#f6f3e9;padding:10px 16px;border-radius:12px;font-weight:700}
+.update-actions .secondary:hover{border-color:rgba(245,196,0,.5);color:#f5c400}
+.update-actions .primary-small{background:linear-gradient(135deg,#ffd60a,#c99a00);color:#0b0b0b;border:0;padding:10px 20px;border-radius:12px;font-weight:900;box-shadow:0 10px 26px rgba(245,196,0,.26)}
+.update-actions .primary-small:hover{filter:brightness(1.07)}

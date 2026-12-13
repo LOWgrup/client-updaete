@@ -138,8 +138,6 @@ const ru: Dictionary = {
   'settings.memoryDesc': 'Сколько ОЗУ может использовать Minecraft. Обычно хватает 4–6 ГБ.',
   'settings.behavior': 'Лаунчер во время игры',
   'settings.behaviorDesc': 'Что происходит с лаунчером, пока запущен Minecraft.',
-  'settings.fpsBoost': 'FPS Boost',
-  'settings.fpsBoostDesc': 'Снижает графику при запуске и устанавливает Entity Culling, ImmediatelyFast и Dynamic FPS. При выключении моды остаются.',
   'update.availableTitle': 'Доступна новая версия',
   'update.availableText': 'Вышла LOW CLIENT {version}. Скачать и установить?',
   'update.readyTitle': 'Обновление загружено',

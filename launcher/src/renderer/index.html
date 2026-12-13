@@ -238,11 +238,6 @@
             <div id="settings-behavior"></div>
           </div>
           <div class="setting glass">
-            <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" /></svg></div>
-            <div class="setting-text"><h3 data-i18n="settings.fpsBoost"></h3><p class="muted" data-i18n="settings.fpsBoostDesc"></p></div>
-            <input type="checkbox" id="fps-boost" />
-          </div>
-          <div class="setting glass">
             <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M8 3l4 3 4-3 5 4-3 4h-2v10H8V11H6L3 7z" /></svg></div>
             <div class="setting-text"><h3 data-i18n="settings.server"></h3><p class="muted" data-i18n="settings.serverDesc"></p></div>
             <input type="text" id="api-url" class="wide" />
@@ -349,16 +344,17 @@
 
     <!-- Bestätigung (z. B. vor dem Löschen) -->
     <div class="modal" id="update-modal" hidden>
-      <div class="modal-box glass">
-        <div class="modal-head">
+      <div class="modal-box glass update-box">
+        <div class="update-banner"><span class="update-version" id="update-version"></span></div>
+        <div class="update-body">
           <h2 id="update-title"></h2>
-        </div>
-        <p class="muted" id="update-text"></p>
-        <p class="muted update-notes" id="update-notes" hidden></p>
-        <div class="profile-form-actions">
-          <button type="button" class="secondary" id="update-later"></button>
-          <button type="button" class="secondary" id="update-notes-btn"></button>
-          <button type="button" class="primary-small" id="update-primary"></button>
+          <p class="muted" id="update-text"></p>
+          <div class="update-notes muted" id="update-notes" hidden></div>
+          <div class="update-actions">
+            <button type="button" class="secondary" id="update-later"></button>
+            <button type="button" class="secondary" id="update-notes-btn"></button>
+            <button type="button" class="primary-small" id="update-primary"></button>
+          </div>
         </div>
       </div>
     </div>
