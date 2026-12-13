@@ -100,7 +100,7 @@ public final class TextModules {
 		protected List<String> lines(Minecraft mc) {
 			ServerData server = mc.getCurrentServer();
 			if (server != null && !mc.hasSingleplayerServer()) return List.of(server.ip);
-			return List.of(editing() ? "play.ezclient.eu" : I18n.get("ezclient.hud.singleplayer"));
+			return List.of(editing() ? "play.lowclient.gg" : I18n.get("ezclient.hud.singleplayer"));
 		}
 	}
 

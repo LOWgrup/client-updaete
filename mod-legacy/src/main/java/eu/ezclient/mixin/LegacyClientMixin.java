@@ -36,10 +36,10 @@ public abstract class LegacyClientMixin {
 	@Shadow
 	public abstract void updateDisplay();
 
-	/** Fenstertitel: "ezclient | Minecraft 1.8.9" */
+	/** Fenstertitel: "LOW CLIENT | Minecraft 1.8.9" */
 	@ModifyArg(method = "setPixelFormat", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/Display;setTitle(Ljava/lang/String;)V", remap = false))
 	private String ezclient$title(String title) {
-		return "ezclient | " + title;
+		return "LOW CLIENT | " + title;
 	}
 
 	/** Beim Zoomen ändert das Mausrad die Zoomstärke statt den Hotbar-Slot. */

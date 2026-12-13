@@ -96,7 +96,7 @@ public final class FilePicker {
 		//$$ 		open = false;
 		//$$ 		result.accept(picked);
 		//$$ 	});
-		//$$ }, "ezclient Dateiauswahl");
+		//$$ }, "LOW CLIENT Dateiauswahl");
 		//$$ thread.setDaemon(true);
 		//$$ thread.start();
 		//#endif

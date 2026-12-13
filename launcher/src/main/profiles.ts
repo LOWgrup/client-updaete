@@ -5,16 +5,22 @@ import { existsSync } from 'node:fs';
 import { cp, mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { LocalizedError } from '../shared/i18n';
+import { cleanProfileColor, cleanProfileIcon } from '../shared/profile-style';
 import type { GameProfile, ProfileInput, ProfilePatch, ProfilesState } from '../shared/types';
 import { instanceDir } from '../core/instances';
 import { DATA_DIR, getProfilesFile, saveProfilesFile } from './store';
 
 /** Diese Teile eines Spielordners werden beim Kopieren mitgenommen – keine Welten, Screenshots oder Logs. */
-const COPIED_ITEMS = ['mods', 'config', 'resourcepacks', 'shaderpacks', 'options.txt', 'lowclient-index.json', 'ezclient-index.json'];
+const COPIED_ITEMS = ['mods', 'config', 'resourcepacks', 'shaderpacks', 'options.txt', 'ezclient-index.json'];
 
 export function profilesState(): ProfilesState {
   const file = getProfilesFile();
-  return { profiles: [...file.profiles], activeId: file.activeId };
+  return { profiles: file.profiles.map(withStyle), activeId: file.activeId };
+}
+
+/** Profile aus älteren Versionen haben noch kein Symbol und keine Farbe. */
+function withStyle(p: GameProfile): GameProfile {
+  return { ...p, icon: cleanProfileIcon(p.icon), color: cleanProfileColor(p.color) };
 }
 
 export function findProfile(id: string): GameProfile {
@@ -52,7 +58,7 @@ export function ensureDefaultProfile(versions: { id: string; ezclient: boolean }
     for (const versionId of versionIds) {
       // Alte Ordner behalten ihren Namen als Profil-ID, damit ihre Mods und Welten erhalten bleiben
       const id = existing.includes(versionId) ? versionId : randomUUID();
-      file.profiles.push({ id, name: versionId, versionId, memoryMb: null, createdAt: Date.now() });
+      file.profiles.push({ id, name: versionId, versionId, memoryMb: null, icon: null, color: null, createdAt: Date.now() });
       if (versionId === active) file.activeId = id;
     }
   });
@@ -64,6 +70,8 @@ export function createProfile(input: ProfileInput, id: string = randomUUID()): P
     name: cleanName(input.name),
     versionId: input.versionId,
     memoryMb: input.memoryMb,
+    icon: cleanProfileIcon(input.icon),
+    color: cleanProfileColor(input.color),
     createdAt: Date.now(),
   };
   saveProfilesFile((file) => {
@@ -80,6 +88,8 @@ export function updateProfile(id: string, patch: ProfilePatch): ProfilesState {
     if (patch.name !== undefined) profile.name = cleanName(patch.name);
     if (patch.versionId !== undefined) profile.versionId = patch.versionId;
     if (patch.memoryMb !== undefined) profile.memoryMb = patch.memoryMb;
+    if (patch.icon !== undefined) profile.icon = cleanProfileIcon(patch.icon);
+    if (patch.color !== undefined) profile.color = cleanProfileColor(patch.color);
   });
   return profilesState();
 }
@@ -97,7 +107,7 @@ export async function duplicateProfile(id: string, name: string): Promise<Profil
       if (existsSync(path)) await cp(path, join(to, item), { recursive: true });
     }
   }
-  return createProfile({ name, versionId: source.versionId, memoryMb: source.memoryMb }, copyId);
+  return createProfile({ name, versionId: source.versionId, memoryMb: source.memoryMb, icon: source.icon, color: source.color }, copyId);
 }
 
 /** Löscht das Profil samt Spielordner (Welten und Mods sind dann weg). */

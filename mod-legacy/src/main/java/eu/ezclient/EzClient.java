@@ -44,7 +44,7 @@ public class EzClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		LOGGER.info("ezclient {} (Minecraft {}) wird geladen", VERSION, Ez.minecraftVersion());
+		LOGGER.info("LOW CLIENT {} (Minecraft {}) wird geladen", VERSION, Ez.minecraftVersion());
 		Modules.load();
 
 		//#if MC >= 1.13

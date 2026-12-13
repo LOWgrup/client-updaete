@@ -21,6 +21,7 @@ import { LogParser } from './log.js';
 import type { ModelJson } from './mcmodel.js';
 import { BACK_SLOTS, PlayerPreview, renderThumbnail, SLOTS } from './preview3d.js';
 import type { CapeChoice, DeviceCodeInfo, GameProfile, OfficialCape, OfficialCapesState, ProfilesState } from '../shared/types';
+import { DEFAULT_PROFILE_COLOR, PROFILE_COLORS, PROFILE_ICONS } from '../shared/profile-style';
 
 declare global {
   interface Window {
@@ -217,7 +218,7 @@ function applyI18n(): void {
 // ---------- Versionen ----------
 const profilePicker = new Dropdown($('profile-picker'), { icon: icon(ICON.cube).outerHTML, up: true });
 
-/** Only versions that include the LOW CLIENT mod – dort funktioniert alles (HUD, Menü, Cosmetics …). */
+/** Nur Versionen, für die es die ezclient-Mod gibt – dort funktioniert alles (HUD, Menü, Cosmetics …). */
 function supportedVersions(): GameVersion[] {
   return versions.filter((v) => v.ezclient);
 }
@@ -247,7 +248,7 @@ const profileMemoryPicker = new Dropdown($('profile-memory'), { up: true });
 function renderProfilePicker(): void {
   const active = activeProfile();
   profilePicker.setOptions(
-    profilesCache.profiles.map((p) => ({ value: p.id, label: p.name, hint: p.versionId })),
+    profilesCache.profiles.map((p) => ({ value: p.id, label: profileLabel(p), hint: p.versionId })),
     active?.id ?? '',
   );
   $('mods-profile-label').textContent = active ? t('profiles.modsFor', { name: active.name, version: active.versionId }) : '';
@@ -285,6 +286,42 @@ function renderProfilesPage(): void {
   grid.replaceChildren(...profilesCache.profiles.map((p) => profileCard(p)));
 }
 
+/** Name in der Profilauswahl, mit dem Symbol davor. */
+function profileLabel(p: GameProfile): string {
+  return p.icon ? `${p.icon} ${p.name}` : p.name;
+}
+
+/** Symbol und Farbe, die im Profil-Editor gerade gewählt sind. */
+let pickedIcon: string | null = null;
+let pickedColor: string = DEFAULT_PROFILE_COLOR;
+
+function renderStyleChoices(): void {
+  const icons = [null, ...PROFILE_ICONS].map((value) => {
+    const el = h('button', {
+      type: 'button',
+      className: `icon-choice${pickedIcon === value ? ' selected' : ''}`,
+      title: value ?? t('profiles.iconNone'),
+      textContent: value ?? '—',
+    });
+    el.addEventListener('click', () => {
+      pickedIcon = value;
+      renderStyleChoices();
+    });
+    return el;
+  });
+  const colors = PROFILE_COLORS.map((color) => {
+    const el = h('button', { type: 'button', className: `color-choice${pickedColor === color ? ' selected' : ''}`, title: color });
+    el.style.background = color;
+    el.addEventListener('click', () => {
+      pickedColor = color;
+      renderStyleChoices();
+    });
+    return el;
+  });
+  $('profile-icons').replaceChildren(...icons);
+  $('profile-colors').replaceChildren(...colors);
+}
+
 function profileCard(p: GameProfile): HTMLElement {
   const isActive = p.id === profilesCache.activeId;
   const memory = p.memoryMb ? ` · ${(p.memoryMb / 1024).toFixed(1).replace(/\.0$/, '')} GB` : '';
@@ -302,13 +339,17 @@ function profileCard(p: GameProfile): HTMLElement {
   const remove = h('button', { className: 'icon-button danger', type: 'button', title: t('profiles.delete') }, icon(ICON.trash));
   remove.addEventListener('click', () => void deleteProfileNow(p));
 
-  return h(
+  const avatar = h('span', { className: 'profile-avatar', textContent: p.icon ?? p.name.charAt(0).toUpperCase() });
+  avatar.style.background = p.color ?? DEFAULT_PROFILE_COLOR;
+  const card = h(
     'div',
     { className: `glass profile-card${isActive ? ' active' : ''}` },
-    h('div', { className: 'profile-card-head' }, ...title),
+    h('div', { className: 'profile-card-head' }, avatar, h('div', { className: 'profile-card-title' }, ...title)),
     h('p', { className: 'profile-card-meta muted', textContent: `Minecraft ${p.versionId}${memory}` }),
     h('div', { className: 'profile-card-actions' }, play, ...(isActive ? [] : [select]), edit, copy, remove),
   );
+  card.style.setProperty('--profile-color', p.color ?? DEFAULT_PROFILE_COLOR);
+  return card;
 }
 
 async function duplicateProfileNow(p: GameProfile): Promise<void> {
@@ -350,7 +391,6 @@ function closeConfirm(ok: boolean): void {
 // ---------- Update-Fenster ----------
 ez.onUpdatePrompt((prompt) => {
   const available = prompt.kind === 'available';
-  $('update-version').textContent = `v${prompt.version}`;
   $('update-title').textContent = t(available ? 'update.availableTitle' : 'update.readyTitle');
   $('update-text').textContent = available ? t('update.availableText', { version: prompt.version }) : t('update.readyText');
   $('update-notes').textContent = prompt.notes;
@@ -378,6 +418,9 @@ function openProfileEditor(p?: GameProfile): void {
   const list = supportedVersions();
   $('profile-modal-title').textContent = t(p ? 'profiles.editTitle' : 'profiles.createTitle');
   $<HTMLInputElement>('profile-name-input').value = p?.name ?? '';
+  pickedIcon = p?.icon ?? null;
+  pickedColor = p?.color ?? DEFAULT_PROFILE_COLOR;
+  renderStyleChoices();
   profileVersionPicker.setOptions(list.map(versionOption), p?.versionId ?? activeProfile()?.versionId ?? list[0]?.id ?? '');
   const defaultGb = Math.round((settings.memoryMb / 1024) * 10) / 10;
   profileMemoryPicker.setOptions(
@@ -404,6 +447,8 @@ $('profile-form').addEventListener('submit', async (e) => {
     name: $<HTMLInputElement>('profile-name-input').value.trim(),
     versionId: profileVersionPicker.value,
     memoryMb: profileMemoryPicker.value ? Number(profileMemoryPicker.value) : null,
+    icon: pickedIcon,
+    color: pickedColor,
   };
   try {
     profilesCache = editingProfileId ? await ez.updateProfile(editingProfileId, input) : await ez.createProfile(input);
@@ -489,16 +534,10 @@ ez.onGameState((s) => {
 });
 $('crash-close').addEventListener('click', () => ($('crash-box').hidden = true));
 
-/** Automatisch für FPS installierte Mods werden nicht in der Liste gezeigt. */
-function hiddenFromList(item: { source: string; title: string }): boolean {
-  return item.source === 'fps' || (item.source === 'pack' && /sodium|lithium|ferrite|entity culling|immediatelyfast|dynamic fps|more culling|badoptimizations|modernfix|noisium|krypton|memoryleak|starlight|scalablelux|c2me|vmp/i.test(item.title));
-}
-
 // ---------- Startseite: Ortaklar + Server ----------
 /** Unsere Partner: Karte anklicken → Minecraft startet und verbindet direkt mit dem Server (wie bei den Servern). */
 const PARTNERS: { name: string; address: string; logo: string }[] = [
   { name: 'Craft Frostia', address: 'play.craftfrostia.net', logo: 'assets/partners/craftfrostia.png' },
-  { name: 'BandırmaCraft', address: 'play.bandirmacraft.com', logo: 'assets/partners/bandirmacraft.png' },
 ];
 
 function renderPartners(): void {
@@ -807,7 +846,7 @@ function renderInstalled(): void {
     return;
   }
   list.replaceChildren(
-    ...installed.filter((item) => !hiddenFromList(item)).map((item) => {
+    ...installed.map((item) => {
       const actions = h('div', { className: 'result-actions' });
       if (item.source !== 'ezclient') {
         const toggle = h('button', { className: 'icon-button', type: 'button', title: t(item.enabled ? 'mods.disable' : 'mods.enable') }, icon(ICON.power));
@@ -1148,6 +1187,7 @@ function randomCard(): HTMLElement {
     h('span', { className: 'rarity', textContent: t('cosmetics.randomHint') }),
   );
   el.addEventListener('click', async () => {
+    if (!(await ensureCosmeticMod())) return;
     try {
       cosmetics = await ez.randomCape();
       settings = await ez.getSettings();
@@ -1180,6 +1220,7 @@ function officialCard(c: OfficialCape): HTMLElement {
 
 /** Eine Pelerin wählen (LOW-Pelerin, Minecraft-Pelerin oder keine) und alle Anzeigen aktualisieren. */
 async function applyCape(choice: CapeChoice, name: string): Promise<void> {
+  if (choice.kind !== 'none' && !(await ensureCosmeticMod())) return;
   try {
     cosmetics = await ez.chooseCape(choice);
     settings = await ez.getSettings();
@@ -1190,6 +1231,35 @@ async function applyCape(choice: CapeChoice, name: string): Promise<void> {
     toast(choice.kind === 'none' ? t('cosmetics.removed') : t('cosmetics.equipped', { name }));
   } catch (e) {
     showError($('cosmetics-error'), e);
+  }
+}
+
+/**
+ * Kozmetik zeigt das Spiel nur mit der LOW-CLIENT-Mod im Spielordner des aktiven Profils. Fehlt sie, wird
+ * gefragt; bei „Ja“ beendet der Launcher ein laufendes Spiel dieses Profils und installiert die Mod.
+ */
+async function ensureCosmeticMod(): Promise<boolean> {
+  const profile = activeProfile();
+  if (!profile) return true;
+  try {
+    const status = await ez.cosmeticModStatus(profile.id);
+    if (!status.supported) {
+      showError($('cosmetics-error'), new Error(t('cosmetics.modUnsupported', { version: status.versionId })));
+      return false;
+    }
+    if (status.installed) return true;
+    const ok = await askConfirm(
+      t('cosmetics.modTitle'),
+      t(status.running ? 'cosmetics.modTextRunning' : 'cosmetics.modText', { name: status.profileName }),
+      t('cosmetics.modOk'),
+    );
+    if (!ok) return false;
+    await ez.prepareCosmeticMod(profile.id);
+    toast(t('cosmetics.modReady'));
+    return true;
+  } catch (e) {
+    showError($('cosmetics-error'), e);
+    return false;
   }
 }
 
@@ -1235,6 +1305,7 @@ function renderCosmetics(): void {
         return;
       }
       try {
+        if (!(await ensureCosmeticMod())) return;
         cosmetics = await ez.equip(slot, id);
         renderCosmetics();
         void showOn(preview, slot, id);
@@ -1421,6 +1492,7 @@ $('cape-modal').addEventListener('click', (e) => {
 });
 $('cape-save').addEventListener('click', async () => {
   if (!capeImage) return;
+  if (!(await ensureCosmeticMod())) return;
   const button = $<HTMLButtonElement>('cape-save');
   button.disabled = true;
   button.textContent = t('cosmetics.saving');
@@ -1482,6 +1554,9 @@ async function initSettings(): Promise<void> {
     void refreshCosmetics();
   });
 
+  const fpsBoost = $<HTMLInputElement>('fps-boost');
+  fpsBoost.checked = settings.fpsBoost;
+  fpsBoost.addEventListener('change', async () => (settings = await ez.saveSettings({ fpsBoost: fpsBoost.checked })));
   $('open-data').addEventListener('click', () => ez.openFolder('data'));
   $('pc-scan').addEventListener('click', () => void runPcScan());
 }

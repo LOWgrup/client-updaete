@@ -93,7 +93,7 @@ public class EzMenuScreen extends EzScreen {
 		Draw.centered(cosmetics, cosX + modsW / 2, modsY - hc + 8, 1f, Draw.alpha(0xFF1D1300, open));
 
 		Draw.centered(Draw.tr("ezclient.menu.hint"), cx, modsY + modsH + 10, 1f, Draw.alpha(Theme.MUTED, open));
-		Draw.text(Draw.ui("ezclient " + EzClient.VERSION), 6, height - 13, Draw.alpha(0x66FFFFFF, open));
+		Draw.text(Draw.ui("LOW CLIENT " + EzClient.VERSION), 6, height - 13, Draw.alpha(0x66FFFFFF, open));
 	}
 
 	private static boolean inside(double mx, double my, float x, float y, float w, float h) {

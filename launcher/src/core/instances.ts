@@ -10,42 +10,17 @@ import { getProject, latestVersion, loadersFor, primaryFile, resolveWithDependen
 
 const FOLDERS: Record<ProjectType, string> = { mod: 'mods', resourcepack: 'resourcepacks', shader: 'shaderpacks' };
 
-/** Mods that LOW CLIENT installs automatically (Performance + Grundlagen). */
+/** Mods, die ezclient automatisch mitinstalliert (Performance + Grundlagen). */
 const PACK: Record<Loader, string[]> = {
-  fabric: [
-    'fabric-api',
-    'sodium',
-    'sodium-extra',
-    'lithium',
-    'ferrite-core',
-    'modmenu',
-    'immediatelyfast',
-    'entityculling',
-    'moreculling',
-    'badoptimizations',
-    'modernfix',
-    'noisium',
-    'memoryleakfix',
-    'krypton',
-  ],
+  fabric: ['fabric-api', 'sodium', 'lithium', 'ferrite-core', 'modmenu'],
   'legacy-fabric': ['legacy-fabric-api'],
 };
 
 /** Zusätzlich nur mit „FPS Boost“: Entity Culling, ImmediatelyFast, Dynamic FPS (Modrinth-Slugs). */
 const FPS_BOOST_EXTRA: Record<Loader, string[]> = {
-  fabric: [
-    'dynamic-fps',
-    'clumps',
-    'starlight',
-    'scalablelux',
-    'vmp-fabric',
-    'c2me-fabric',
-  ],
+  fabric: ['entityculling', 'immediatelyfast', 'dynamic-fps'],
   'legacy-fabric': [],
 };
-
-/** Erhöhen, wenn sich die Mod-Listen ändern: dann wird die Pack sofort neu geprüft. */
-const PACK_VERSION = 4;
 
 interface IndexEntry {
   projectId: string | null;
@@ -58,7 +33,7 @@ interface IndexEntry {
 interface InstanceIndex {
   files: Record<string, IndexEntry>;
   packCheckedAt?: number;
-  packVersion?: number;
+  packFpsBoost?: boolean;
 }
 
 export function instanceDir(dataDir: string, profileId: string): string {
@@ -79,19 +54,14 @@ export async function writeDefaultOptions(dir: string, minecraftLang: string): P
 /** FPS Boost: schreibt niedrige Grafikwerte in die options.txt. Alle anderen Einstellungen bleiben unverändert. */
 const FPS_BOOST_OPTIONS: Record<string, string> = {
   graphicsMode: '0',
-  renderDistance: '6',
-  simulationDistance: '6',
+  renderDistance: '8',
   particles: '2',
   entityShadows: 'false',
   biomeBlendRadius: '0',
   mipmapLevels: '0',
   ao: 'false',
   enableVsync: 'false',
-  maxFps: '0',
-  entityDistanceScaling: '0.5',
-  prioritizeChunkUpdates: '0',
-  cloudStatus: 'false',
-  fancyGraphics: 'false',
+  maxFps: '260',
 };
 
 export async function applyFpsBoost(dir: string): Promise<void> {
@@ -121,22 +91,14 @@ class Instance {
     readonly mcVersion: string,
     readonly loader: Loader | null,
   ) {
-    this.indexFile = join(dir, 'lowclient-index.json');
+    this.indexFile = join(dir, 'ezclient-index.json');
   }
 
   async readIndex(): Promise<InstanceIndex> {
     try {
       return JSON.parse(await readFile(this.indexFile, 'utf8')) as InstanceIndex;
     } catch {
-      // eski ezclient-index.json varsa oku ve yeni isme taşı
-      try {
-        const legacy = join(this.dir, 'ezclient-index.json');
-        const data = JSON.parse(await readFile(legacy, 'utf8')) as InstanceIndex;
-        await this.writeIndex(data);
-        return data;
-      } catch {
-        return { files: {} };
-      }
+      return { files: {} };
     }
   }
 
@@ -226,47 +188,40 @@ class Instance {
   }
 
   /**
-   * Keeps the LOW CLIENT pack up to date: Performance-Mods von Modrinth + unsere eigene Mod.
+   * Hält das ezclient-Paket aktuell: Performance-Mods von Modrinth + unsere eigene Mod.
    * Ohne Internet wird einfach mit dem gestartet, was schon da ist.
    */
-  async syncPack(clientModsDir: string, log: (msg: string) => void): Promise<void> {
+  async syncPack(clientModsDir: string, log: (msg: string) => void, fpsBoost = false): Promise<void> {
     if (!this.loader) return;
     await mkdir(this.folder('mod'), { recursive: true });
     await this.syncOwnMod(clientModsDir);
 
     const index = await this.readIndex();
     const hourAgo = Date.now() - 60 * 60 * 1000;
-    if (index.packCheckedAt && index.packCheckedAt > hourAgo && index.packVersion === PACK_VERSION) return;
+    if (index.packCheckedAt && index.packCheckedAt > hourAgo && index.packFpsBoost === fpsBoost) return;
 
     const loaders = loadersFor('mod', this.loader);
-    const latest = async (slugs: string[]): Promise<ModrinthVersion[]> => {
-      const found: ModrinthVersion[] = [];
-      for (const slug of slugs) {
-        try {
-          const v = await latestVersion(slug, this.mcVersion, loaders);
-          if (v) found.push(v);
-        } catch (e) {
-          log(`[lowclient] Could not check ${slug}: ${(e as Error).message}`);
-        }
+    const versions: ModrinthVersion[] = [];
+    for (const slug of [...PACK[this.loader], ...(fpsBoost ? FPS_BOOST_EXTRA[this.loader] : [])]) {
+      try {
+        const v = await latestVersion(slug, this.mcVersion, loaders);
+        if (v) versions.push(v);
+      } catch (e) {
+        log(`[LOW CLIENT] Could not check ${slug}: ${(e as Error).message}`);
       }
-      return found;
-    };
-    const pack = await latest(PACK[this.loader]);
-    // FPS-Mods bekommen die Herkunft „fps“ und werden in der Modliste ausgeblendet.
-    const fps = await latest(FPS_BOOST_EXTRA[this.loader]);
+    }
     try {
-      await this.installVersions('mod', pack, 'pack');
-      await this.installVersions('mod', fps, 'fps');
+      await this.installVersions('mod', versions, 'pack');
       const updated = await this.readIndex();
       updated.packCheckedAt = Date.now();
-      updated.packVersion = PACK_VERSION;
+      updated.packFpsBoost = fpsBoost;
       await this.writeIndex(updated);
     } catch (e) {
-      log(`[lowclient] Pack update failed: ${(e as Error).message}`);
+      log(`[LOW CLIENT] Pack update failed: ${(e as Error).message}`);
     }
   }
 
-  /** Copies the bundled LOW CLIENT mod (falls es eine für diese Version gibt) in den mods-Ordner. */
+  /** Kopiert die mitgelieferte ezclient-Mod (falls es eine für diese Version gibt) in den mods-Ordner. */
   private async syncOwnMod(clientModsDir: string): Promise<void> {
     const sourceDir = join(clientModsDir, this.mcVersion);
     const jar = (await readdir(sourceDir).catch(() => [] as string[])).find((f) => f.endsWith('.jar'));
@@ -301,7 +256,7 @@ export function openInstance(dataDir: string, profileId: string, mcVersion: stri
   return new Instance(instanceDir(dataDir, profileId), mcVersion, loader);
 }
 
-/** Minimum Java of the LOW CLIENT mod für eine Version (aus ihrer fabric.mod.json, 0 = keine Angabe). */
+/** Mindest-Java der ezclient-Mod für eine Version (aus ihrer fabric.mod.json, 0 = keine Angabe). */
 export async function ezclientJava(clientModsDir: string, mcVersion: string): Promise<number> {
   const dir = join(clientModsDir, mcVersion);
   const jar = (await readdir(dir).catch(() => [] as string[])).find((f) => f.endsWith('.jar'));
@@ -315,7 +270,18 @@ export async function ezclientJava(clientModsDir: string, mcVersion: string): Pr
   }
 }
 
-/** Versionen, für die der Launcher eine bundled LOW CLIENT mod. */
+/** Ist die mitgelieferte LOW-CLIENT-Mod für diese Version schon aktuell im Spielordner des Profils? */
+export async function ownModCurrent(dataDir: string, profileId: string, clientModsDir: string, mcVersion: string): Promise<boolean> {
+  const sourceDir = join(clientModsDir, mcVersion);
+  const jar = (await readdir(sourceDir).catch(() => [] as string[])).find((f) => f.endsWith('.jar'));
+  if (!jar) return false;
+  const target = join(instanceDir(dataDir, profileId), 'mods', jar);
+  if (!existsSync(target)) return false;
+  const sha1 = async (p: string) => createHash('sha1').update(await readFile(p)).digest('hex');
+  return (await sha1(join(sourceDir, jar))) === (await sha1(target));
+}
+
+/** Versionen, für die der Launcher eine eigene ezclient-Mod mitbringt. */
 export async function ezclientVersions(clientModsDir: string): Promise<Set<string>> {
   const dirs = await readdir(clientModsDir, { withFileTypes: true }).catch(() => []);
   const result = new Set<string>();

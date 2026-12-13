@@ -38,7 +38,7 @@ public final class FilePicker {
 				open = false;
 				result.accept(file);
 			});
-		}, "ezclient Dateiauswahl");
+		}, "LOW CLIENT Dateiauswahl");
 		thread.setDaemon(true);
 		thread.start();
 	}

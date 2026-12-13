@@ -1,5 +1,5 @@
-// Alle Texte der ezclient-Mod in allen Sprachen. Daraus entstehen die Minecraft-Sprachdateien:
-//   node lang/translations.mjs   →   src/main/resources/assets/ezclient/lang/*.json
+// Alle Texte der LOW CLIENT-Mod in allen Sprachen. Daraus entstehen die Minecraft-Sprachdateien:
+//   node lang/translations.mjs   →   src/main/resources/assets/LOW CLIENT/lang/*.json
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,11 +8,11 @@ const LANGS = ['en_us', 'de_de', 'fr_fr', 'es_es', 'tr_tr', 'ru_ru'];
 
 // Reihenfolge der Werte: en, de, fr, es, tr, ru
 const T = {
-  'key.category.ezclient.main': ['ezclient', 'ezclient', 'ezclient', 'ezclient', 'ezclient', 'ezclient'],
+  'key.category.ezclient.main': ['LOW CLIENT', 'LOW CLIENT', 'LOW CLIENT', 'LOW CLIENT', 'LOW CLIENT', 'LOW CLIENT'],
   'key.ezclient.zoom': ['Zoom', 'Zoom', 'Zoom', 'Zoom', 'Yakınlaştır', 'Приближение'],
-  'key.ezclient.menu': ['Open ezclient menu', 'ezclient-Menü öffnen', 'Ouvrir le menu ezclient', 'Abrir menú de ezclient', 'ezclient menüsünü aç', 'Открыть меню ezclient'],
+  'key.ezclient.menu': ['Open LOW CLIENT menu', 'LOW CLIENT-Menü öffnen', 'Ouvrir le menu LOW CLIENT', 'Abrir menú de LOW CLIENT', 'LOW CLIENT menüsünü aç', 'Открыть меню LOW CLIENT'],
 
-  'ezclient.menu.title': ['ezclient menu', 'ezclient-Menü', 'Menu ezclient', 'Menú de ezclient', 'ezclient menüsü', 'Меню ezclient'],
+  'ezclient.menu.title': ['LOW CLIENT menu', 'LOW CLIENT-Menü', 'Menu LOW CLIENT', 'Menú de LOW CLIENT', 'LOW CLIENT menüsü', 'Меню LOW CLIENT'],
   'ezclient.menu.mods': ['Mods', 'Mods', 'Mods', 'Mods', 'Modlar', 'Моды'],
   'ezclient.menu.hint': [
     'Drag modules to move them · Right-click for options',
@@ -57,9 +57,9 @@ const T = {
   'ezclient.module.zoom': ['Zoom', 'Zoom', 'Zoom', 'Zoom', 'Yakınlaştırma', 'Приближение'],
   'ezclient.module.zoom.desc': ['Hold C to zoom, scroll to change strength.', 'C halten zum Zoomen, Mausrad für Stärke.', 'Maintiens C pour zoomer, molette pour régler.', 'Mantén C para hacer zoom, rueda para ajustar.', 'Yakınlaştırmak için C’ye bas, tekerlek ile ayarla.', 'Удерживайте C, колесо — сила зума.'],
   'ezclient.module.discord': ['Discord Status', 'Discord-Status', 'Statut Discord', 'Estado de Discord', 'Discord Durumu', 'Статус Discord'],
-  'ezclient.module.discord.desc': ['Shows in Discord that you play ezclient.', 'Zeigt in Discord, dass du ezclient spielst.', 'Affiche sur Discord que tu joues à ezclient.', 'Muestra en Discord que juegas ezclient.', 'Discord’da ezclient oynadığını gösterir.', 'Показывает в Discord, что вы играете в ezclient.'],
+  'ezclient.module.discord.desc': ['Shows in Discord that you play LOW CLIENT.', 'Zeigt in Discord, dass du LOW CLIENT spielst.', 'Affiche sur Discord que tu joues à LOW CLIENT.', 'Muestra en Discord que juegas LOW CLIENT.', 'Discord’da LOW CLIENT oynadığını gösterir.', 'Показывает в Discord, что вы играете в LOW CLIENT.'],
   'ezclient.module.cosmetics': ['Cosmetics', 'Cosmetics', 'Cosmétiques', 'Cosméticos', 'Kozmetikler', 'Косметика'],
-  'ezclient.module.cosmetics.desc': ['Capes, hats and wings of ezclient players.', 'Capes, Hüte und Flügel von ezclient-Spielern.', 'Capes, chapeaux et ailes des joueurs ezclient.', 'Capas, sombreros y alas de jugadores de ezclient.', 'ezclient oyuncularının pelerin, şapka ve kanatları.', 'Плащи, шляпы и крылья игроков ezclient.'],
+  'ezclient.module.cosmetics.desc': ['Capes, hats and wings of LOW CLIENT players.', 'Capes, Hüte und Flügel von LOW CLIENT-Spielern.', 'Capes, chapeaux et ailes des joueurs LOW CLIENT.', 'Capas, sombreros y alas de jugadores de LOW CLIENT.', 'LOW CLIENT oyuncularının pelerin, şapka ve kanatları.', 'Плащи, шляпы и крылья игроков LOW CLIENT.'],
 
   'ezclient.setting.scale': ['Size', 'Größe', 'Taille', 'Tamaño', 'Boyut', 'Размер'],
   'ezclient.setting.background': ['Background', 'Hintergrund', 'Arrière-plan', 'Fondo', 'Arka plan', 'Фон'],
@@ -170,9 +170,9 @@ const T = {
   'ezclient.rarity.custom': ['CUSTOM', 'EIGENES', 'PERSO', 'PROPIA', 'ÖZEL', 'СВОЁ'],
 };
 
-const out = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main', 'resources', 'assets', 'ezclient', 'lang');
+const out = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main', 'resources', 'assets', 'LOW CLIENT', 'lang');
 mkdirSync(out, { recursive: true });
-const legacyOut = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'mod-legacy', 'src', 'main', 'resources', 'assets', 'ezclient', 'lang');
+const legacyOut = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'mod-legacy', 'src', 'main', 'resources', 'assets', 'LOW CLIENT', 'lang');
 mkdirSync(legacyOut, { recursive: true });
 LANGS.forEach((lang, i) => {
   const data = {};

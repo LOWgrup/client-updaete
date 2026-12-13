@@ -8,7 +8,7 @@ import { pipeline } from 'node:stream/promises';
 import { LocalizedError } from '../shared/i18n';
 
 export const LAUNCHER_VERSION = '0.2.0';
-export const USER_AGENT = `lowclient-launcher/${LAUNCHER_VERSION} (github.com/lowclient/lowclient)`;
+export const USER_AGENT = `LOW-CLIENT-launcher/${LAUNCHER_VERSION} (github.com/LOWgrup/client-updaete)`;
 
 export class HttpError extends LocalizedError {
   constructor(

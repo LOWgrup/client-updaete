@@ -101,7 +101,7 @@ public class EzMenuScreen extends EzScreen {
 
 		Component hint = Draw.ui(Component.translatable("ezclient.menu.hint"));
 		Draw.centered(g, hint, cx, modsY + modsH + 10, 1f, Draw.alpha(Theme.MUTED, open));
-		Draw.text(g, Draw.ui("ezclient " + EzClient.VERSION), 6, height - 13, Draw.alpha(0x66FFFFFF, open));
+		Draw.text(g, Draw.ui("LOW CLIENT " + EzClient.VERSION), 6, height - 13, Draw.alpha(0x66FFFFFF, open));
 	}
 
 	private static boolean inside(double mx, double my, float x, float y, float w, float h) {

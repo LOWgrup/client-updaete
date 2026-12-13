@@ -97,8 +97,8 @@ public class CosmeticsScreen extends EzScreen {
 
 		// Kopfzeile
 		Draw.image(g, MARK, Math.round(px + 12), Math.round(py + 9), 20, 20, 128, 128, 1);
-		Draw.text(g, Draw.bold("ezclient"), px + 38, py + 11, 1.15f, Theme.TEXT);
-		Draw.text(g, Draw.ui(Component.translatable("ezclient.cosmetics.title")), px + 40 + Draw.width(Draw.bold("ezclient")) * 1.15f + 6, py + 13, Theme.MUTED);
+		Draw.text(g, Draw.bold("LOW CLIENT"), px + 38, py + 11, 1.15f, Theme.TEXT);
+		Draw.text(g, Draw.ui(Component.translatable("ezclient.cosmetics.title")), px + 40 + Draw.width(Draw.bold("LOW CLIENT")) * 1.15f + 6, py + 13, Theme.MUTED);
 		Draw.rect(g, px + pw - 202, py + 9, 170, 20, 6, Theme.CONTROL);
 		drawSearchHint(g, searchBox, "ezclient.cosmetics.search");
 		float close = Anim.approach("cos.close", over(mouseX, mouseY, px + pw - 28, py + 9, 20, 20) ? 1 : 0, 16);

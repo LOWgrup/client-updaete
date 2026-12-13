@@ -3,9 +3,9 @@ import type { BrowserWindow } from 'electron';
 import type { ChildProcess } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { LocalizedError, minecraftLang } from '../shared/i18n';
-import type { GameState, GameVersion, Progress } from '../shared/types';
+import type { CosmeticModStatus, GameState, GameVersion, Progress } from '../shared/types';
 import { installVersion } from '../core/install';
-import { applyFpsBoost, ezclientJava, ezclientVersions, instanceDir, openInstance, writeDefaultOptions } from '../core/instances';
+import { applyFpsBoost, ezclientJava, ezclientVersions, instanceDir, openInstance, ownModCurrent, writeDefaultOptions } from '../core/instances';
 import { launchGame } from '../core/launch';
 import { listGameVersions } from '../core/versions';
 import { launchAccount, selectedAccount } from './accounts';
@@ -68,19 +68,19 @@ export async function play(profileId: string, win: BrowserWindow, server: string
     const account = await launchAccount();
     // Zufällige Pelerin: vor dem Start eine neue aus allen eigenen Pelerinen anziehen
     if (getSettings().randomCape) {
-      await applyRandomCape().catch((e) => log(`[lowclient] Random cape not changed: ${(e as Error).message}`));
+      await applyRandomCape().catch((e) => log(`[LOW CLIENT] Random cape not changed: ${(e as Error).message}`));
     }
     const minJava = info.ezclient ? await ezclientJava(CLIENT_MODS_DIR, version) : 0;
     const install = await installVersion(DATA_DIR, version, info.loader, progress, minJava);
 
     progress({ stage: 'stage.mods', done: 0, total: 1 });
-    await openInstance(DATA_DIR, profile.id, version, info.loader).syncPack(CLIENT_MODS_DIR, log);
+    await openInstance(DATA_DIR, profile.id, version, info.loader).syncPack(CLIENT_MODS_DIR, log, getSettings().fpsBoost);
 
     progress({ stage: 'stage.starting', done: 1, total: 1 });
     const settings = getSettings();
     const gameDir = instanceDir(DATA_DIR, profile.id);
     await writeDefaultOptions(gameDir, minecraftLang(settings.language, info.releaseTime));
-    await applyFpsBoost(gameDir).catch((e) => log(`[lowclient] FPS boost not applied: ${(e as Error).message}`));
+    if (settings.fpsBoost) await applyFpsBoost(gameDir).catch((e) => log(`[LOW CLIENT] FPS boost not applied: ${(e as Error).message}`));
     // Damit man auch im Spiel Cosmetics anziehen kann – ohne dass die Mod den Minecraft-Token weitergeben muss.
     // Ist der Cosmetics-Server gerade nicht erreichbar, startet das Spiel trotzdem.
     const selected = selectedAccount();
@@ -92,7 +92,7 @@ export async function play(profileId: string, win: BrowserWindow, server: string
       account,
       clientId: getAccountsFile().clientId,
       memoryMb: profile.memoryMb ?? settings.memoryMb,
-      systemProperties: { 'ezclient.api': apiUrl(), 'lowclient.api': apiUrl(), ...(cosmetics ? { 'ezclient.session': cosmetics, 'lowclient.session': cosmetics } : {}) },
+      systemProperties: { 'ezclient.api': apiUrl(), ...(cosmetics ? { 'ezclient.session': cosmetics } : {}) },
       joinServer: server,
     });
   } finally {
@@ -123,8 +123,43 @@ export async function play(profileId: string, win: BrowserWindow, server: string
   };
   // Java ließ sich gar nicht starten: dann kommt oft kein "exit" – Launcher trotzdem wieder zeigen
   proc.on('error', (e) => {
-    log(`[lowclient] Could not start Java: ${e.message}`);
+    log(`[LOW CLIENT] Could not start Java: ${e.message}`);
     finished(null, true);
   });
   proc.on('exit', (code) => finished(code, code !== 0 && code !== null && !killedByUser));
+}
+
+/** Kozmetik braucht die LOW-CLIENT-Mod im Spielordner des Profils. Hier steht, ob sie dort schon aktuell ist. */
+export async function cosmeticModStatus(profileId: string): Promise<CosmeticModStatus> {
+  const profile = findProfile(profileId);
+  const info = await versionInfo(profile.versionId);
+  return {
+    profileName: profile.name,
+    versionId: profile.versionId,
+    supported: info.ezclient,
+    installed: info.ezclient && (await ownModCurrent(DATA_DIR, profile.id, CLIENT_MODS_DIR, profile.versionId)),
+    running: profileBusy(profile.id),
+  };
+}
+
+/**
+ * Installiert die LOW-CLIENT-Mod und die Standardmods in das Profil. Läuft für genau dieses Profil gerade
+ * Minecraft, wird es vorher beendet: eine Mod lässt sich im laufenden Spiel nicht austauschen.
+ */
+export async function prepareCosmeticMod(profileId: string): Promise<void> {
+  const profile = findProfile(profileId);
+  const info = await versionInfo(profile.versionId);
+  if (!info.ezclient) throw new LocalizedError('cosmetics.modUnsupported', { version: profile.versionId });
+  if (profileBusy(profile.id)) {
+    if (!child) throw new LocalizedError('cosmetics.gameStarting');
+    killGame();
+    const deadline = Date.now() + 20_000;
+    while (profileBusy(profile.id) && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, 250));
+    if (profileBusy(profile.id)) throw new LocalizedError('cosmetics.gameStillRunning');
+  }
+  await openInstance(DATA_DIR, profile.id, profile.versionId, info.loader).syncPack(
+    CLIENT_MODS_DIR,
+    (line) => console.warn(line),
+    getSettings().fpsBoost,
+  );
 }

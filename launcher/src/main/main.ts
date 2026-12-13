@@ -23,7 +23,7 @@ import {
   uploadCape,
 } from './cosmetics';
 import { runDevTest } from './devtest';
-import { gameState, getVersions, killGame, play, profileBusy, versionInfo } from './game';
+import { cosmeticModStatus, gameState, getVersions, killGame, play, prepareCosmeticMod, profileBusy, versionInfo } from './game';
 import { panoramaImages } from './panorama';
 import {
   createProfile,
@@ -39,7 +39,7 @@ import {
 import { scanPc } from './pcscan';
 import { serverList } from './servers';
 import { currentSkin } from './skin';
-import { DATA_DIR, migrateDataDir, DEFAULT_API_URL, DEV_MODE, getSettings, saveSettings } from './store';
+import { DATA_DIR, DEFAULT_API_URL, DEV_MODE, getSettings, saveSettings } from './store';
 
 let win: BrowserWindow | null = null;
 
@@ -259,6 +259,8 @@ function registerIpc(): void {
   handle('cosmetics:pick-image', () => pickImage());
   handle('cosmetics:upload-cape', (png: Uint8Array) => uploadCape(Buffer.from(png)));
   handle('cosmetics:remove-cape', () => removeCustomCape());
+  handle('cosmetics:mod-status', (profileId: string) => cosmeticModStatus(profileId));
+  handle('cosmetics:prepare-mod', (profileId: string) => prepareCosmeticMod(profileId));
 
   handle('open-folder', async (kind: 'data' | 'instance' | 'logs', profileId?: string) => {
     const dir = kind === 'data' ? DATA_DIR : profileFolder(findProfile(profileId ?? '').id);
@@ -291,8 +293,7 @@ if (!app.requestSingleInstanceLock()) {
       win.focus();
     }
   });
-  void migrateDataDir();
-  app.whenReady().then(() => {
+  void app.whenReady().then(() => {
     registerIpc();
     createWindow();
     // Güncelleme kontrolü arka planda yapılır; açılışı engellemez.

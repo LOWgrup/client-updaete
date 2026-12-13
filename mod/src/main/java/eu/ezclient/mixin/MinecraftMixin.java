@@ -8,12 +8,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Fenstertitel: "ezclient | Minecraft 26.3 - Einzelspieler" */
+/** Fenstertitel: "LOW CLIENT | Minecraft 26.3 - Einzelspieler" */
 @Mixin(Minecraft.class)
 public class MinecraftMixin {
 	@Inject(method = "createTitle", at = @At("RETURN"), cancellable = true)
 	private void ezclient$title(CallbackInfoReturnable<String> cir) {
-		cir.setReturnValue("ezclient | " + cir.getReturnValue().replaceFirst("^Minecraft\\*?", "Minecraft"));
+		cir.setReturnValue("LOW CLIENT | " + cir.getReturnValue().replaceFirst("^Minecraft\\*?", "Minecraft"));
 	}
 }
 //#endif

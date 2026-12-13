@@ -41,7 +41,7 @@ import org.slf4j.LoggerFactory;
 
 public class EzClient implements ClientModInitializer {
 	public static final String MOD_ID = "ezclient";
-	public static final Logger LOGGER = LoggerFactory.getLogger("lowclient");
+	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 	public static final String VERSION = FabricLoader.getInstance()
 		.getModContainer(MOD_ID)
 		.map(c -> c.getMetadata().getVersion().getFriendlyString())
@@ -65,7 +65,7 @@ public class EzClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		LOGGER.info("ezclient {} wird geladen", VERSION);
+		LOGGER.info("LOW CLIENT {} wird geladen", VERSION);
 		Modules.load();
 
 		zoomKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.ezclient.zoom", InputConstants.KEY_C, CATEGORY));

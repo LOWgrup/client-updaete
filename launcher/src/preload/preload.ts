@@ -51,6 +51,8 @@ const api: EzApi = {
   officialCapes: () => invoke('cosmetics:official'),
   chooseCape: (choice) => invoke('cosmetics:choose-cape', choice),
   randomCape: () => invoke('cosmetics:random'),
+  cosmeticModStatus: (profileId) => invoke('cosmetics:mod-status', profileId),
+  prepareCosmeticMod: (profileId) => invoke('cosmetics:prepare-mod', profileId),
 
   openFolder: (kind, profileId) => invoke('open-folder', kind, profileId),
   copyText: (text) => invoke('clipboard:write', text),

@@ -94,7 +94,7 @@ public class EzTitleScreen extends EzScreen {
 			Draw.centered(g, label, b.x + b.w / 2, y + (b.h - 8) / 2f, 1f, color);
 		}
 
-		String version = "ezclient " + EzClient.VERSION + "  ·  Minecraft " + Mc.versionName();
+		String version = "LOW CLIENT " + EzClient.VERSION + "  ·  Minecraft " + Mc.versionName();
 		Draw.text(g, Draw.ui(version), 6, height - 13, Draw.alpha(0x99FFFFFF, open));
 		Component copyright = Draw.ui(COPYRIGHT);
 		float cw = Draw.width(copyright);

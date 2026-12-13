@@ -28,6 +28,8 @@ export interface Settings {
   gameHeight: number | null;
   /** Bei jedem Spielstart eine zufällige Pelerin anziehen */
   randomCape: boolean;
+  /** Beim Spielstart niedrigere Grafikwerte für mehr FPS (nur options.txt des Spielordners) */
+  fpsBoost: boolean;
 }
 
 export interface AccountInfo {
@@ -52,6 +54,10 @@ export interface GameProfile {
   versionId: string;
   /** Arbeitsspeicher in MB; null = Standard aus den Einstellungen */
   memoryMb: number | null;
+  /** Symbol aus PROFILE_ICONS, null = keins */
+  icon: string | null;
+  /** Akzentfarbe als #rrggbb, null = Standard */
+  color: string | null;
   createdAt: number;
 }
 
@@ -59,6 +65,8 @@ export interface ProfileInput {
   name: string;
   versionId: string;
   memoryMb: number | null;
+  icon?: string | null;
+  color?: string | null;
 }
 
 export type ProfilePatch = Partial<ProfileInput>;
@@ -67,6 +75,18 @@ export interface ProfilesState {
   profiles: GameProfile[];
   /** Das Profil, das auf der Startseite ausgewählt ist. */
   activeId: string | null;
+}
+
+/** Kozmetik-Hinweis: Ist die LOW-CLIENT-Mod für ein Profil vorhanden und läuft das Spiel gerade? */
+export interface CosmeticModStatus {
+  profileName: string;
+  versionId: string;
+  /** Diese Minecraft-Version hat eine eigene LOW-CLIENT-Mod. */
+  supported: boolean;
+  /** Die Mod liegt im Spielordner des Profils und ist aktuell. */
+  installed: boolean;
+  /** Dieses Profil startet oder läuft gerade. */
+  running: boolean;
 }
 
 /** Code für die Microsoft-Anmeldung per Gerätecode; wird im Launcher angezeigt. */
@@ -122,7 +142,7 @@ export interface InstalledItem {
   title: string;
   enabled: boolean;
   /** pack = automatisch von ezclient, ezclient = eigene Mod, user = selbst installiert */
-  source: 'pack' | 'fps' | 'ezclient' | 'user' | 'unknown';
+  source: 'pack' | 'ezclient' | 'user' | 'unknown';
   projectId: string | null;
   iconUrl: string | null;
 }
@@ -277,6 +297,8 @@ export interface EzApi {
   chooseCape(choice: CapeChoice): Promise<CosmeticsState>;
   /** Zufällige Pelerin einschalten und sofort eine anziehen */
   randomCape(): Promise<CosmeticsState>;
+  cosmeticModStatus(profileId: string): Promise<CosmeticModStatus>;
+  prepareCosmeticMod(profileId: string): Promise<void>;
 
   openFolder(kind: 'data' | 'instance' | 'logs', profileId?: string): Promise<void>;
   copyText(text: string): Promise<void>;

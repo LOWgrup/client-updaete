@@ -81,7 +81,7 @@ public final class DiscordPresence {
 
 		JsonObject assets = new JsonObject();
 		assets.addProperty("large_image", "large");
-		assets.addProperty("large_text", "ezclient " + EzClient.VERSION);
+		assets.addProperty("large_text", "LOW CLIENT " + EzClient.VERSION);
 		activity.add("assets", assets);
 		return activity;
 	}

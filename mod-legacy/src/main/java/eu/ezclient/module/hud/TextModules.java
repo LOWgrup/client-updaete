@@ -109,7 +109,7 @@ public final class TextModules {
 		protected List<String> lines(MinecraftClient mc) {
 			ServerInfo server = mc.getCurrentServerEntry();
 			if (server != null && !mc.isIntegratedServerRunning()) return one(server.address);
-			return one(editing() ? "play.ezclient.eu" : Ez.tr("ezclient.hud.singleplayer"));
+			return one(editing() ? "play.lowclient.gg" : Ez.tr("ezclient.hud.singleplayer"));
 		}
 	}
 

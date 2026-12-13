@@ -101,8 +101,8 @@ public class ModsScreen extends EzScreen {
 
 		// Kopfzeile
 		Draw.image(MARK, Math.round(px + 12), Math.round(py + 9), 20, 20, 1);
-		Draw.text(Draw.bold("ezclient"), px + 38, py + 11, 1.15f, Theme.TEXT);
-		Draw.text(Draw.tr("ezclient.menu.mods"), px + 40 + Draw.width(Draw.bold("ezclient")) * 1.15f + 6, py + 13, Theme.MUTED);
+		Draw.text(Draw.bold("LOW CLIENT"), px + 38, py + 11, 1.15f, Theme.TEXT);
+		Draw.text(Draw.tr("ezclient.menu.mods"), px + 40 + Draw.width(Draw.bold("LOW CLIENT")) * 1.15f + 6, py + 13, Theme.MUTED);
 		Draw.rect(px + pw - 202, py + 9, 170, 20, 6, Theme.CONTROL);
 		searchBox.render();
 		float close = Anim.approach("mods.close", over(mouseX, mouseY, px + pw - 28, py + 9, 20, 20) ? 1 : 0, 16);

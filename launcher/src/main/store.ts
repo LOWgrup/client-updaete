@@ -1,4 +1,4 @@
-// LOW CLIENT settings and accounts (JSON).
+// Speichert Einstellungen und Accounts als JSON im ezclient-Ordner.
 import { app, safeStorage } from 'electron';
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -8,21 +8,7 @@ import { isLang } from '../shared/i18n';
 import type { GameProfile, Settings } from '../shared/types';
 import { API_URL, LOCAL_API_URL } from './constants';
 
-const LEGACY_DIR = join(app.getPath('appData'), '.ezclient');
-export const DATA_DIR = join(app.getPath('appData'), '.lowclient');
-
-/** Eski .ezclient klasörünü bir kez .lowclient'a taşı (varsa). */
-export function migrateDataDir(): void {
-  try {
-    const fs = require('node:fs') as typeof import('node:fs');
-    if (fs.existsSync(LEGACY_DIR) && !fs.existsSync(DATA_DIR)) {
-      fs.renameSync(LEGACY_DIR, DATA_DIR);
-    }
-  } catch {
-    /* ignore */
-  }
-}
-
+export const DATA_DIR = join(app.getPath('appData'), '.ezclient');
 mkdirSync(DATA_DIR, { recursive: true });
 
 /** Ordner mit den mitgelieferten ezclient-Mods (ein Unterordner pro Minecraft-Version). */
@@ -56,6 +42,7 @@ const DEFAULT_SETTINGS: Settings = {
   gameWidth: null,
   gameHeight: null,
   randomCape: false,
+  fpsBoost: false,
 };
 
 /** Standard-Cosmetics-Server: beim Entwickeln der Testserver auf dem PC, sonst API_URL (leer = keiner). */
