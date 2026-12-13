@@ -12,7 +12,7 @@ const FOLDERS: Record<ProjectType, string> = { mod: 'mods', resourcepack: 'resou
 
 /** Mods, die ezclient automatisch mitinstalliert (Performance + Grundlagen). */
 const PACK: Record<Loader, string[]> = {
-  fabric: ['fabric-api', 'sodium', 'lithium', 'ferrite-core', 'modmenu', 'iris'],
+  fabric: ['fabric-api', 'sodium', 'lithium', 'ferrite-core', 'modmenu'],
   'legacy-fabric': ['legacy-fabric-api'],
 };
 
@@ -34,8 +34,6 @@ interface InstanceIndex {
   files: Record<string, IndexEntry>;
   packCheckedAt?: number;
   packFpsBoost?: boolean;
-  /** Liste der Pack-Mods, mit der zuletzt vollständig geprüft wurde */
-  packKey?: string;
 }
 
 export function instanceDir(dataDir: string, profileId: string): string {
@@ -200,20 +198,15 @@ class Instance {
 
     const index = await this.readIndex();
     const hourAgo = Date.now() - 60 * 60 * 1000;
-    // Wurde die Mod-Liste geändert (neue Mods), wird sofort neu geprüft – nicht erst nach einer Stunde.
-    const slugs = [...PACK[this.loader], ...(fpsBoost ? FPS_BOOST_EXTRA[this.loader] : [])];
-    const key = slugs.join(',');
-    if (index.packCheckedAt && index.packCheckedAt > hourAgo && index.packFpsBoost === fpsBoost && index.packKey === key) return;
+    if (index.packCheckedAt && index.packCheckedAt > hourAgo && index.packFpsBoost === fpsBoost) return;
 
     const loaders = loadersFor('mod', this.loader);
     const versions: ModrinthVersion[] = [];
-    let complete = true;
-    for (const slug of slugs) {
+    for (const slug of [...PACK[this.loader], ...(fpsBoost ? FPS_BOOST_EXTRA[this.loader] : [])]) {
       try {
         const v = await latestVersion(slug, this.mcVersion, loaders);
         if (v) versions.push(v);
       } catch (e) {
-        complete = false;
         log(`[LOW CLIENT] Could not check ${slug}: ${(e as Error).message}`);
       }
     }
@@ -222,8 +215,6 @@ class Instance {
       const updated = await this.readIndex();
       updated.packCheckedAt = Date.now();
       updated.packFpsBoost = fpsBoost;
-      // Nur vollständige Prüfungen merken; sonst wird beim nächsten Start erneut versucht.
-      updated.packKey = complete ? key : undefined;
       await this.writeIndex(updated);
     } catch (e) {
       log(`[LOW CLIENT] Pack update failed: ${(e as Error).message}`);

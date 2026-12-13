@@ -22,7 +22,6 @@ import type { ModelJson } from './mcmodel.js';
 import { BACK_SLOTS, PlayerPreview, renderThumbnail, SLOTS } from './preview3d.js';
 import type { CapeChoice, DeviceCodeInfo, GameProfile, OfficialCape, OfficialCapesState, ProfilesState } from '../shared/types';
 import { DEFAULT_PROFILE_COLOR, PROFILE_COLORS, PROFILE_ICONS } from '../shared/profile-style';
-import { COSMETICS_MAINTENANCE } from '../shared/flags';
 
 declare global {
   interface Window {
@@ -163,7 +162,7 @@ function showPage(page: string): void {
   $('main').scrollTop = 0;
   moveIndicator();
   if (page === 'mods') void refreshMods();
-  if (page === 'cosmetics' && !COSMETICS_MAINTENANCE) void openCosmetics();
+  if (page === 'cosmetics') void openCosmetics();
   if (page === 'servers') void loadServers();
   if (page === 'profiles') renderProfilesPage();
 }
@@ -393,12 +392,9 @@ function closeConfirm(ok: boolean): void {
 ez.onUpdatePrompt((prompt) => {
   const available = prompt.kind === 'available';
   $('update-title').textContent = t(available ? 'update.availableTitle' : 'update.readyTitle');
-  $('update-chip').textContent = t('update.versionChange', { current: prompt.current, version: prompt.version });
-  $('update-chip').hidden = false;
-  $('update-text').textContent = t(available ? 'update.availableText' : 'update.readyText', { version: prompt.version });
+  $('update-text').textContent = available ? t('update.availableText', { version: prompt.version }) : t('update.readyText');
   $('update-notes').textContent = prompt.notes;
   $('update-notes').hidden = !prompt.notes;
-  $('update-notes-title').hidden = !prompt.notes;
   $('update-notes-btn').hidden = !available;
   $('update-notes-btn').textContent = t('update.notes');
   $('update-primary').textContent = t(available ? 'update.updateNow' : 'update.installNow');
@@ -542,6 +538,7 @@ $('crash-close').addEventListener('click', () => ($('crash-box').hidden = true))
 /** Unsere Partner: Karte anklicken → Minecraft startet und verbindet direkt mit dem Server (wie bei den Servern). */
 const PARTNERS: { name: string; address: string; logo: string }[] = [
   { name: 'Craft Frostia', address: 'play.craftfrostia.net', logo: 'assets/partners/craftfrostia.png' },
+  { name: 'BandırmaCraft', address: 'play.bandirmacraft.com', logo: 'assets/partners/bandirmacraft.png' },
 ];
 
 function renderPartners(): void {
@@ -1526,14 +1523,6 @@ async function refreshCosmetics(): Promise<void> {
   void syncPreview(homePreview);
   if (preview) void syncPreview(preview);
 }
-
-/** Wartungsmodus: Hinweis statt Kosmetik-Menü, Rozette im Menü, keine Abfragen an den Kosmetik-Server. */
-function applyCosmeticsMaintenance(): void {
-  $('cosmetics-maintenance').hidden = !COSMETICS_MAINTENANCE;
-  document.querySelector<HTMLElement>('#page-cosmetics .cosmetics-layout')!.hidden = COSMETICS_MAINTENANCE;
-  document.querySelectorAll<HTMLElement>('.nav-badge').forEach((badge) => (badge.hidden = !COSMETICS_MAINTENANCE));
-}
-applyCosmeticsMaintenance();
 
 async function openCosmetics(): Promise<void> {
   preview ??= new PlayerPreview($<HTMLCanvasElement>('preview-canvas'), { distance: 96, lookAt: 17 });

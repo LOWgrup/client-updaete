@@ -235,10 +235,7 @@ export interface AppInfo {
 
 export interface UpdatePrompt {
   kind: 'available' | 'ready';
-  /** neue Version */
   version: string;
-  /** aktuell installierte Version (für „0.2.0 → 0.3.5“) */
-  current: string;
   notes: string;
 }
 

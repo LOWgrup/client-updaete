@@ -6,7 +6,6 @@ import { readFile, stat } from 'node:fs/promises';
 import os from 'node:os';
 import { join } from 'node:path';
 import { LocalizedError, translate } from '../shared/i18n';
-import { COSMETICS_MAINTENANCE } from '../shared/flags';
 import type { CapeChoice, CosmeticSlot, ProfileInput, ProfilePatch, ProjectType, SearchParams, Settings } from '../shared/types';
 import { LAUNCHER_VERSION } from '../core/http';
 import { openInstance } from '../core/instances';
@@ -122,19 +121,6 @@ async function pickImage(): Promise<string | null> {
   return `data:${type};base64,${(await readFile(file)).toString('base64')}`;
 }
 
-/** Im Wartungsmodus spricht der Launcher gar nicht erst mit dem Kosmetik-Server. */
-function assertCosmeticsOpen(): void {
-  if (COSMETICS_MAINTENANCE) throw new LocalizedError('cosmetics.maintenanceText');
-}
-
-/** Wie handle(), aber alle Kosmetik-Aktionen sind im Wartungsmodus gesperrt. */
-function handleCosmetics<A extends unknown[]>(channel: string, fn: (...args: A) => unknown): void {
-  handle(channel, (...args: A) => {
-    assertCosmeticsOpen();
-    return fn(...args);
-  });
-}
-
 /** Ein Profil darf nicht geändert oder gelöscht werden, während sein Spiel läuft. */
 function assertNotBusy(id: string): void {
   if (profileBusy(id)) throw new LocalizedError('profiles.busy');
@@ -177,14 +163,14 @@ async function checkForUpdates(): Promise<void> {
     if (!mainWindow().isVisible()) return;
     const version = result.updateInfo.version;
     const notes = releaseNotesText(result.updateInfo.releaseNotes);
-    const choice = await askUpdate({ kind: 'available', version, current: LAUNCHER_VERSION, notes });
+    const choice = await askUpdate({ kind: 'available', version, notes });
     if (choice === 'notes') {
       void shell.openExternal(RELEASES_URL);
       return;
     }
     if (choice !== 'update') return;
     await autoUpdater.downloadUpdate();
-    const install = await askUpdate({ kind: 'ready', version, current: LAUNCHER_VERSION, notes: '' });
+    const install = await askUpdate({ kind: 'ready', version, notes: '' });
     if (install === 'update') autoUpdater.quitAndInstall();
   } catch (error) {
     console.warn('[LOW updater]', error);
@@ -254,27 +240,27 @@ function registerIpc(): void {
   );
   handle('mods:shaders-supported', async (version: string) => shadersSupported(version, (await versionInfo(version)).loader));
 
-  handleCosmetics('cosmetics', () => cosmeticsState());
-  handleCosmetics('cosmetics:model', (id: string) => cosmeticModel(id));
-  handleCosmetics('cosmetics:equip', (slot: CosmeticSlot, id: string | null) =>
+  handle('cosmetics', () => cosmeticsState());
+  handle('cosmetics:model', (id: string) => cosmeticModel(id));
+  handle('cosmetics:equip', (slot: CosmeticSlot, id: string | null) =>
     slot === 'cape' ? chooseCape(id ? { kind: 'client', id } : { kind: 'none' }) : equip(slot, id),
   );
-  handleCosmetics('cosmetics:official', () => officialCapesState());
-  handleCosmetics('cosmetics:choose-cape', async (choice: CapeChoice) => {
+  handle('cosmetics:official', () => officialCapesState());
+  handle('cosmetics:choose-cape', async (choice: CapeChoice) => {
     const state = await chooseCape(choice);
     saveSettings({ randomCape: false });
     return state;
   });
-  handleCosmetics('cosmetics:random', async () => {
+  handle('cosmetics:random', async () => {
     const state = await enableRandomCape();
     saveSettings({ randomCape: true });
     return state;
   });
-  handleCosmetics('cosmetics:pick-image', () => pickImage());
-  handleCosmetics('cosmetics:upload-cape', (png: Uint8Array) => uploadCape(Buffer.from(png)));
-  handleCosmetics('cosmetics:remove-cape', () => removeCustomCape());
-  handleCosmetics('cosmetics:mod-status', (profileId: string) => cosmeticModStatus(profileId));
-  handleCosmetics('cosmetics:prepare-mod', (profileId: string) => prepareCosmeticMod(profileId));
+  handle('cosmetics:pick-image', () => pickImage());
+  handle('cosmetics:upload-cape', (png: Uint8Array) => uploadCape(Buffer.from(png)));
+  handle('cosmetics:remove-cape', () => removeCustomCape());
+  handle('cosmetics:mod-status', (profileId: string) => cosmeticModStatus(profileId));
+  handle('cosmetics:prepare-mod', (profileId: string) => prepareCosmeticMod(profileId));
 
   handle('open-folder', async (kind: 'data' | 'instance' | 'logs', profileId?: string) => {
     const dir = kind === 'data' ? DATA_DIR : profileFolder(findProfile(profileId ?? '').id);
