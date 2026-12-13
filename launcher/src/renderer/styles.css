@@ -2205,3 +2205,44 @@ input[type='range'] {
 .version-picker .dropdown-button .dropdown-hint {
   display: none;
 }
+
+/* Wartungshinweis Kosmetik, Rozette im Menü und Update-Fenster */
+.nav-badge {
+  margin-left: 6px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(255, 176, 32, 0.16);
+  color: #ffb020;
+  font-size: 9px;
+}
+.nav-badge[hidden],
+.maintenance-card[hidden],
+.update-chip[hidden],
+.update-notes-title[hidden] {
+  display: none;
+}
+.maintenance-card {
+  max-width: 560px;
+  margin: 56px auto 0;
+  padding: 32px;
+  text-align: center;
+}
+.maintenance-card h2 {
+  margin: 0 0 10px;
+}
+.update-chip {
+  margin: 0 0 12px;
+  display: inline-block;
+}
+.update-notes-title {
+  margin: 14px 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--muted);
+}
+
+.cosmetics-layout[hidden] {
+  display: none;
+}

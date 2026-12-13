@@ -40,6 +40,7 @@
         <button type="button" class="nav-item" data-page="cosmetics">
           <svg viewBox="0 0 24 24"><path d="M8 3l4 3 4-3 5 4-3 4h-2v10H8V11H6L3 7z" /></svg>
           <span data-i18n="nav.cosmetics"></span>
+          <span class="tag nav-badge" data-i18n="cosmetics.maintenanceBadge" hidden></span>
         </button>
         <button type="button" class="nav-item" data-page="mods">
           <svg viewBox="0 0 24 24"><path d="M10 3h4v3a2 2 0 1 0 4 0V3h3v7h-3a2 2 0 1 0 0 4h3v7h-7v-3a2 2 0 1 0-4 0v3H3v-7h3a2 2 0 1 0 0-4H3V3h7z" /></svg>
@@ -140,6 +141,10 @@
 
       <!-- Cosmetics -->
       <section class="page" id="page-cosmetics">
+        <div class="maintenance-card glass" id="cosmetics-maintenance" hidden>
+          <h2 data-i18n="cosmetics.maintenanceTitle"></h2>
+          <p class="muted" data-i18n="cosmetics.maintenanceText"></p>
+        </div>
         <div class="cosmetics-layout">
           <div class="preview-panel glass">
             <canvas id="preview-canvas"></canvas>
@@ -361,7 +366,9 @@
         <div class="modal-head">
           <h2 id="update-title"></h2>
         </div>
+        <p class="chip update-chip" id="update-chip" hidden></p>
         <p class="muted" id="update-text"></p>
+        <p class="update-notes-title" id="update-notes-title" hidden data-i18n="update.whatsNew"></p>
         <p class="muted update-notes" id="update-notes" hidden></p>
         <div class="profile-form-actions">
           <button type="button" class="secondary" id="update-later"></button>
