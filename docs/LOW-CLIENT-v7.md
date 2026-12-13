@@ -55,3 +55,8 @@
 - Profil kartına tıklanınca (veya „Modları görüntüle“ düğmesiyle) bölüm açılır: klasör yolu, „Klasörü aç“ düğmesi ve kurulu modların listesi.
 - Devre dışı modlar soluk gösterilir; Pack modları ayrıca etiketlenir.
 - „Klasörü aç“, klasör yoksa önce oluşturur.
+
+## Ek: Ortaklar ve profil modları
+
+- Ortak eklendi: BandırmaCraft (`play.bandirmacraft.com`), logo `launcher/assets/partners/bandirmacraft.png` (beyaz arka plan siyaha çevrildi).
+- Profil bölümündeki her mod için aç/kapat ve sil düğmeleri var (ezclient modu hariç). Silmeden önce onay sorulur.

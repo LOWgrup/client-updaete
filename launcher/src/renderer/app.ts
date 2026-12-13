@@ -335,16 +335,41 @@ async function loadProfileDetails(p: GameProfile, box: HTMLElement): Promise<voi
     const folder = [info.dataDir, 'instances', p.id].join(sep);
     const openBtn = h('button', { className: 'secondary', type: 'button' }, t('profiles.openFolder'));
     openBtn.addEventListener('click', () => ez.openFolder('instance', p.id).catch((e) => toast(errorText(e))));
+    const reload = () => loadProfileDetails(p, box);
     const list = mods.length
-      ? mods.map((m) =>
-          h(
+      ? mods.map((m) => {
+          const actions = h('div', { className: 'profile-mod-actions' });
+          if (m.source !== 'ezclient') {
+            const toggle = h('button', { className: 'icon-button', type: 'button', title: t(m.enabled ? 'mods.disable' : 'mods.enable') }, icon(ICON.power));
+            toggle.addEventListener('click', async () => {
+              try {
+                await ez.toggleInstalled(p.id, 'mod', m.file);
+                await reload();
+              } catch (e) {
+                toast(errorText(e));
+              }
+            });
+            const remove = h('button', { className: 'icon-button danger', type: 'button', title: t('mods.delete') }, icon(ICON.trash));
+            remove.addEventListener('click', async () => {
+              if (!(await askConfirm(t('mods.delete'), m.title, t('mods.delete')))) return;
+              try {
+                await ez.removeInstalled(p.id, 'mod', m.file);
+                await reload();
+              } catch (e) {
+                toast(errorText(e));
+              }
+            });
+            actions.append(toggle, remove);
+          }
+          return h(
             'div',
             { className: `profile-mod${m.enabled ? '' : ' disabled'}`, title: m.file },
             h('span', { className: 'profile-mod-name', textContent: m.title }),
             m.source === 'pack' ? h('span', { className: 'tag', textContent: t('mods.tagPack') }) : null,
             !m.enabled ? h('span', { className: 'tag', textContent: t('profiles.modOff') }) : null,
-          ),
-        )
+            actions,
+          );
+        })
       : [h('p', { className: 'muted', textContent: t('profiles.noMods') })];
     box.replaceChildren(
       h(
@@ -613,6 +638,7 @@ $('crash-close').addEventListener('click', () => ($('crash-box').hidden = true))
 /** Unsere Partner: Karte anklicken → Minecraft startet und verbindet direkt mit dem Server (wie bei den Servern). */
 const PARTNERS: { name: string; address: string; logo: string }[] = [
   { name: 'Craft Frostia', address: 'play.craftfrostia.net', logo: 'assets/partners/craftfrostia.png' },
+  { name: 'BandırmaCraft', address: 'play.bandirmacraft.com', logo: 'assets/partners/bandirmacraft.png' },
 ];
 
 function renderPartners(): void {
