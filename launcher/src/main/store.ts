@@ -42,6 +42,7 @@ const DEFAULT_SETTINGS: Settings = {
   gameWidth: null,
   gameHeight: null,
   randomCape: false,
+  fpsBoost: false,
 };
 
 /** Standard-Cosmetics-Server: beim Entwickeln der Testserver auf dem PC, sonst API_URL (leer = keiner). */

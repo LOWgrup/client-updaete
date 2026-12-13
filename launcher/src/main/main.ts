@@ -1,5 +1,6 @@
 // Einstiegspunkt des Launchers: Fenster erstellen und die Oberfläche mit dem Kern verbinden.
 import { app, BrowserWindow, clipboard, dialog, ipcMain, screen, shell } from 'electron';
+import type { UpdateChoice, UpdatePrompt } from '../shared/types';
 import { autoUpdater } from 'electron-updater';
 import { readFile, stat } from 'node:fs/promises';
 import os from 'node:os';
@@ -136,27 +137,41 @@ async function instanceFor(profileId: string) {
 const UPDATE_INTERVAL = 30 * 60 * 1000;
 let updateBusy = false;
 
+const RELEASES_URL = 'https://github.com/LOWgrup/client-updaete/releases';
+let pendingUpdateAnswer: ((choice: UpdateChoice) => void) | null = null;
+
+/** Zeigt das Update-Fenster in der Oberfläche und wartet auf die Antwort (nach 10 Min. wie „Später“). */
+function askUpdate(prompt: UpdatePrompt): Promise<UpdateChoice> {
+  return new Promise<UpdateChoice>((resolve) => {
+    pendingUpdateAnswer = resolve;
+    setTimeout(() => resolve('later'), 10 * 60 * 1000);
+    mainWindow().webContents.send('update-prompt', prompt);
+  });
+}
+
+function releaseNotesText(notes: unknown): string {
+  return typeof notes === 'string' ? notes.replace(/<[^>]+>/g, '').trim().slice(0, 600) : '';
+}
+
 async function checkForUpdates(): Promise<void> {
   if (DEV_MODE || !app.isPackaged || updateBusy) return;
   updateBusy = true;
   try {
     const result = await autoUpdater.checkForUpdates();
     if (!result?.isUpdateAvailable) return;
-    const choice = await dialog.showMessageBox(mainWindow(), {
-      type: 'info', title: 'LOW CLIENT güncellemesi',
-      message: `Yeni sürüm mevcut: ${result.updateInfo.version}`,
-      detail: 'Yeni sürümü indirip kurmak ister misin?',
-      buttons: ['Şimdi Güncelle', 'Daha Sonra'], defaultId: 0, cancelId: 1,
-    });
-    if (choice.response !== 0) return;
+    // Im Hintergrund (Tray) wird nicht gefragt. Die nächste Prüfung fragt erneut.
+    if (!mainWindow().isVisible()) return;
+    const version = result.updateInfo.version;
+    const notes = releaseNotesText(result.updateInfo.releaseNotes);
+    const choice = await askUpdate({ kind: 'available', version, notes });
+    if (choice === 'notes') {
+      void shell.openExternal(RELEASES_URL);
+      return;
+    }
+    if (choice !== 'update') return;
     await autoUpdater.downloadUpdate();
-    const install = await dialog.showMessageBox(mainWindow(), {
-      type: 'info', title: 'İndirme tamamlandı',
-      message: 'Güncelleme indirildi. Şimdi kurulsun mu?',
-      detail: 'LOW CLIENT kapanıp yeniden açılacak.',
-      buttons: ['Kur ve Yeniden Başlat', 'Kapatınca Kur'], defaultId: 0, cancelId: 1,
-    });
-    if (install.response === 0) autoUpdater.quitAndInstall();
+    const install = await askUpdate({ kind: 'ready', version, notes: '' });
+    if (install === 'update') autoUpdater.quitAndInstall();
   } catch (error) {
     console.warn('[LOW updater]', error);
     // İnternet/GitHub hatası launcher'ın normal açılışını engellemez.
@@ -256,6 +271,10 @@ function registerIpc(): void {
     return shell.openExternal(url);
   });
 
+  ipcMain.handle('update-answer', (_event, choice: UpdateChoice) => {
+    pendingUpdateAnswer?.(choice);
+    pendingUpdateAnswer = null;
+  });
   ipcMain.on('window', (_event, action: 'minimize' | 'close') => {
     if (action === 'minimize') win?.minimize();
     else win?.close();

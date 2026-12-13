@@ -16,6 +16,12 @@ const PACK: Record<Loader, string[]> = {
   'legacy-fabric': ['legacy-fabric-api'],
 };
 
+/** Zusätzlich nur mit „FPS Boost“: Entity Culling, ImmediatelyFast, Dynamic FPS (Modrinth-Slugs). */
+const FPS_BOOST_EXTRA: Record<Loader, string[]> = {
+  fabric: ['entityculling', 'immediatelyfast', 'dynamic-fps'],
+  'legacy-fabric': [],
+};
+
 interface IndexEntry {
   projectId: string | null;
   versionId: string | null;
@@ -27,6 +33,7 @@ interface IndexEntry {
 interface InstanceIndex {
   files: Record<string, IndexEntry>;
   packCheckedAt?: number;
+  packFpsBoost?: boolean;
 }
 
 export function instanceDir(dataDir: string, profileId: string): string {
@@ -42,6 +49,36 @@ export async function writeDefaultOptions(dir: string, minecraftLang: string): P
   if (existsSync(file)) return;
   await mkdir(dir, { recursive: true });
   await writeFile(file, `lang:${minecraftLang}\ntutorialStep:none\nonboardAccessibility:false\n`);
+}
+
+/** FPS Boost: schreibt niedrige Grafikwerte in die options.txt. Alle anderen Einstellungen bleiben unverändert. */
+const FPS_BOOST_OPTIONS: Record<string, string> = {
+  graphicsMode: '0',
+  renderDistance: '8',
+  particles: '2',
+  entityShadows: 'false',
+  biomeBlendRadius: '0',
+  mipmapLevels: '0',
+  ao: 'false',
+  enableVsync: 'false',
+  maxFps: '260',
+};
+
+export async function applyFpsBoost(dir: string): Promise<void> {
+  const file = join(dir, 'options.txt');
+  const lines = existsSync(file) ? (await readFile(file, 'utf8')).split(/\r?\n/).filter((line) => line !== '') : [];
+  const done = new Set<string>();
+  const out = lines.map((line) => {
+    const key = line.split(':')[0];
+    if (!Object.hasOwn(FPS_BOOST_OPTIONS, key)) return line;
+    done.add(key);
+    return `${key}:${FPS_BOOST_OPTIONS[key]}`;
+  });
+  for (const [key, value] of Object.entries(FPS_BOOST_OPTIONS)) {
+    if (!done.has(key)) out.push(`${key}:${value}`);
+  }
+  await mkdir(dir, { recursive: true });
+  await writeFile(file, out.join('\n') + '\n');
 }
 
 const baseName = (file: string) => file.replace(/\.disabled$/, '');
@@ -154,18 +191,18 @@ class Instance {
    * Hält das ezclient-Paket aktuell: Performance-Mods von Modrinth + unsere eigene Mod.
    * Ohne Internet wird einfach mit dem gestartet, was schon da ist.
    */
-  async syncPack(clientModsDir: string, log: (msg: string) => void): Promise<void> {
+  async syncPack(clientModsDir: string, log: (msg: string) => void, fpsBoost = false): Promise<void> {
     if (!this.loader) return;
     await mkdir(this.folder('mod'), { recursive: true });
     await this.syncOwnMod(clientModsDir);
 
     const index = await this.readIndex();
     const hourAgo = Date.now() - 60 * 60 * 1000;
-    if (index.packCheckedAt && index.packCheckedAt > hourAgo) return;
+    if (index.packCheckedAt && index.packCheckedAt > hourAgo && index.packFpsBoost === fpsBoost) return;
 
     const loaders = loadersFor('mod', this.loader);
     const versions: ModrinthVersion[] = [];
-    for (const slug of PACK[this.loader]) {
+    for (const slug of [...PACK[this.loader], ...(fpsBoost ? FPS_BOOST_EXTRA[this.loader] : [])]) {
       try {
         const v = await latestVersion(slug, this.mcVersion, loaders);
         if (v) versions.push(v);
@@ -177,6 +214,7 @@ class Instance {
       await this.installVersions('mod', versions, 'pack');
       const updated = await this.readIndex();
       updated.packCheckedAt = Date.now();
+      updated.packFpsBoost = fpsBoost;
       await this.writeIndex(updated);
     } catch (e) {
       log(`[ezclient] Pack update failed: ${(e as Error).message}`);

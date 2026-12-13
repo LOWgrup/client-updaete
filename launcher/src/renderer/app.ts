@@ -347,6 +347,28 @@ function closeConfirm(ok: boolean): void {
   confirmResolve?.(ok);
   confirmResolve = null;
 }
+// ---------- Update-Fenster ----------
+ez.onUpdatePrompt((prompt) => {
+  const available = prompt.kind === 'available';
+  $('update-title').textContent = t(available ? 'update.availableTitle' : 'update.readyTitle');
+  $('update-text').textContent = available ? t('update.availableText', { version: prompt.version }) : t('update.readyText');
+  $('update-notes').textContent = prompt.notes;
+  $('update-notes').hidden = !prompt.notes;
+  $('update-notes-btn').hidden = !available;
+  $('update-notes-btn').textContent = t('update.notes');
+  $('update-primary').textContent = t(available ? 'update.updateNow' : 'update.installNow');
+  $('update-later').textContent = t(available ? 'update.later' : 'update.installLater');
+  $('update-modal').hidden = false;
+});
+
+function answerUpdate(choice: 'update' | 'notes' | 'later'): void {
+  $('update-modal').hidden = true;
+  void ez.answerUpdatePrompt(choice);
+}
+$('update-primary').addEventListener('click', () => answerUpdate('update'));
+$('update-notes-btn').addEventListener('click', () => answerUpdate('notes'));
+$('update-later').addEventListener('click', () => answerUpdate('later'));
+
 $('confirm-ok').addEventListener('click', () => closeConfirm(true));
 $('confirm-cancel').addEventListener('click', () => closeConfirm(false));
 
@@ -1453,6 +1475,9 @@ async function initSettings(): Promise<void> {
     void refreshCosmetics();
   });
 
+  const fpsBoost = $<HTMLInputElement>('fps-boost');
+  fpsBoost.checked = settings.fpsBoost;
+  fpsBoost.addEventListener('change', async () => (settings = await ez.saveSettings({ fpsBoost: fpsBoost.checked })));
   $('open-data').addEventListener('click', () => ez.openFolder('data'));
   $('pc-scan').addEventListener('click', () => void runPcScan());
 }

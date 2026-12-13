@@ -28,6 +28,8 @@ export interface Settings {
   gameHeight: number | null;
   /** Bei jedem Spielstart eine zufällige Pelerin anziehen */
   randomCape: boolean;
+  /** Beim Spielstart niedrigere Grafikwerte für mehr FPS (nur options.txt des Spielordners) */
+  fpsBoost: boolean;
 }
 
 export interface AccountInfo {
@@ -213,6 +215,14 @@ export interface AppInfo {
   defaultApiUrl: string;
 }
 
+export interface UpdatePrompt {
+  kind: 'available' | 'ready';
+  version: string;
+  notes: string;
+}
+
+export type UpdateChoice = 'update' | 'notes' | 'later';
+
 export interface EzApi {
   appInfo(): Promise<AppInfo>;
   getVersions(): Promise<GameVersion[]>;
@@ -278,6 +288,8 @@ export interface EzApi {
   onProgress(cb: (p: Progress | null) => void): void;
   onGameState(cb: (s: GameState) => void): void;
   onGameLog(cb: (line: string) => void): void;
+  onUpdatePrompt(cb: (prompt: UpdatePrompt) => void): void;
+  answerUpdatePrompt(choice: UpdateChoice): Promise<void>;
 }
 
 export type PcTier = 'low' | 'medium' | 'high';

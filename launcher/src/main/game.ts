@@ -5,7 +5,7 @@ import { createInterface } from 'node:readline';
 import { LocalizedError, minecraftLang } from '../shared/i18n';
 import type { GameState, GameVersion, Progress } from '../shared/types';
 import { installVersion } from '../core/install';
-import { ezclientJava, ezclientVersions, instanceDir, openInstance, writeDefaultOptions } from '../core/instances';
+import { applyFpsBoost, ezclientJava, ezclientVersions, instanceDir, openInstance, writeDefaultOptions } from '../core/instances';
 import { launchGame } from '../core/launch';
 import { listGameVersions } from '../core/versions';
 import { launchAccount, selectedAccount } from './accounts';
@@ -74,12 +74,13 @@ export async function play(profileId: string, win: BrowserWindow, server: string
     const install = await installVersion(DATA_DIR, version, info.loader, progress, minJava);
 
     progress({ stage: 'stage.mods', done: 0, total: 1 });
-    await openInstance(DATA_DIR, profile.id, version, info.loader).syncPack(CLIENT_MODS_DIR, log);
+    await openInstance(DATA_DIR, profile.id, version, info.loader).syncPack(CLIENT_MODS_DIR, log, getSettings().fpsBoost);
 
     progress({ stage: 'stage.starting', done: 1, total: 1 });
     const settings = getSettings();
     const gameDir = instanceDir(DATA_DIR, profile.id);
     await writeDefaultOptions(gameDir, minecraftLang(settings.language, info.releaseTime));
+    if (settings.fpsBoost) await applyFpsBoost(gameDir).catch((e) => log(`[ezclient] FPS boost not applied: ${(e as Error).message}`));
     // Damit man auch im Spiel Cosmetics anziehen kann – ohne dass die Mod den Minecraft-Token weitergeben muss.
     // Ist der Cosmetics-Server gerade nicht erreichbar, startet das Spiel trotzdem.
     const selected = selectedAccount();

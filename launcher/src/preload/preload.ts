@@ -60,6 +60,8 @@ const api: EzApi = {
   onProgress: (cb) => void ipcRenderer.on('progress', (_e, p) => cb(p)),
   onGameState: (cb) => void ipcRenderer.on('game-state', (_e, s) => cb(s)),
   onGameLog: (cb) => void ipcRenderer.on('game-log', (_e, line) => cb(line)),
+  onUpdatePrompt: (cb) => void ipcRenderer.on('update-prompt', (_e, prompt) => cb(prompt)),
+  answerUpdatePrompt: (choice) => invoke('update-answer', choice),
 };
 
 contextBridge.exposeInMainWorld('ez', api);
