@@ -1,8 +1,8 @@
 // "Spielen"-Knopf: installieren, ezclient-Mods aktualisieren, Minecraft starten und überwachen.
-import type { BrowserWindow } from 'electron';
+import { app, dialog, type BrowserWindow } from 'electron';
 import type { ChildProcess } from 'node:child_process';
 import { createInterface } from 'node:readline';
-import { LocalizedError, minecraftLang } from '../shared/i18n';
+import { LocalizedError, minecraftLang, translate } from '../shared/i18n';
 import type { CosmeticModStatus, GameState, GameVersion, Progress } from '../shared/types';
 import { installVersion } from '../core/install';
 import { applyFpsBoost, ezclientJava, ezclientVersions, instanceDir, openInstance, ownModCurrent, writeDefaultOptions } from '../core/instances';
@@ -42,6 +42,11 @@ export async function versionInfo(id: string): Promise<GameVersion> {
 
 export function gameState(): GameState {
   return state;
+}
+
+/** Läuft gerade ein Spiel? Dann bleibt der Launcher-Prozess am Leben, auch wenn das Fenster zu ist. */
+export function gameRunning(): boolean {
+  return child !== null;
 }
 
 export function killGame(): void {
@@ -114,7 +119,8 @@ export async function play(profileId: string, win: BrowserWindow, server: string
   // Modus „hide“: der Launcher bleibt 3 Sekunden sichtbar und schließt sich dann. Minecraft läuft weiter.
   if (getSettings().launcherBehavior === 'hide') {
     setTimeout(() => {
-      if (!win.isDestroyed()) win.close();
+      // Nur schließen, wenn das Spiel noch läuft. Ist es schon beendet, zeigt der Launcher das Ergebnis.
+      if (child === proc && !win.isDestroyed()) win.close();
     }, LAUNCHER_CLOSE_DELAY_MS);
   }
 
@@ -127,7 +133,11 @@ export async function play(profileId: string, win: BrowserWindow, server: string
     if (!win.isDestroyed()) {
       win.show();
       send('game-state', state);
+      return;
     }
+    // Das Fenster ist schon zu (Modus „Kapat“). Bei einem Absturz zeigt ein Hinweis den Grund, dann beendet sich der Launcher.
+    if (crashed) dialog.showErrorBox(translate(getSettings().language, 'home.crashTitle'), lastLines.slice(-30).join('\n'));
+    app.quit();
   };
   // Java ließ sich gar nicht starten: dann kommt oft kein "exit" – Launcher trotzdem wieder zeigen
   proc.on('error', (e) => {

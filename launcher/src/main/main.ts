@@ -24,7 +24,7 @@ import {
   uploadCape,
 } from './cosmetics';
 import { runDevTest } from './devtest';
-import { cosmeticModStatus, gameState, getVersions, killGame, play, prepareCosmeticMod, profileBusy, versionInfo } from './game';
+import { cosmeticModStatus, gameRunning, gameState, getVersions, killGame, play, prepareCosmeticMod, profileBusy, versionInfo } from './game';
 import { panoramaImages } from './panorama';
 import {
   createProfile,
@@ -312,9 +312,11 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on('second-instance', () => {
-    if (win) {
+    if (win && !win.isDestroyed()) {
       win.show();
       win.focus();
+    } else {
+      createWindow();
     }
   });
   void app.whenReady().then(() => {
@@ -325,5 +327,8 @@ if (!app.requestSingleInstanceLock()) {
     setTimeout(() => void checkForUpdates(), 1800);
     setInterval(() => void checkForUpdates(), UPDATE_INTERVAL);
   });
-  app.on('window-all-closed', () => app.quit());
+  // Fenster zu, aber Spiel läuft noch: Launcher-Prozess bleibt, damit das Spiel und seine Ausgabe weiterlaufen.
+  app.on('window-all-closed', () => {
+    if (!gameRunning()) app.quit();
+  });
 }

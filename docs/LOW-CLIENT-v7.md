@@ -60,3 +60,9 @@
 
 - Ortak eklendi: BandırmaCraft (`play.bandirmacraft.com`), logo `launcher/assets/partners/bandirmacraft.png` (beyaz arka plan siyaha çevrildi).
 - Profil bölümündeki her mod için aç/kapat ve sil düğmeleri var (ezclient modu hariç). Silmeden önce onay sorulur.
+
+## Ek: Oyun açılmama düzeltmesi
+
+- Modu „Kapat (3 sn sonra)“ iken launcher penceresi kapansa da launcher süreci, oyun çalıştığı sürece açık kalır. Önceden süreç de kapanıyordu.
+- Oyun, launcher kapalıyken çökerse bir hata penceresi gösterilir (son satırlarla).
+- Pencere kapalıyken launcher tekrar açılırsa yeni pencere açılır.
