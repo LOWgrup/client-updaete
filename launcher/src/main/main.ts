@@ -173,8 +173,9 @@ async function checkForUpdates(): Promise<void> {
   try {
     const result = await autoUpdater.checkForUpdates();
     if (!result?.isUpdateAvailable) return;
-    // Im Hintergrund (Tray) wird nicht gefragt. Die nächste Prüfung fragt erneut.
-    if (!mainWindow().isVisible()) return;
+    // Ohne sichtbares Fenster (geschlossen oder im Hintergrund) wird nicht gefragt.
+    // Wird das Fenster später wieder geöffnet, prüft der Launcher erneut.
+    if (!win || win.isDestroyed() || !win.isVisible()) return;
     const version = result.updateInfo.version;
     const notes = releaseNotesText(result.updateInfo.releaseNotes);
     const choice = await askUpdate({ kind: 'available', version, notes });
@@ -317,6 +318,8 @@ if (!app.requestSingleInstanceLock()) {
       win.focus();
     } else {
       createWindow();
+      // Update-Prüfung sofort nachholen, sonst würde die Meldung bis zur nächsten Prüfung (30 Min.) warten.
+      setTimeout(() => void checkForUpdates(), 1000);
     }
   });
   void app.whenReady().then(() => {
