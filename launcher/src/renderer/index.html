@@ -49,6 +49,10 @@
           <svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z" /><path d="M3 13l9 5 9-5" /></svg>
           <span data-i18n="nav.profiles"></span>
         </button>
+        <button type="button" class="nav-item" data-page="news">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M7 8h10M7 12h10M7 16h6" /></svg>
+          <span data-i18n="nav.news"></span>
+        </button>
         <button type="button" class="nav-item" data-page="settings">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" /></svg>
           <span data-i18n="nav.settings"></span>
@@ -89,6 +93,11 @@
                 <span id="progress-stage"></span><span id="progress-count"></span>
               </div>
               <p class="error" id="play-error" hidden></p>
+            </div>
+            <div class="perf-widget glass" id="perf-widget" hidden>
+              <div class="perf-item"><span class="muted" data-i18n="perf.cpu"></span><strong id="perf-cpu">–</strong></div>
+              <div class="perf-item"><span class="muted" data-i18n="perf.ram"></span><strong id="perf-ram">–</strong></div>
+              <div class="perf-item"><span class="muted" data-i18n="perf.game"></span><strong id="perf-game">–</strong></div>
             </div>
           </div>
           <div class="home-character">
@@ -209,6 +218,14 @@
       </section>
 
       <!-- Einstellungen -->
+      <section class="page" id="page-news">
+        <img src="assets/news/banner.png" alt="LOW CLIENT" class="news-hero" />
+        <div class="page-head">
+          <h2 data-i18n="news.title"></h2>
+        </div>
+        <div class="news-list" id="news-list"></div>
+      </section>
+
       <section class="page" id="page-profiles">
         <div class="page-head">
           <h2 data-i18n="nav.profiles"></h2>
@@ -219,6 +236,7 @@
             </button>
           </div>
         </div>
+        <div class="recent-row" id="profiles-recent" hidden></div>
         <div class="profiles-grid" id="profiles-grid"></div>
       </section>
 
@@ -247,6 +265,11 @@
             <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" /></svg></div>
             <div class="setting-text"><h3 data-i18n="settings.fpsBoost"></h3><p class="muted" data-i18n="settings.fpsBoostDesc"></p></div>
             <input type="checkbox" id="fps-boost" />
+          </div>
+          <div class="setting glass">
+            <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2" /></svg></div>
+            <div class="setting-text"><h3 data-i18n="settings.perfWidget"></h3><p class="muted" data-i18n="settings.perfWidgetDesc"></p></div>
+            <input type="checkbox" id="perf-widget-toggle" />
           </div>
           <div class="setting glass">
             <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M8 3l4 3 4-3 5 4-3 4h-2v10H8V11H6L3 7z" /></svg></div>
@@ -297,7 +320,8 @@
             <button type="submit" class="secondary" data-i18n="account.add"></button>
           </div>
         </form>
-        <p class="error" id="account-error" hidden></p>
+        <div class="stats-box" id="player-stats" hidden></div>
+          <p class="error" id="account-error" hidden></p>
       </div>
     </div>
 

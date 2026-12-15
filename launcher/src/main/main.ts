@@ -3,6 +3,7 @@ import { app, BrowserWindow, clipboard, dialog, ipcMain, screen, shell } from 'e
 import type { UpdateChoice, UpdatePrompt } from '../shared/types';
 import { autoUpdater } from 'electron-updater';
 import { mkdir, readFile, stat } from 'node:fs/promises';
+import { playerStats, systemSample } from './sessions';
 import os from 'node:os';
 import { join } from 'node:path';
 import { LocalizedError, translate } from '../shared/i18n';
@@ -24,7 +25,7 @@ import {
   uploadCape,
 } from './cosmetics';
 import { runDevTest } from './devtest';
-import { cosmeticModStatus, gameRunning, gameState, getVersions, killGame, play, prepareCosmeticMod, profileBusy, versionInfo } from './game';
+import { cosmeticModStatus, gameRunning, gameStartedAt, gameState, getVersions, killGame, play, prepareCosmeticMod, profileBusy, versionInfo } from './game';
 import { panoramaImages } from './panorama';
 import {
   createProfile,
@@ -238,6 +239,8 @@ function registerIpc(): void {
   });
   handle('servers', () => serverList());
   handle('news', () => news());
+  handle('stats', () => playerStats());
+  handle('perf', () => ({ ...systemSample(), gameRunning: gameRunning(), gameStartedAt: gameStartedAt() }));
   handle('panorama', () => panoramaImages());
   handle('game:state', () => gameState());
   handle('game:kill', () => killGame());

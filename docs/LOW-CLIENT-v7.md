@@ -66,3 +66,11 @@
 - Modu „Kapat (3 sn sonra)“ iken launcher penceresi kapansa da launcher süreci, oyun çalıştığı sürece açık kalır. Önceden süreç de kapanıyordu.
 - Oyun, launcher kapalıyken çökerse bir hata penceresi gösterilir (son satırlarla).
 - Pencere kapalıyken launcher tekrar açılırsa yeni pencere açılır.
+
+## Ek: Haberler, oyuncu istatistikleri, son oynananlar, performans widget'ı
+
+- **Haberler** (üst menü): `backend/news.json` içeriği (güncelleme ve özellik listesi, 6 dilde) tarih sırasıyla, her haberde görsel ve etiketle gösterilir. Üstte LOW CLIENT banner'ı.
+- **Oyun kayıtları:** Her oyun oturumu `%AppData%\.ezclient\sessions.json` içine başlangıç ve bitiş zamanıyla yazılır (en fazla 5000 kayıt, 2 saniyeden kısa oturumlar atlanır).
+- **Oyuncu istatistikleri** (Hesap penceresi): toplam süre, oturum sayısı, profile göre süre, haftanın günlerine göre süre, giriş saatlerine göre oturum sayısı.
+- **Son oynananlar** (Profiller sayfası): en son oynanan 4 profil; tıklanınca oyunu başlatır.
+- **Performans widget'ı** (Ayarlar → Performans widget'ı): Ana sayfada CPU, bellek ve oyun durumunu 2 saniyede bir gösterir.

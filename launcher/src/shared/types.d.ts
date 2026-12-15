@@ -30,6 +30,8 @@ export interface Settings {
   randomCape: boolean;
   /** Beim Spielstart niedrigere Grafikwerte für mehr FPS (nur options.txt des Spielordners) */
   fpsBoost: boolean;
+  /** Performance-Widget auf der Startseite */
+  perfWidget: boolean;
 }
 
 export interface AccountInfo {
@@ -225,6 +227,32 @@ export interface NewsItem {
   text: Partial<Record<Lang, string>>;
 }
 
+/** Eine gespeicherte Spielsitzung (Zeiten in Millisekunden seit 1970). */
+export interface PlaySession {
+  profileId: string;
+  start: number;
+  end: number;
+}
+
+export interface PlayerStats {
+  totalMs: number;
+  sessions: number;
+  /** nach letzter Spielzeit sortiert */
+  profiles: { profileId: string; name: string; ms: number; sessions: number; lastPlayed: number }[];
+  /** Spielzeit je Wochentag, Index 0 = Sonntag */
+  weekdayMs: number[];
+  /** Anzahl Sitzungen je Startstunde (0–23) */
+  hourSessions: number[];
+}
+
+export interface PerfSample {
+  cpu: number;
+  ramUsed: number;
+  ramTotal: number;
+  gameRunning: boolean;
+  gameStartedAt: number | null;
+}
+
 export interface AppInfo {
   version: string;
   dataDir: string;
@@ -270,6 +298,8 @@ export interface EzApi {
   play(profileId: string, server?: string): Promise<void>;
   servers(): Promise<ServerInfo[]>;
   news(): Promise<NewsItem[]>;
+  stats(): Promise<PlayerStats>;
+  perf(): Promise<PerfSample>;
   /** Minecraft-Panorama (4 Seitenbilder) als data:-URLs für den Hintergrund */
   panorama(): Promise<string[]>;
   gameState(): Promise<GameState>;

@@ -8,6 +8,7 @@ import { installVersion } from '../core/install';
 import { applyFpsBoost, ezclientJava, ezclientVersions, instanceDir, openInstance, ownModCurrent, writeDefaultOptions } from '../core/instances';
 import { launchGame } from '../core/launch';
 import { listGameVersions } from '../core/versions';
+import { recordSession, systemSample } from './sessions';
 import { launchAccount, selectedAccount } from './accounts';
 import { applyRandomCape, cosmeticsSession } from './cosmetics';
 import { findProfile } from './profiles';
@@ -18,6 +19,12 @@ const LAUNCHER_CLOSE_DELAY_MS = 3000;
 
 let versionsCache: GameVersion[] | null = null;
 let child: ChildProcess | null = null;
+/** Start des laufenden Spiels (für Sitzungen und das Performance-Widget). */
+let runningSince: number | null = null;
+
+export function gameStartedAt(): number | null {
+  return runningSince;
+}
 let starting = false;
 let killedByUser = false;
 let state: GameState = { running: false };
@@ -114,6 +121,7 @@ export async function play(profileId: string, win: BrowserWindow, server: string
     if (stream) createInterface({ input: stream }).on('line', log);
   }
 
+  runningSince = Date.now();
   state = { running: true, version: profile.versionId };
   send('game-state', state);
   // Modus „hide“: der Launcher bleibt 3 Sekunden sichtbar und schließt sich dann. Minecraft läuft weiter.
@@ -129,6 +137,10 @@ export async function play(profileId: string, win: BrowserWindow, server: string
     if (child !== proc) return;
     child = null;
     busyProfileId = null;
+    if (runningSince !== null) {
+      recordSession(profile.id, runningSince, Date.now());
+      runningSince = null;
+    }
     state = { running: false, exitCode: code, crashed, lastLines: crashed ? lastLines.slice(-60) : [] };
     if (!win.isDestroyed()) {
       win.show();

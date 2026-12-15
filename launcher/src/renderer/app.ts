@@ -165,6 +165,7 @@ function showPage(page: string): void {
   if (page === 'mods') void refreshMods();
   if (page === 'cosmetics' && !COSMETICS_MAINTENANCE) void openCosmetics();
   if (page === 'servers') void loadServers();
+  if (page === 'news') void renderNewsPage();
   if (page === 'profiles') renderProfilesPage();
 }
 
@@ -285,6 +286,7 @@ function renderProfilesPage(): void {
     return;
   }
   grid.replaceChildren(...profilesCache.profiles.map((p) => profileCard(p)));
+  void renderRecent();
 }
 
 /** Name in der Profilauswahl, mit dem Symbol davor. */
@@ -809,6 +811,7 @@ function renderAccounts(): void {
 function openAccountModal(): void {
   showError($('account-error'), null);
   $('account-modal').hidden = false;
+  void renderStats();
 }
 
 $('account-chip').addEventListener('click', openAccountModal);
@@ -1681,6 +1684,13 @@ async function initSettings(): Promise<void> {
   const fpsBoost = $<HTMLInputElement>('fps-boost');
   fpsBoost.checked = settings.fpsBoost;
   fpsBoost.addEventListener('change', async () => (settings = await ez.saveSettings({ fpsBoost: fpsBoost.checked })));
+  const perfToggle = $<HTMLInputElement>('perf-widget-toggle');
+  perfToggle.checked = settings.perfWidget;
+  perfToggle.addEventListener('change', async () => {
+    settings = await ez.saveSettings({ perfWidget: perfToggle.checked });
+    applyPerfWidget();
+  });
+  applyPerfWidget();
   $('open-data').addEventListener('click', () => ez.openFolder('data'));
   $('pc-scan').addEventListener('click', () => void runPcScan());
 }
@@ -1779,3 +1789,160 @@ async function init(): Promise<void> {
 }
 
 void init();
+
+// ---------- Haberler ----------
+/** Text in der eingestellten Sprache, sonst Englisch. */
+function pickText(m: Partial<Record<Lang, string>> | undefined): string {
+  return m?.[settings.language] ?? m?.en ?? '';
+}
+
+async function renderNewsPage(): Promise<void> {
+  const list = $('news-list');
+  list.replaceChildren(h('p', { className: 'muted', textContent: t('news.loading') }));
+  const items = await ez.news().catch(() => []);
+  if (!items.length) {
+    list.replaceChildren(h('p', { className: 'muted', textContent: t('news.empty') }));
+    return;
+  }
+  const sorted = [...items].sort((a, b) => b.date.localeCompare(a.date));
+  list.replaceChildren(
+    ...sorted.map((item) =>
+      h(
+        'article',
+        { className: 'glass news-card' },
+        h('img', { className: 'news-image', src: `assets/news/${item.image}.jpg`, alt: '' }),
+        h(
+          'div',
+          { className: 'news-body' },
+          h('div', { className: 'news-meta' }, h('span', { className: 'tag', textContent: item.tag }), h('span', { className: 'muted', textContent: item.date })),
+          h('h3', { textContent: pickText(item.title) }),
+          h('p', { className: 'muted', textContent: pickText(item.text) }),
+        ),
+      ),
+    ),
+  );
+}
+
+// ---------- Spielzeit-Statistik (im Konto-Fenster) ----------
+const WEEKDAY_KEYS = ['stats.wd0', 'stats.wd1', 'stats.wd2', 'stats.wd3', 'stats.wd4', 'stats.wd5', 'stats.wd6'] as const;
+/** Montag zuerst */
+const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
+
+function hoursText(ms: number): string {
+  return `${(ms / 3_600_000).toFixed(1)} ${t('stats.hours')}`;
+}
+
+async function renderStats(): Promise<void> {
+  const box = $('player-stats');
+  box.hidden = false;
+  box.replaceChildren(h('p', { className: 'muted', textContent: t('stats.loading') }));
+  const s = await ez.stats().catch(() => null);
+  if (!s || !s.sessions) {
+    box.replaceChildren(h('p', { className: 'muted', textContent: t('stats.none') }));
+    return;
+  }
+  const maxProfile = Math.max(...s.profiles.map((p) => p.ms), 1);
+  const maxDay = Math.max(...s.weekdayMs, 1);
+  const bestDay = s.weekdayMs.indexOf(Math.max(...s.weekdayMs));
+  const maxHour = Math.max(...s.hourSessions, 1);
+
+  const bar = (value: number, max: number, className: string): HTMLElement => {
+    const fill = h('span');
+    fill.style.height = `${Math.max(2, (value / max) * 100)}%`;
+    fill.style.width = `${Math.max(2, (value / max) * 100)}%`;
+    return h('div', { className }, fill);
+  };
+
+  box.replaceChildren(
+    h(
+      'div',
+      { className: 'stats-summary' },
+      h('div', {}, h('strong', { textContent: hoursText(s.totalMs) }), h('div', { className: 'muted', textContent: t('stats.total') })),
+      h('div', {}, h('strong', { textContent: String(s.sessions) }), h('div', { className: 'muted', textContent: t('stats.sessions') })),
+    ),
+    h('h4', { textContent: t('stats.byProfile') }),
+    ...s.profiles.map((p) =>
+      h(
+        'div',
+        { className: 'stats-row' },
+        h('span', { textContent: p.name }),
+        bar(p.ms, maxProfile, 'stats-bar'),
+        h('span', { className: 'muted', textContent: `${hoursText(p.ms)} · ${p.sessions}×` }),
+      ),
+    ),
+    h('h4', { textContent: t('stats.byDay') }),
+    h(
+      'div',
+      { className: 'stats-chart' },
+      ...WEEK_ORDER.map((day) => {
+        const track = h('div', { className: 'stats-track' });
+        const fill = h('span');
+        fill.style.height = `${Math.max(2, (s.weekdayMs[day] / maxDay) * 100)}%`;
+        track.append(fill);
+        return h('div', { className: 'stats-col', title: hoursText(s.weekdayMs[day]) }, track, h('small', { className: 'muted', textContent: t(WEEKDAY_KEYS[day]) }));
+      }),
+    ),
+    h('p', { className: 'muted', textContent: `${t('stats.mostDay')}: ${t(WEEKDAY_KEYS[bestDay])}` }),
+    h('h4', { textContent: t('stats.byHour') }),
+    h(
+      'div',
+      { className: 'stats-chart stats-hours' },
+      ...s.hourSessions.map((count, hour) => {
+        const track = h('div', { className: 'stats-track' });
+        const fill = h('span');
+        fill.style.height = `${Math.max(count ? 4 : 0, (count / maxHour) * 100)}%`;
+        track.append(fill);
+        return h('div', { className: 'stats-col', title: `${String(hour).padStart(2, '0')}:00 · ${count}×` }, track, h('small', { className: 'muted', textContent: hour % 6 === 0 ? String(hour) : '' }));
+      }),
+    ),
+  );
+  void bar; // (Hilfsfunktion für die Profilzeilen oben)
+}
+
+// ---------- Son oynananlar (Profilseite) ----------
+async function renderRecent(): Promise<void> {
+  const box = $('profiles-recent');
+  const s = await ez.stats().catch(() => null);
+  const recent = (s?.profiles ?? []).filter((p) => profilesCache.profiles.some((q) => q.id === p.profileId)).slice(0, 4);
+  box.hidden = recent.length === 0;
+  box.replaceChildren(
+    h('h3', { className: 'recent-title', textContent: t('profiles.recent') }),
+    ...recent.map((p) => {
+      const item = h(
+        'button',
+        { className: 'recent-item glass', type: 'button' },
+        h('span', { className: 'recent-name', textContent: p.name }),
+        h('span', { className: 'muted', textContent: `${new Date(p.lastPlayed).toLocaleString()} · ${hoursText(p.ms)}` }),
+      );
+      item.addEventListener('click', () => void playProfile(p.profileId).catch((e) => toast(errorText(e))));
+      return item;
+    }),
+  );
+}
+
+// ---------- Performance-Widget (Startseite) ----------
+let perfTimer: number | null = null;
+
+function gigabytes(bytes: number): string {
+  return (bytes / 1024 ** 3).toFixed(1);
+}
+
+async function refreshPerf(): Promise<void> {
+  const s = await ez.perf().catch(() => null);
+  if (!s) return;
+  $('perf-cpu').textContent = `${s.cpu}%`;
+  $('perf-ram').textContent = `${gigabytes(s.ramUsed)} / ${gigabytes(s.ramTotal)} GB`;
+  $('perf-game').textContent = s.gameRunning ? t('perf.gameOn') : t('perf.gameOff');
+}
+
+function applyPerfWidget(): void {
+  const on = settings.perfWidget;
+  $('perf-widget').hidden = !on;
+  if (on && perfTimer === null) {
+    void refreshPerf();
+    perfTimer = window.setInterval(() => void refreshPerf(), 2000);
+  } else if (!on && perfTimer !== null) {
+    clearInterval(perfTimer);
+    perfTimer = null;
+  }
+}
