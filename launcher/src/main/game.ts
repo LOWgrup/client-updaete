@@ -9,6 +9,7 @@ import { applyFpsBoost, ezclientJava, ezclientVersions, instanceDir, openInstanc
 import { launchGame } from '../core/launch';
 import { listGameVersions } from '../core/versions';
 import { recordSession, systemSample } from './sessions';
+import { presenceLauncher, presencePlaying } from './discord';
 import { launchAccount, selectedAccount } from './accounts';
 import { applyRandomCape, cosmeticsSession } from './cosmetics';
 import { findProfile } from './profiles';
@@ -122,6 +123,7 @@ export async function play(profileId: string, win: BrowserWindow, server: string
   }
 
   runningSince = Date.now();
+  presencePlaying(profile.name, profile.versionId, runningSince);
   state = { running: true, version: profile.versionId };
   send('game-state', state);
   // Modus „hide“: der Launcher bleibt 3 Sekunden sichtbar und schließt sich dann. Minecraft läuft weiter.
@@ -141,6 +143,7 @@ export async function play(profileId: string, win: BrowserWindow, server: string
       recordSession(profile.id, runningSince, Date.now());
       runningSince = null;
     }
+    presenceLauncher();
     state = { running: false, exitCode: code, crashed, lastLines: crashed ? lastLines.slice(-60) : [] };
     if (!win.isDestroyed()) {
       win.show();

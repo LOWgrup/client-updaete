@@ -20,7 +20,7 @@ import { Dropdown, type DropdownOption } from './dropdown.js';
 import { LogParser } from './log.js';
 import type { ModelJson } from './mcmodel.js';
 import { BACK_SLOTS, PlayerPreview, renderThumbnail, SLOTS } from './preview3d.js';
-import type { CapeChoice, DeviceCodeInfo, GameProfile, OfficialCape, OfficialCapesState, ProfilesState } from '../shared/types';
+import type { CapeChoice, DeviceCodeInfo, GameProfile, NewsItem, OfficialCape, OfficialCapesState, ProfilesState, ReleaseInfo } from '../shared/types';
 import { DEFAULT_PROFILE_COLOR, PROFILE_COLORS, PROFILE_ICONS } from '../shared/profile-style';
 import { COSMETICS_MAINTENANCE } from '../shared/flags';
 
@@ -1796,30 +1796,53 @@ function pickText(m: Partial<Record<Lang, string>> | undefined): string {
   return m?.[settings.language] ?? m?.en ?? '';
 }
 
+/** Vergleicht Versionsnummern wie „0.3.26“ (größere Zahl = neuer). */
+function compareVersions(a: string, b: string): number {
+  const pa = a.split('.').map(Number);
+  const pb = b.split('.').map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (d) return d;
+  }
+  return 0;
+}
+
+/** Alle LOW-CLIENT-Versionen, neueste zuerst. Jede Version bekommt ihre Neuigkeit, falls vorhanden. */
 async function renderNewsPage(): Promise<void> {
   const list = $('news-list');
   list.replaceChildren(h('p', { className: 'muted', textContent: t('news.loading') }));
-  const items = await ez.news().catch(() => []);
-  if (!items.length) {
+  const [items, releaseList] = await Promise.all([
+    ez.news().catch((): NewsItem[] => []),
+    ez.releases().catch((): ReleaseInfo[] => []),
+  ]);
+  const notes = new Map(items.filter((i) => i.version).map((i) => [i.version!, i]));
+  const dates = new Map(releaseList.map((r) => [r.version, r.date]));
+  const versions = [...new Set([...notes.keys(), ...dates.keys()])].sort((a, b) => compareVersions(b, a));
+  if (!versions.length) {
     list.replaceChildren(h('p', { className: 'muted', textContent: t('news.empty') }));
     return;
   }
-  const sorted = [...items].sort((a, b) => b.date.localeCompare(a.date));
   list.replaceChildren(
-    ...sorted.map((item) =>
-      h(
+    ...versions.map((v) => {
+      const note = notes.get(v);
+      return h(
         'article',
         { className: 'glass news-card' },
-        h('img', { className: 'news-image', src: `assets/news/${item.image}.jpg`, alt: '' }),
+        h('img', { className: 'news-image', src: note ? `assets/news/${note.image}.jpg` : 'assets/news/banner.png', alt: '' }),
         h(
           'div',
           { className: 'news-body' },
-          h('div', { className: 'news-meta' }, h('span', { className: 'tag', textContent: item.tag }), h('span', { className: 'muted', textContent: item.date })),
-          h('h3', { textContent: pickText(item.title) }),
-          h('p', { className: 'muted', textContent: pickText(item.text) }),
+          h(
+            'div',
+            { className: 'news-meta' },
+            h('span', { className: 'tag', textContent: `v${v}` }),
+            h('span', { className: 'muted', textContent: note?.date ?? dates.get(v) ?? '' }),
+          ),
+          h('h3', { textContent: note ? pickText(note.title) : `LOW CLIENT ${v}` }),
+          h('p', { className: 'muted', textContent: note ? pickText(note.text) : t('news.noNotes') }),
         ),
-      ),
-    ),
+      );
+    }),
   );
 }
 

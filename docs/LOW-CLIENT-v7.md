@@ -74,3 +74,17 @@
 - **Oyuncu istatistikleri** (Hesap penceresi): toplam süre, oturum sayısı, profile göre süre, haftanın günlerine göre süre, giriş saatlerine göre oturum sayısı.
 - **Son oynananlar** (Profiller sayfası): en son oynanan 4 profil; tıklanınca oyunu başlatır.
 - **Performans widget'ı** (Ayarlar → Performans widget'ı): Ana sayfada CPU, bellek ve oyun durumunu 2 saniyede bir gösterir.
+
+## Ek: Haberler (sürüm bazlı) ve Windows kurulum ekranı
+
+- **Haberler:** Sayfa GitHub'daki tüm LOW-CLIENT sürümlerini (en yeni üstte) gösterir. Her sürüm için `backend/news.json` içinde aynı `version` değerine sahip bir haber varsa o gösterilir; yoksa „Bu sürüm için not eklenmedi“ yazar. `version` alanı olmayan eski haberler artık gösterilmez.
+  - Yeni sürüm çıkınca `backend/news.json` dosyasına o sürümün `version` değeriyle yeni bir haber ekleyin (6 dil).
+  - Backend (`/api/news`) kullanılıyorsa değişikliğin görünmesi için backend'i de yeniden yayınlamak gerekir.
+- **Kurulum ekranı:** `launcher/build/installer-sidebar.bmp` (kenar çubuğu), `installer-header.bmp` (başlık), `installer.nsh` (koyu arka plan, „LOW CLIENT Kurulum“). Kurulum dili seçilebilir (Türkçe / İngilizce). Derleme NSIS ile test edildi.
+
+## Ek: Discord-Durumu ve büyük pencere
+
+- **Discord Rich Presence** (`launcher/src/main/discord.ts`): Launcher açıkken Discord'da „LOW CLIENT · Launcher’da“, oyun çalışırken „Minecraft oynuyor · Profil · Sürüm“ (oyun süresiyle) görünür.
+  - Çalışması için `DISCORD_CLIENT_ID` değerine Discord Developer Portal'dan alınan Application ID yazılmalı. Boşsa hiçbir şey gönderilmez.
+  - Büyük resim için Rich Presence → Art Assets bölümüne `logo` adıyla bir görsel yüklenebilir (zorunlu değil).
+- **Pencere:** Büyük ekranlarda (1900×1000 ve üzeri) pencere 1680×1000 ve yazı %20 büyük; orta ekranlarda (1600×900) 1520×940 ve %10 büyük.

@@ -220,6 +220,8 @@ export interface ServerInfo {
 
 export interface NewsItem {
   id: string;
+  /** Sürüm, zu der die Neuigkeit gehört (z. B. „0.3.26“). Ohne Sürume wird sie nicht angezeigt. */
+  version?: string;
   date: string;
   tag: string;
   image: string;
@@ -228,6 +230,13 @@ export interface NewsItem {
 }
 
 /** Eine gespeicherte Spielsitzung (Zeiten in Millisekunden seit 1970). */
+/** Eine veröffentlichte LOW-CLIENT-Version von GitHub. */
+export interface ReleaseInfo {
+  version: string;
+  date: string;
+  url: string;
+}
+
 export interface PlaySession {
   profileId: string;
   start: number;
@@ -299,6 +308,7 @@ export interface EzApi {
   servers(): Promise<ServerInfo[]>;
   news(): Promise<NewsItem[]>;
   stats(): Promise<PlayerStats>;
+  releases(): Promise<ReleaseInfo[]>;
   perf(): Promise<PerfSample>;
   /** Minecraft-Panorama (4 Seitenbilder) als data:-URLs für den Hintergrund */
   panorama(): Promise<string[]>;

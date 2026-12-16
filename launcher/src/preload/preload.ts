@@ -32,6 +32,7 @@ const api: EzApi = {
   servers: () => invoke('servers'),
   news: () => invoke('news'),
   stats: () => invoke('stats'),
+  releases: () => invoke('releases'),
   perf: () => invoke('perf'),
   panorama: () => invoke('panorama'),
   gameState: () => invoke('game:state'),

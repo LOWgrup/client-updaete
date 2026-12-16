@@ -4,6 +4,8 @@ import type { UpdateChoice, UpdatePrompt } from '../shared/types';
 import { autoUpdater } from 'electron-updater';
 import { mkdir, readFile, stat } from 'node:fs/promises';
 import { playerStats, systemSample } from './sessions';
+import { releases } from './releases';
+import { presenceLauncher } from './discord';
 import os from 'node:os';
 import { join } from 'node:path';
 import { LocalizedError, translate } from '../shared/i18n';
@@ -48,9 +50,12 @@ let win: BrowserWindow | null = null;
 function createWindow(): void {
   // Pencere ekrana göre: büyük ekranda daha geniş ve %10 daha büyük, küçük ekranda ekrana sığar.
   const area = screen.getPrimaryDisplay().workAreaSize;
-  const width = Math.min(1440, area.width);
-  const height = Math.min(880, area.height);
-  const zoomFactor = width >= 1380 && height >= 820 ? 1.1 : 1;
+  // Große Bildschirme bekommen ein größeres Fenster und größere Schrift, damit nichts gedrängt wirkt.
+  const big = area.width >= 1900 && area.height >= 1000;
+  const mid = area.width >= 1600 && area.height >= 900;
+  const width = big ? Math.min(1680, area.width - 16) : mid ? Math.min(1520, area.width - 16) : Math.min(1440, area.width);
+  const height = big ? Math.min(1000, area.height - 40) : mid ? Math.min(940, area.height - 40) : Math.min(880, area.height);
+  const zoomFactor = big ? 1.2 : mid ? 1.1 : width >= 1380 && height >= 820 ? 1.1 : 1;
   win = new BrowserWindow({
     width,
     height,
@@ -240,6 +245,7 @@ function registerIpc(): void {
   handle('servers', () => serverList());
   handle('news', () => news());
   handle('stats', () => playerStats());
+  handle('releases', () => releases());
   handle('perf', () => ({ ...systemSample(), gameRunning: gameRunning(), gameStartedAt: gameStartedAt() }));
   handle('panorama', () => panoramaImages());
   handle('game:state', () => gameState());
@@ -328,6 +334,7 @@ if (!app.requestSingleInstanceLock()) {
   void app.whenReady().then(() => {
     registerIpc();
     createWindow();
+    presenceLauncher();
     // Güncelleme kontrolü arka planda yapılır; açılışı engellemez.
     autoUpdater.autoDownload = false;
     setTimeout(() => void checkForUpdates(), 1800);

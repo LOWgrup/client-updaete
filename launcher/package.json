@@ -50,7 +50,20 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "artifactName": "LOW-CLIENT-Setup-${version}.${ext}"
+      "artifactName": "LOW-CLIENT-Setup-${version}.${ext}",
+      "shortcutName": "LOW CLIENT",
+      "installerLanguages": [
+        "tr_TR",
+        "en_US"
+      ],
+      "displayLanguageSelector": true,
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "installerHeaderIcon": "assets/icon.ico",
+      "installerHeader": "build/installer-header.bmp",
+      "installerSidebar": "build/installer-sidebar.bmp",
+      "uninstallerSidebar": "build/installer-sidebar.bmp",
+      "include": "build/installer.nsh"
     },
     "publish": [
       {
