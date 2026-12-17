@@ -11,6 +11,7 @@ const ru: Dictionary = {
   'discord.playingState': '{profile} · {version}',
   'nav.news': 'Новости',
   'news.title': 'Новости',
+  'news.heroLabel': 'Новости',
   'news.loading': 'Загрузка новостей…',
   'news.empty': 'Новостей пока нет.',
   'news.noNotes': 'Для этой версии заметки не добавлены.',

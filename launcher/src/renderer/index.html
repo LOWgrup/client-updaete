@@ -210,7 +210,10 @@
           </div>
           <div class="mods-installed glass">
             <div class="mods-installed-head">
-              <h3 data-i18n="mods.installedTitle"></h3>
+              <h3>
+                <span data-i18n="mods.installedTitle"></span>
+                <span class="tag count" id="mods-installed-count"></span>
+              </h3>
               <button type="button" class="secondary" id="mods-import" data-i18n="mods.import"></button>
             </div>
             <div class="result-list compact" id="mods-installed"></div>
@@ -220,7 +223,10 @@
 
       <!-- Einstellungen -->
       <section class="page" id="page-news">
-        <img src="assets/news/banner.png" alt="LOW CLIENT" class="news-hero" />
+        <div class="news-hero">
+          <img src="assets/news/banner.png" alt="LOW CLIENT" />
+          <span class="news-hero-label" data-i18n="news.heroLabel"></span>
+        </div>
         <div class="page-head">
           <h2 data-i18n="news.title"></h2>
         </div>
@@ -383,6 +389,26 @@
           </div>
           <p class="error" id="profile-error" hidden></p>
         </form>
+      </div>
+    </div>
+
+    <!-- Profil: Modliste in eigenem Fenster -->
+    <div class="modal" id="profile-mods-modal" hidden>
+      <div class="modal-box glass profile-mods-box">
+        <div class="modal-head">
+          <div class="profile-mods-heading">
+            <h2 id="profile-mods-title"></h2>
+            <p class="muted" id="profile-mods-sub"></p>
+          </div>
+          <button type="button" class="icon-button" id="profile-mods-close" data-i18n-title="account.close">
+            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <div class="profile-mods-toolbar">
+          <button type="button" class="secondary" id="profile-mods-import" data-i18n="mods.import"></button>
+          <button type="button" class="secondary" id="profile-mods-folder" data-i18n="profiles.openFolder"></button>
+        </div>
+        <div class="profile-mods-list" id="profile-mods-list"></div>
       </div>
     </div>
 

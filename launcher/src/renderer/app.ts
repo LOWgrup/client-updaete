@@ -389,6 +389,107 @@ async function loadProfileDetails(p: GameProfile, box: HTMLElement): Promise<voi
   }
 }
 
+/** Profil, dessen Modliste gerade im eigenen Fenster offen ist. */
+let profileModsFor: GameProfile | null = null;
+
+/** Öffnet das Fenster mit allen Mods des Profils (Name und Symbol). */
+function openProfileMods(p: GameProfile): void {
+  profileModsFor = p;
+  $('profile-mods-title').textContent = t('profiles.viewMods');
+  $('profile-mods-sub').textContent = t('profiles.modsFor', { name: p.name, version: p.versionId });
+  $('profile-mods-modal').hidden = false;
+  void renderProfileMods();
+}
+
+function closeProfileMods(): void {
+  profileModsFor = null;
+  $('profile-mods-modal').hidden = true;
+}
+
+$('profile-mods-close').addEventListener('click', closeProfileMods);
+$('profile-mods-modal').addEventListener('click', (e) => {
+  if (e.target === $('profile-mods-modal')) closeProfileMods();
+});
+$('profile-mods-folder').addEventListener('click', () => {
+  if (profileModsFor) ez.openFolder('instance', profileModsFor.id).catch((e) => toast(errorText(e)));
+});
+$('profile-mods-import').addEventListener('click', async () => {
+  const p = profileModsFor;
+  if (!p) return;
+  try {
+    const count = await ez.importMods(p.id, 'mod');
+    if (count > 0) {
+      toast(t('mods.importedToast', { count }));
+      await renderProfileMods();
+    }
+  } catch (e) {
+    toast(errorText(e));
+  }
+});
+
+/** Lädt die Mods des geöffneten Profils und zeigt sie im Fenster. */
+async function renderProfileMods(): Promise<void> {
+  const p = profileModsFor;
+  if (!p) return;
+  const list = $('profile-mods-list');
+  list.replaceChildren(h('p', { className: 'muted', textContent: t('profiles.loadingMods') }));
+  try {
+    const mods = await ez.installed(p.id, 'mod');
+    if (profileModsFor !== p) return; // inzwischen geschlossen oder anderes Profil geöffnet
+    list.replaceChildren(
+      ...(mods.length
+        ? [
+            h('h4', { className: 'profile-mods-count', textContent: t('profiles.modCount', { count: mods.length }) }),
+            ...mods.map((m) => profileModRow(p, m)),
+          ]
+        : [h('div', { className: 'empty', textContent: t('profiles.noMods') })]),
+    );
+  } catch (e) {
+    list.replaceChildren(h('p', { className: 'error', textContent: errorText(e) }));
+  }
+}
+
+/** Eine Zeile im Mod-Fenster: Symbol, Name, Status und die Aktionen. */
+function profileModRow(p: GameProfile, m: InstalledItem): HTMLElement {
+  const actions = h('div', { className: 'result-actions' });
+  if (m.source !== 'ezclient') {
+    const toggle = h('button', { className: 'icon-button', type: 'button', title: t(m.enabled ? 'mods.disable' : 'mods.enable') }, icon(ICON.power));
+    toggle.addEventListener('click', async () => {
+      try {
+        await ez.toggleInstalled(p.id, 'mod', m.file);
+        await renderProfileMods();
+        renderProfilesPage();
+      } catch (e) {
+        toast(errorText(e));
+      }
+    });
+    const remove = h('button', { className: 'icon-button danger', type: 'button', title: t('mods.delete') }, icon(ICON.trash));
+    remove.addEventListener('click', async () => {
+      if (!(await askConfirm(t('mods.delete'), m.title, t('mods.delete')))) return;
+      try {
+        await ez.removeInstalled(p.id, 'mod', m.file);
+        await renderProfileMods();
+        renderProfilesPage();
+      } catch (e) {
+        toast(errorText(e));
+      }
+    });
+    actions.append(toggle, remove);
+  }
+  const tags = [
+    m.source === 'ezclient' ? h('span', { className: 'tag brand', textContent: t('mods.tagEzclient') }) : null,
+    m.source === 'pack' ? h('span', { className: 'tag', textContent: t('mods.tagPack') }) : null,
+    m.enabled ? null : h('span', { className: 'tag', textContent: t('profiles.modOff') }),
+  ];
+  return h(
+    'div',
+    { className: `result${m.enabled ? '' : ' disabled'}`, title: m.file },
+    m.source === 'ezclient' ? h('img', { src: 'assets/icon-64.png', alt: '' }) : projectIcon(m.iconUrl, m.title),
+    h('div', { className: 'result-body' }, h('div', { className: 'result-title', textContent: m.title }), h('div', { className: 'mod-tags' }, ...tags)),
+    actions,
+  );
+}
+
 function profileCard(p: GameProfile): HTMLElement {
   const isActive = p.id === profilesCache.activeId;
   const memory = p.memoryMb ? ` · ${(p.memoryMb / 1024).toFixed(1).replace(/\\.0$/, '')} GB` : '';
@@ -415,7 +516,7 @@ function profileCard(p: GameProfile): HTMLElement {
   const select = h('button', { className: 'secondary', type: 'button' }, t('profiles.select'));
   select.addEventListener('click', () => void activateProfile(p.id).catch((e) => toast(errorText(e))));
   const viewMods = h('button', { className: 'secondary', type: 'button' }, t('profiles.viewMods'));
-  viewMods.addEventListener('click', toggle);
+  viewMods.addEventListener('click', () => openProfileMods(p));
   const addMods = h('button', { className: 'secondary', type: 'button', title: t('profiles.addMods') }, t('profiles.addMods'));
   addMods.addEventListener('click', async () => {
     try {
@@ -666,7 +767,13 @@ function renderPartners(): void {
 }
 
 function serverIcon(s: ServerInfo): HTMLElement {
-  return s.icon ? h('img', { className: 'server-icon', src: s.icon, alt: '' }) : h('div', { className: 'server-icon' });
+  const src = s.logo ?? s.icon;
+  return src ? h('img', { className: 'server-icon', src, alt: '' }) : h('div', { className: 'server-icon' });
+}
+
+/** Beschreibung in der eingestellten Sprache, sonst Englisch. */
+function serverDescription(s: ServerInfo): string {
+  return s.description?.[settings.language] ?? s.description?.en ?? '';
 }
 
 function playersLine(s: ServerInfo): HTMLElement {
@@ -717,6 +824,7 @@ function renderServers(): void {
               { className: 'server-info' },
               h('div', { className: 'server-name', textContent: s.name }),
               h('div', { className: 'server-address', textContent: s.address }),
+              serverDescription(s) ? h('div', { className: 'server-desc muted', textContent: serverDescription(s) }) : null,
             ),
             s.featured ? h('span', { className: 'featured-badge', textContent: t('servers.featured') }) : null,
           ),
@@ -939,12 +1047,16 @@ let installed: InstalledItem[] = [];
 const modsVersion = () => activeProfile()?.id ?? '';
 const modsGameVersion = () => activeProfile()?.versionId ?? '';
 
-function projectIcon(url: string | null): HTMLElement {
-  return url ? h('img', { src: url, alt: '', loading: 'lazy' }) : h('div', { className: 'icon-fallback' });
+/** Symbol eines Projekts; ohne Symbol der erste Buchstabe des Namens. */
+function projectIcon(url: string | null, title = ''): HTMLElement {
+  return url
+    ? h('img', { src: url, alt: '', loading: 'lazy' })
+    : h('div', { className: 'icon-fallback', textContent: title.trim().charAt(0).toUpperCase() });
 }
 
 function renderInstalled(): void {
   const list = $('mods-installed');
+  $('mods-installed-count').textContent = String(installed.length);
   if (installed.length === 0) {
     list.replaceChildren(h('div', { className: 'empty', textContent: t('mods.nothingInstalled') }));
     return;
@@ -971,11 +1083,12 @@ function renderInstalled(): void {
           : item.source === 'ezclient'
             ? h('span', { className: 'tag brand', textContent: t('mods.tagEzclient') })
             : null;
+      const off = item.enabled ? null : h('span', { className: 'tag', textContent: t('profiles.modOff') });
       return h(
         'div',
         { className: `result${item.enabled ? '' : ' disabled'}`, title: item.file },
-        item.source === 'ezclient' ? h('img', { src: 'assets/icon-64.png', alt: '' }) : projectIcon(item.iconUrl),
-        h('div', { className: 'result-body' }, h('div', { className: 'result-title', textContent: item.title }), tag),
+        item.source === 'ezclient' ? h('img', { src: 'assets/icon-64.png', alt: '' }) : projectIcon(item.iconUrl, item.title),
+        h('div', { className: 'result-body' }, h('div', { className: 'result-title', textContent: item.title }), h('div', { className: 'mod-tags' }, tag, off)),
         actions,
       );
     }),
@@ -1011,7 +1124,7 @@ function resultRow(hit: SearchHit): HTMLElement {
   return h(
     'div',
     { className: 'result' },
-    projectIcon(hit.iconUrl),
+    projectIcon(hit.iconUrl, hit.title),
     h(
       'div',
       { className: 'result-body' },
@@ -1828,7 +1941,8 @@ async function renderNewsPage(): Promise<void> {
       return h(
         'article',
         { className: 'glass news-card' },
-        h('img', { className: 'news-image', src: note ? `assets/news/${note.image}.jpg` : 'assets/news/banner.png', alt: '' }),
+        // Jede Neuigkeit zeigt das LOW-CLIENT-Logo, damit alle Karten gleich aussehen.
+        h('img', { className: 'news-image', src: 'assets/news/low-logo.jpg', alt: 'LOW CLIENT' }),
         h(
           'div',
           { className: 'news-body' },

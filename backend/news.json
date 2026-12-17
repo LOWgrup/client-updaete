@@ -1,5 +1,28 @@
 [
   {
+    "id": "0.3.27",
+    "version": "0.3.27",
+    "date": "2026-12-17",
+    "tag": "update",
+    "image": "low-logo",
+    "title": {
+      "tr": "LOW CLIENT 0.3.27 güncellemesi",
+      "en": "LOW CLIENT 0.3.27 update",
+      "de": "LOW CLIENT 0.3.27 Update",
+      "es": "Actualización LOW CLIENT 0.3.27",
+      "fr": "Mise à jour LOW CLIENT 0.3.27",
+      "ru": "Обновление LOW CLIENT 0.3.27"
+    },
+    "text": {
+      "tr": "Eklenenler:\n• Haber sayfasındaki güncelleme kartlarında artık LOW CLIENT logosu var.\n• Mod menüsü düzenlendi: kurulu mod sayısı, mod ikonları ve kapalı modlar daha net görünüyor. Dosyadan eklenen modların ikonları da gösteriliyor.\n• Profillerde „Modları görüntüle“ artık ayrı bir pencere açıyor; modların adı ve ikonu burada listeleniyor.\n• Favori sunucu sayısı 16’ya çıktı. Her sunucunun logosu, adı ve açıklaması var.",
+      "en": "Added:\n• Update cards on the News page now show the LOW CLIENT logo.\n• Mods menu reworked: the installed count, mod icons and disabled mods are clearer. Icons of mods added from a file are shown too.\n• “View mods” on a profile now opens its own window, listing each mod’s name and icon.\n• Favorite servers increased to 16, each with a logo, name and description.",
+      "de": "Neu hinzugefügt:\n• Update-Karten auf der Neuigkeiten-Seite zeigen jetzt das LOW-CLIENT-Logo.\n• Modmenü überarbeitet: Anzahl der installierten Mods, Symbole und deaktivierte Mods sind übersichtlicher. Auch Symbole von Mods aus Dateien werden angezeigt.\n• „Mods anzeigen“ im Profil öffnet jetzt ein eigenes Fenster mit Name und Symbol jedes Mods.\n• Favoriten-Server auf 16 erhöht, jeder mit Logo, Name und Beschreibung.",
+      "es": "Añadido:\n• Las tarjetas de actualización de la página de noticias muestran ahora el logo de LOW CLIENT.\n• Menú de mods mejorado: el número de mods instalados, los iconos y los mods desactivados se ven más claros. También se muestran los iconos de los mods añadidos desde un archivo.\n• «Ver mods» en un perfil abre ahora una ventana propia con el nombre y el icono de cada mod.\n• Servidores favoritos ampliados a 16, cada uno con logo, nombre y descripción.",
+      "fr": "Ajouté :\n• Les cartes de mise à jour de la page Actualités affichent désormais le logo LOW CLIENT.\n• Menu des mods amélioré : le nombre de mods installés, les icônes et les mods désactivés sont plus clairs. Les icônes des mods ajoutés depuis un fichier s’affichent aussi.\n• « Voir les mods » sur un profil ouvre désormais une fenêtre dédiée avec le nom et l’icône de chaque mod.\n• Serveurs favoris portés à 16, chacun avec un logo, un nom et une description.",
+      "ru": "Добавлено:\n• Карточки обновлений на странице новостей теперь показывают логотип LOW CLIENT.\n• Меню модов переработано: число установленных модов, иконки и отключённые моды стали заметнее. Показываются и иконки модов, добавленных из файла.\n• «Показать моды» в профиле теперь открывает отдельное окно с названием и иконкой каждого мода.\n• Избранных серверов стало 16, у каждого есть логотип, название и описание."
+    }
+  },
+  {
     "id": "0.3.26",
     "version": "0.3.26",
     "date": "2026-12-15",

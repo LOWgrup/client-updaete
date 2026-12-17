@@ -216,6 +216,10 @@ export interface ServerInfo {
   /** Server-Symbol als data:-URL */
   icon: string | null;
   version: string | null;
+  /** Kurze Beschreibung (nur empfohlene Server) */
+  description: Partial<Record<Lang, string>>;
+  /** Mitgeliefertes Logo (Pfad in der App), hat Vorrang vor dem Server-Symbol */
+  logo: string | null;
 }
 
 export interface NewsItem {

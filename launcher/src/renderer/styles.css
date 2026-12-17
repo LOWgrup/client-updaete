@@ -2246,13 +2246,23 @@ input[type='range'] {
 .profile-mod-actions { display: flex; gap: 4px; flex: none; }
 
 /* Haberler */
-.news-hero { width: 100%; max-width: 900px; display: block; border-radius: 16px; margin: 0 0 16px; }
+.news-hero { position: relative; width: 100%; max-width: 900px; margin: 0 0 16px; }
+.news-hero img { width: 100%; display: block; border-radius: 16px; }
+/* „Haber“ steht rechts neben dem Logo, im bisher leeren Teil des Banners */
+.news-hero-label {
+  position: absolute; right: 3%; top: 50%; transform: translateY(-50%);
+  font-size: clamp(22px, 3.4vw, 38px); font-weight: 800; letter-spacing: 0.5px; line-height: 1;
+  background: linear-gradient(180deg, #fff3a0, #f5c400 55%, #b8860b);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  pointer-events: none;
+}
 .news-list { display: grid; gap: 14px; }
 .news-card { display: flex; gap: 16px; padding: 14px; align-items: stretch; }
 .news-image { width: 200px; min-width: 200px; height: 120px; object-fit: cover; border-radius: 12px; }
 .news-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .news-meta { display: flex; gap: 10px; align-items: center; }
 .news-body h3, .news-body p { margin: 0; }
+.news-body p { white-space: pre-line; line-height: 1.55; }
 @media (max-width: 700px) {
   .news-card { flex-direction: column; }
   .news-image { width: 100%; min-width: 0; height: 160px; }
@@ -2282,3 +2292,21 @@ input[type='range'] {
 .perf-widget { display: flex; gap: 22px; margin-top: 12px; padding: 12px 16px; flex-wrap: wrap; }
 .perf-widget[hidden] { display: none; }
 .perf-item { display: flex; flex-direction: column; gap: 2px; }
+
+/* Favorite Server: Beschreibung unter der Adresse */
+.server-desc { font-size: 12px; line-height: 1.35; margin-top: 2px; }
+
+/* Mods: Anzahl-Anzeige, Status-Etiketten und Fallback-Symbol */
+.count { margin-left: 8px; vertical-align: middle; }
+.mod-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.mod-tags:empty { display: none; }
+.result .icon-fallback { display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; color: var(--muted); }
+
+/* Profil: eigenes Fenster mit der Modliste */
+.profile-mods-box { width: min(560px, 92vw); max-height: 82vh; display: flex; flex-direction: column; }
+.profile-mods-heading { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.profile-mods-heading h2 { margin: 0; }
+.profile-mods-heading p { margin: 0; font-size: 13px; }
+.profile-mods-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+.profile-mods-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; min-height: 0; padding-right: 4px; }
+.profile-mods-count { margin: 4px 0 2px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); }

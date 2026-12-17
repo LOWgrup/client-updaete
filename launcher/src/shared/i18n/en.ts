@@ -10,6 +10,7 @@ const en = {
   'discord.playingState': '{profile} · {version}',
   'nav.news': 'News',
   'news.title': 'News',
+  'news.heroLabel': 'News',
   'news.loading': 'Loading news…',
   'news.empty': 'No news yet.',
   'news.noNotes': 'No notes were added for this version.',

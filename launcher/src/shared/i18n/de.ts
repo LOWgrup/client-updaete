@@ -11,6 +11,7 @@ const de: Dictionary = {
   'discord.playingState': '{profile} · {version}',
   'nav.news': 'News',
   'news.title': 'Neuigkeiten',
+  'news.heroLabel': 'Neuigkeiten',
   'news.loading': 'Neuigkeiten werden geladen…',
   'news.empty': 'Noch keine Neuigkeiten.',
   'news.noNotes': 'Für diese Version wurden keine Notizen hinzugefügt.',

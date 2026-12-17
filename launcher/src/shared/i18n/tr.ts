@@ -11,6 +11,7 @@ const tr: Dictionary = {
   'discord.playingState': '{profile} · {version}',
   'nav.news': 'Haberler',
   'news.title': 'Haberler',
+  'news.heroLabel': 'Haber',
   'news.loading': 'Haberler yükleniyor…',
   'news.empty': 'Henüz haber yok.',
   'news.noNotes': 'Bu sürüm için not eklenmedi. Değişiklikler için GitHub sürüm sayfasına bak.',
