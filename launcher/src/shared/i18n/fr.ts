@@ -6,7 +6,7 @@ const fr: Dictionary = {
   'nav.play': 'Jouer',
   'nav.mods': 'Mods',
   'nav.cosmetics': 'Cosmétiques',
-  'discord.inLauncher': 'Dans le launcher',
+  'discord.inLauncher': 'Joue',
   'discord.playing': 'Joue à Minecraft',
   'discord.playingState': '{profile} · {version}',
   'nav.news': 'Actualités',

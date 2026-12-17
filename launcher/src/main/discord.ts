@@ -79,12 +79,13 @@ const LOGO = { large_image: 'logo', large_text: 'LOW CLIENT' };
 
 /** Im Launcher (kein Spiel läuft). */
 export function presenceLauncher(): void {
-  send({ details: 'LOW CLIENT', state: tr('discord.inLauncher'), assets: LOGO, instance: false });
+  send({ type: 0, details: 'LOW CLIENT', state: tr('discord.inLauncher'), assets: LOGO, instance: false });
 }
 
 /** Während ein Spiel läuft: Profilname, Version und Spielzeit seit dem Start. */
 export function presencePlaying(profile: string, version: string, startedAt: number): void {
   send({
+    type: 0,
     details: tr('discord.playing'),
     state: tr('discord.playingState', { profile, version }),
     timestamps: { start: Math.floor(startedAt / 1000) },

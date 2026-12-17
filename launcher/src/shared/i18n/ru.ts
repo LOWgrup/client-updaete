@@ -6,7 +6,7 @@ const ru: Dictionary = {
   'nav.play': 'Играть',
   'nav.mods': 'Моды',
   'nav.cosmetics': 'Косметика',
-  'discord.inLauncher': 'В launcher',
+  'discord.inLauncher': 'Играет',
   'discord.playing': 'Играет в Minecraft',
   'discord.playingState': '{profile} · {version}',
   'nav.news': 'Новости',

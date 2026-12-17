@@ -5,7 +5,7 @@ const en = {
   'nav.play': 'Play',
   'nav.mods': 'Mods',
   'nav.cosmetics': 'Cosmetics',
-  'discord.inLauncher': 'In the launcher',
+  'discord.inLauncher': 'Playing',
   'discord.playing': 'Playing Minecraft',
   'discord.playingState': '{profile} · {version}',
   'nav.news': 'News',

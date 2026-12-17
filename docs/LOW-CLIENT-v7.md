@@ -94,3 +94,8 @@
 - **Kurulum (NSIS) hatası düzeltildi:** `build/installer.nsh` artık `MUI_BGCOLOR`/`MUI_TEXTCOLOR` tanımlarını önce `!undef` ile kaldırıyor. Önceden makensis „already defined“ hatasıyla duruyordu. Yerel NSIS 3.09 ile doğrulandı.
 - **Ana Sayfa:** `launcher/src/renderer/home-polish.css` (`low-theme.css`'ten sonra yüklenir): karakter arkasında ışıltı, hap şeklinde etiket, altın üst kenarlı başlatma kartı, hafif nabız atan başlat düğmesi, düzenli performans widget'ı, ortak/sunucu kartlarında parlama efekti, giriş animasyonu. „Hareketi azalt“ tercihinde animasyonlar kapanır.
 - Derleme scripti `home-polish.css` dosyasını da kopyalıyor (`scripts/build-renderer.mjs`).
+
+## Ek: Discord „Oynuyor“
+
+- Launcher açıkken Discord durumu „Oynuyor“ (Discord başlığında „Oynuyor LOW CLIENT“). Oyun çalışırken „Minecraft oynuyor · Profil · Sürüm“ ve süre.
+- Discord Developer Portal'da uygulamanın adı „LOW CLIENT“ olmalı; başlıktaki uygulama adı oradan gelir.

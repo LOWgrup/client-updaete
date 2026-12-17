@@ -6,7 +6,7 @@ const tr: Dictionary = {
   'nav.play': 'Oyna',
   'nav.mods': 'Modlar',
   'nav.cosmetics': 'Kozmetikler',
-  'discord.inLauncher': 'Launcher’da',
+  'discord.inLauncher': 'Oynuyor',
   'discord.playing': 'Minecraft oynuyor',
   'discord.playingState': '{profile} · {version}',
   'nav.news': 'Haberler',
