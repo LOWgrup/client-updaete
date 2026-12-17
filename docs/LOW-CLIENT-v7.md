@@ -88,3 +88,9 @@
   - Çalışması için `DISCORD_CLIENT_ID` değerine Discord Developer Portal'dan alınan Application ID yazılmalı. Boşsa hiçbir şey gönderilmez.
   - Büyük resim için Rich Presence → Art Assets bölümüne `logo` adıyla bir görsel yüklenebilir (zorunlu değil).
 - **Pencere:** Büyük ekranlarda (1900×1000 ve üzeri) pencere 1680×1000 ve yazı %20 büyük; orta ekranlarda (1600×900) 1520×940 ve %10 büyük.
+
+## Ek: Kurulum hatası ve Ana Sayfa
+
+- **Kurulum (NSIS) hatası düzeltildi:** `build/installer.nsh` artık `MUI_BGCOLOR`/`MUI_TEXTCOLOR` tanımlarını önce `!undef` ile kaldırıyor. Önceden makensis „already defined“ hatasıyla duruyordu. Yerel NSIS 3.09 ile doğrulandı.
+- **Ana Sayfa:** `launcher/src/renderer/home-polish.css` (`low-theme.css`'ten sonra yüklenir): karakter arkasında ışıltı, hap şeklinde etiket, altın üst kenarlı başlatma kartı, hafif nabız atan başlat düğmesi, düzenli performans widget'ı, ortak/sunucu kartlarında parlama efekti, giriş animasyonu. „Hareketi azalt“ tercihinde animasyonlar kapanır.
+- Derleme scripti `home-polish.css` dosyasını da kopyalıyor (`scripts/build-renderer.mjs`).

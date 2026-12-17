@@ -1,0 +1,167 @@
+/* Ana sayfa: Feinschliff. Wird nach low-theme.css geladen und überschreibt nur Darstellung,
+   nichts am Aufbau. Bewegung wird bei „Reduce motion“ abgeschaltet. */
+
+/* Hintergrund-Glanz hinter dem Charakter */
+#page-home .home-character::before {
+  content: "";
+  position: absolute;
+  inset: 8% 4% 6%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 45%, rgba(245, 196, 0, 0.22), rgba(245, 196, 0, 0.06) 45%, transparent 70%);
+  filter: blur(18px);
+  pointer-events: none;
+  z-index: 0;
+}
+/* Nur die Ebene ändern: die Positionen (absolute) bleiben, sonst wächst der Canvas durch Rückkopplung. */
+#page-home .home-character > #home-canvas,
+#page-home .home-character > .pedestal,
+#page-home .home-character > .nameplate {
+  z-index: 1;
+}
+
+/* Kopfzeile: Eyebrow als Pille */
+#page-home .eyebrow {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 196, 0, 0.3);
+  background: rgba(245, 196, 0, 0.07);
+  font-size: 11px;
+  font-weight: 800;
+}
+#page-home .eyebrow::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f5c400;
+  box-shadow: 0 0 10px #f5c400;
+}
+#page-home .home-left h1 {
+  line-height: 1.05;
+  letter-spacing: -0.5px;
+  text-shadow: 0 6px 30px rgba(0, 0, 0, 0.55);
+}
+
+/* Startkarte: klarer Rahmen mit goldener Oberkante */
+#page-home .launch-card {
+  position: relative;
+  padding: 18px;
+  border-color: rgba(245, 196, 0, 0.22);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 227, 106, 0.08);
+}
+#page-home .launch-card::before {
+  content: "";
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #f5c400, transparent);
+  opacity: 0.8;
+}
+
+/* Spiel-Knopf: ruhiges Pulsieren, wenn bereit */
+#page-home .play-button:not(:disabled):not(.running) {
+  animation: lowPulse 2.8s ease-in-out infinite;
+}
+@keyframes lowPulse {
+  0%, 100% { box-shadow: 0 12px 30px rgba(245, 196, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.42); }
+  50% { box-shadow: 0 14px 40px rgba(245, 196, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.42); }
+}
+
+/* Leistungs-Widget: saubere Spalten */
+#page-home .perf-widget[hidden] {
+  display: none;
+}
+#page-home .perf-widget {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+#page-home .perf-item {
+  padding: 12px 16px;
+  border-right: 1px solid rgba(245, 196, 0, 0.1);
+}
+#page-home .perf-item:last-child {
+  border-right: none;
+}
+#page-home .perf-item strong {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ortaklar und Server: Glanzeffekt beim Überfahren */
+#page-home .partner-card,
+#page-home .server-mini {
+  position: relative;
+  overflow: hidden;
+}
+#page-home .partner-card::after,
+#page-home .server-mini::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 227, 106, 0.08) 50%, transparent 65%);
+  transform: translateX(-100%);
+  transition: transform 0.6s ease;
+  pointer-events: none;
+}
+#page-home .partner-card:hover::after,
+#page-home .server-mini:hover::after {
+  transform: translateX(100%);
+}
+
+/* Abschnittsüberschriften mit goldener Linie */
+#page-home .section-head h2 {
+  position: relative;
+  padding-bottom: 8px;
+}
+#page-home .section-head h2::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 36px;
+  height: 2px;
+  border-radius: 2px;
+  background: #f5c400;
+}
+
+/* Sanftes Einblenden beim Öffnen der Startseite */
+@keyframes lowRise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+#page-home.active .home-left,
+#page-home.active .home-character,
+#page-home.active .home-bottom {
+  animation: lowRise 0.55s ease both;
+}
+#page-home.active .home-character { animation-delay: 0.08s; }
+#page-home.active .home-bottom { animation-delay: 0.16s; }
+
+@media (prefers-reduced-motion: reduce) {
+  #page-home *,
+  #page-home *::before,
+  #page-home *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 900px) {
+  #page-home .perf-widget {
+    grid-template-columns: 1fr;
+  }
+  #page-home .perf-item {
+    border-right: none;
+    border-bottom: 1px solid rgba(245, 196, 0, 0.1);
+  }
+}
