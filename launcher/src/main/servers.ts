@@ -1,37 +1,31 @@
 // Server-Liste mit Live-Status (Spielerzahl, Symbol, MOTD) – direkt beim Server abgefragt, notfalls über mcstatus.io.
-import type { ServerInfo } from '../shared/types';
 import type { Lang } from '../shared/i18n';
+import type { ServerInfo } from '../shared/types';
 import { fetchJson } from '../core/http';
 import { pingServer, type PingResult as ServerStatus } from '../core/serverping';
 import { getSettings } from './store';
 
-type Text = Partial<Record<Lang, string>>;
+type Desc = Partial<Record<Lang, string>>;
+const d = (tr: string, en: string): Desc => ({ tr, en });
 
-/** Empfohlene Server. Logo: entweder eine mitgelieferte Datei (logo) oder das Symbol, das der Server selbst meldet. */
-interface Featured {
-  address: string;
-  name: string;
-  description: Text;
-  logo?: string;
-}
-
-const FEATURED: Featured[] = [
-  { address: 'mc.hypixel.net', name: 'Hypixel', description: { tr: 'Dünyanın en bilinen mini oyun ağlarından biri.', en: 'One of the best-known minigame networks.' } },
-  { address: 'minemen.club', name: 'Minemen Club', description: { tr: 'Minemen ve PvP dövüşleri.', en: 'Minemen and PvP fights.' } },
-  { address: 'play.pvplegacy.net', name: 'PvP Legacy', description: { tr: 'Klasik PvP modları ve arenalar.', en: 'Classic PvP modes and arenas.' } },
-  { address: 'gommehd.net', name: 'GommeHD', description: { tr: 'Mini oyunlar ve PvP.', en: 'Minigames and PvP.' } },
-  { address: 'play.cubecraft.net', name: 'CubeCraft', description: { tr: 'Mini oyunlar ve SkyWars.', en: 'Minigames and SkyWars.' } },
-  { address: 'play.wynncraft.com', name: 'Wynncraft', description: { tr: 'Büyük bir MMORPG sunucusu.', en: 'A large MMORPG server.' } },
-  { address: 'hub.mc-complex.com', name: 'Complex Gaming', description: { tr: 'Mini oyunlar ve topluluk sunucusu.', en: 'Minigames and a community server.' } },
-  { address: 'play.manacube.com', name: 'ManaCube', description: { tr: 'Survival ve skyblock.', en: 'Survival and skyblock.' } },
-  { address: 'play.craftfrostia.net', name: 'Craft Frostia', description: { tr: 'LOW CLIENT ortağı sunucu.', en: 'A LOW CLIENT partner server.' }, logo: 'assets/partners/craftfrostia.png' },
-  { address: 'play.bandirmacraft.com', name: 'BandırmaCraft', description: { tr: 'LOW CLIENT ortağı sunucu.', en: 'A LOW CLIENT partner server.' }, logo: 'assets/partners/bandirmacraft.png' },
-  { address: '2b2t.org', name: '2b2t', description: { tr: 'Dünyanın en eski anarşi sunucusu.', en: 'The oldest anarchy server in the world.' } },
-  { address: 'play.lbsg.net', name: 'Lifeboat', description: { tr: 'Survival oyunları ve mini oyunlar.', en: 'Survival games and minigames.' } },
-  { address: 'play.jartex.fun', name: 'Jartex', description: { tr: 'Mini oyunlar ve survival.', en: 'Minigames and survival.' } },
-  { address: 'play.mushmc.com', name: 'MushMC', description: { tr: 'Survival ve skyblock.', en: 'Survival and skyblock.' } },
-  { address: 'play.blocksmc.com', name: 'BlocksMC', description: { tr: 'Mini oyunlar ve survival.', en: 'Minigames and survival.' } },
-  { address: 'mineplex.com', name: 'Mineplex', description: { tr: 'Klasik mini oyun sunucusu.', en: 'A classic minigame server.' } },
+/** Empfohlene Server – große, bekannte Netzwerke mit PvP. Beschreibung wird im Launcher je nach Sprache gewählt (Fallback: en). */
+const FEATURED: { address: string; name: string; desc: Desc }[] = [
+  { address: 'mc.hypixel.net', name: 'Hypixel', desc: d('Dünyanın en büyük ağı: Bed Wars, SkyWars, SkyBlock ve onlarca mini oyun.', 'The biggest network in the world: Bed Wars, SkyWars, SkyBlock and dozens of minigames.') },
+  { address: 'minemen.club', name: 'Minemen Club', desc: d('Rekabetçi PvP: sıralı maçlar, Practice, Bridges ve turnuvalar.', 'Competitive PvP: ranked matches, Practice, Bridges and tournaments.') },
+  { address: 'play.pvplegacy.net', name: 'PvP Legacy', desc: d('Klasik 1.8 PvP hissi: Practice, kit savaşları ve sıralamalar.', 'Classic 1.8 PvP feel: Practice, kit battles and leaderboards.') },
+  { address: 'gommehd.net', name: 'GommeHD', desc: d('Almanya’nın en büyük sunucusu: BedWars, SkyWars, Quick Soup ve daha fazlası.', 'Germany’s biggest server: BedWars, SkyWars, QuickSoup and more.') },
+  { address: 'play.cubecraft.net', name: 'CubeCraft', desc: d('EggWars, SkyWars ve Lucky Islands gibi kalabalık mini oyunlar.', 'Busy minigames like EggWars, SkyWars and Lucky Islands.') },
+  { address: 'play.wynncraft.com', name: 'Wynncraft', desc: d('Sınıflar, zindanlar ve dev bir dünyayla Minecraft içinde MMORPG.', 'An MMORPG inside Minecraft with classes, dungeons and a huge world.') },
+  { address: 'hub.mc-complex.com', name: 'Complex Gaming', desc: d('Pixelmon, Survival, Skyblock ve Prison dahil birçok mod.', 'Many modes including Pixelmon, Survival, Skyblock and Prison.') },
+  { address: 'play.manacube.com', name: 'ManaCube', desc: d('Prison, Skyblock ve Survival: uzun soluklu sunucu ekonomisi.', 'Prison, Skyblock and Survival with a long-running server economy.') },
+  { address: 'play.pika-network.net', name: 'Pika Network', desc: d('Bed Wars, Practice ve Skyblock: Java ve Bedrock oyuncularına açık.', 'Bed Wars, Practice and Skyblock: open to Java and Bedrock players.') },
+  { address: 'play.jartexnetwork.com', name: 'Jartex Network', desc: d('Skyblock, Survival, Prison ve Factions gibi popüler modlar.', 'Popular modes like Skyblock, Survival, Prison and Factions.') },
+  { address: '2b2t.org', name: '2b2t', desc: d('Kuralsız anarşi sunucusu: dünyanın en eski ve en ünlüsü.', 'The no-rules anarchy server: the oldest and most famous in the world.') },
+  { address: 'donutsmp.net', name: 'DonutSMP', desc: d('Ekonomi ve PvP odaklı popüler SMP sunucusu.', 'A popular SMP server focused on economy and PvP.') },
+  { address: 'mc.lbsg.net', name: 'Lifeboat', desc: d('Survival Games, Skyblock ve mini oyunlar: büyük ve eski bir ağ.', 'Survival Games, Skyblock and minigames on a big, long-standing network.') },
+  { address: 'play.extremecraft.net', name: 'ExtremeCraft', desc: d('Bed Wars, SkyWars ve Practice: hızlı maçlar için kalabalık ağ.', 'Bed Wars, SkyWars and Practice on a busy network for quick matches.') },
+  { address: 'mineplex.com', name: 'Mineplex', desc: d('Efsanevi mini oyun ağı: Micro Battle, Bridges ve daha fazlası.', 'The legendary minigame network: Micro Battle, Bridges and more.') },
+  { address: 'play.invadedlands.net', name: 'Invaded Lands', desc: d('Factions, Skyblock ve Prison: uzun yıllardır aktif topluluk.', 'Factions, Skyblock and Prison with a community that has been active for years.') },
 ];
 
 interface StatusResponse {
@@ -57,31 +51,22 @@ async function mcstatus(address: string): Promise<ServerStatus | null> {
   };
 }
 
-async function status(address: string, name: string, featured: boolean): Promise<ServerInfo> {
+async function status(address: string, name: string, featured: boolean, desc?: Desc): Promise<ServerInfo> {
   const cached = cache.get(address);
-  if (cached && Date.now() - cached.at < 60_000) return { ...cached.info, featured };
+  if (cached && Date.now() - cached.at < 60_000) return { ...cached.info, featured, desc };
   // direkt fragen wie die Serverliste im Spiel – genauer als mcstatus.io, das Server manchmal fälschlich als offline meldet
   const s = await pingServer(address)
     .catch(() => mcstatus(address))
     .catch(() => null);
   const info: ServerInfo = s
-    ? { address, name, featured, online: true, ...s, description: {}, logo: null }
-    : { address, name, featured, online: false, players: 0, maxPlayers: 0, motd: '', icon: null, version: null, description: {}, logo: null };
+    ? { address, name, featured, desc, online: true, ...s }
+    : { address, name, featured, desc, online: false, players: 0, maxPlayers: 0, motd: '', icon: null, version: null };
   cache.set(address, { at: Date.now(), info });
   return info;
 }
 
 export async function serverList(): Promise<ServerInfo[]> {
-  const custom: Featured[] = getSettings().customServers.map((address) => ({ address, name: address, description: {} }));
-  const all: (Featured & { featured: boolean })[] = [
-    ...FEATURED.map((s) => ({ ...s, featured: true })),
-    ...custom.map((s) => ({ ...s, featured: false })),
-  ];
-  return Promise.all(
-    all.map(async (s) => ({
-      ...(await status(s.address, s.name, s.featured)),
-      description: s.description,
-      logo: s.logo ?? null,
-    })),
-  );
+  const custom = getSettings().customServers.map((address) => ({ address, name: address, featured: false, desc: undefined as Desc | undefined }));
+  const all = [...FEATURED.map((s) => ({ ...s, featured: true })), ...custom];
+  return Promise.all(all.map((s) => status(s.address, s.name, s.featured, s.desc)));
 }

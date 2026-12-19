@@ -30,6 +30,10 @@ export interface LaunchOptions {
   extraGameArgs?: string[];
   /** Direkt diesem Server beitreten (Adresse, optional mit :Port) */
   joinServer?: string | null;
+  /** zusätzliche JVM-Argumente (z. B. die GC-Optimierung des FPS Boost) */
+  jvmArgs?: string[];
+  /** Anfangsspeicher = Maximum (weniger Heap-Wachstum, gleichmäßigere FPS) */
+  fixedHeap?: boolean;
 }
 
 /** Kann diese Version per Quick Play direkt einem Server beitreten (ab 1.20)? */
@@ -83,7 +87,8 @@ export function buildArguments(opts: LaunchOptions): string[] {
 
   const jvm = [
     `-Xmx${opts.memoryMb}M`,
-    `-Xms${Math.min(opts.memoryMb, 1024)}M`,
+    `-Xms${opts.fixedHeap ? opts.memoryMb : Math.min(opts.memoryMb, 1024)}M`,
+    ...(opts.jvmArgs ?? []),
     ...Object.entries(opts.systemProperties ?? {}).map(([k, val]) => `-D${k}=${val}`),
     ...expand(v.arguments?.jvm, features).map(fill),
   ];

@@ -216,10 +216,8 @@ export interface ServerInfo {
   /** Server-Symbol als data:-URL */
   icon: string | null;
   version: string | null;
-  /** Kurze Beschreibung (nur empfohlene Server) */
-  description: Partial<Record<Lang, string>>;
-  /** Mitgeliefertes Logo (Pfad in der App), hat Vorrang vor dem Server-Symbol */
-  logo: string | null;
+  /** feste Beschreibung der empfohlenen Server (je Sprache) */
+  desc?: Partial<Record<Lang, string>>;
 }
 
 export interface NewsItem {
@@ -231,6 +229,8 @@ export interface NewsItem {
   image: string;
   title: Partial<Record<Lang, string>>;
   text: Partial<Record<Lang, string>>;
+  /** „Eklenenler“: Liste der neu hinzugefügten Dinge (je Sprache) */
+  added?: Partial<Record<Lang, string[]>>;
 }
 
 /** Eine gespeicherte Spielsitzung (Zeiten in Millisekunden seit 1970). */

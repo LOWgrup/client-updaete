@@ -2246,23 +2246,13 @@ input[type='range'] {
 .profile-mod-actions { display: flex; gap: 4px; flex: none; }
 
 /* Haberler */
-.news-hero { position: relative; width: 100%; max-width: 900px; margin: 0 0 16px; }
-.news-hero img { width: 100%; display: block; border-radius: 16px; }
-/* „Haber“ steht rechts neben dem Logo, im bisher leeren Teil des Banners */
-.news-hero-label {
-  position: absolute; right: 3%; top: 50%; transform: translateY(-50%);
-  font-size: clamp(22px, 3.4vw, 38px); font-weight: 800; letter-spacing: 0.5px; line-height: 1;
-  background: linear-gradient(180deg, #fff3a0, #f5c400 55%, #b8860b);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  pointer-events: none;
-}
+.news-hero { width: 100%; max-width: 900px; display: block; border-radius: 16px; margin: 0 0 16px; }
 .news-list { display: grid; gap: 14px; }
 .news-card { display: flex; gap: 16px; padding: 14px; align-items: stretch; }
 .news-image { width: 200px; min-width: 200px; height: 120px; object-fit: cover; border-radius: 12px; }
 .news-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .news-meta { display: flex; gap: 10px; align-items: center; }
 .news-body h3, .news-body p { margin: 0; }
-.news-body p { white-space: pre-line; line-height: 1.55; }
 @media (max-width: 700px) {
   .news-card { flex-direction: column; }
   .news-image { width: 100%; min-width: 0; height: 160px; }
@@ -2293,20 +2283,56 @@ input[type='range'] {
 .perf-widget[hidden] { display: none; }
 .perf-item { display: flex; flex-direction: column; gap: 2px; }
 
-/* Favorite Server: Beschreibung unter der Adresse */
-.server-desc { font-size: 12px; line-height: 1.35; margin-top: 2px; }
+/* ===== v19: Haberler ===== */
+.news-hero-row { display: flex; gap: 16px; align-items: center; margin: 0 0 16px; flex-wrap: wrap; }
+.news-hero-row .news-hero { flex: 0 1 520px; width: 520px; max-width: 100%; margin: 0; }
+.news-featured { flex: 1 1 280px; min-width: 260px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; border-left: 3px solid #f5c400; }
+.news-featured[hidden] { display: none; }
+.news-featured h3 { margin: 0; font-size: 18px; }
+.news-added h4 { margin: 4px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; color: #f5c400; }
+.news-added ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; font-size: 13px; color: var(--muted); }
+.news-added li::marker { color: #f5c400; }
+.news-logo { object-fit: contain; background: #000; padding: 14px; border: 1px solid #302a1a; }
+.news-image.news-logo { width: 120px; min-width: 120px; height: 120px; }
+.tag.brand { color: #f5c400; }
 
-/* Mods: Anzahl-Anzeige, Status-Etiketten und Fallback-Symbol */
-.count { margin-left: 8px; vertical-align: middle; }
-.mod-tags { display: flex; flex-wrap: wrap; gap: 4px; }
-.mod-tags:empty { display: none; }
-.result .icon-fallback { display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; color: var(--muted); }
+/* ===== v19: Mod menüsü ===== */
+#page-mods .tab.active { background: rgba(245, 196, 0, 0.16); box-shadow: inset 0 0 0 1px rgba(245, 196, 0, 0.4); color: #fff; }
+#page-mods .cat-chip.active { background: rgba(245, 196, 0, 0.16); border-color: rgba(245, 196, 0, 0.5); }
+#page-mods .cat-chip.active svg { color: #f5c400; }
+#page-mods .cat-chip:hover { border-color: rgba(245, 196, 0, 0.35); }
+#page-mods .mods-columns { grid-template-columns: minmax(0, 1fr) 340px; }
+#page-mods .mods-browse .result-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; }
+#page-mods .mods-browse .result { align-items: flex-start; padding: 12px; }
+#page-mods .mods-browse .result-body { display: flex; flex-direction: column; gap: 2px; }
+#page-mods .mods-browse .result .primary-small { align-self: center; }
+#page-mods .result:hover { border-color: rgba(245, 196, 0, 0.4); transform: translateY(-1px); }
+#page-mods .result { transition: border-color 0.15s, background 0.15s, transform 0.15s; }
+#page-mods .mods-browse .empty { grid-column: 1 / -1; }
+.mods-installed { position: sticky; top: 8px; max-height: calc(100vh - 150px); display: flex; flex-direction: column; }
+.mods-installed .result-list { overflow-y: auto; min-height: 0; padding-right: 4px; }
+.installed-summary { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12.5px; }
+.count-pill { min-width: 24px; text-align: center; padding: 2px 8px; border-radius: 999px; font-weight: 800; font-size: 12px; background: #f5c400; color: #111; }
+.installed-search { width: 100%; margin: 0 0 10px; }
+.icon-fallback { display: flex; align-items: center; justify-content: center; font-weight: 800; color: #f5c400; background: #1b1810; }
+.mods-installed .empty { padding: 18px 6px; text-align: center; }
+@media (max-width: 1000px) {
+  #page-mods .mods-columns { grid-template-columns: 1fr; }
+  .mods-installed { position: static; max-height: none; }
+}
 
-/* Profil: eigenes Fenster mit der Modliste */
-.profile-mods-box { width: min(560px, 92vw); max-height: 82vh; display: flex; flex-direction: column; }
-.profile-mods-heading { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.profile-mods-heading h2 { margin: 0; }
-.profile-mods-heading p { margin: 0; font-size: 13px; }
-.profile-mods-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
-.profile-mods-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; min-height: 0; padding-right: 4px; }
-.profile-mods-count { margin: 4px 0 2px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); }
+/* ===== v19: Profil mod penceresi ===== */
+.profile-mods-box { width: min(760px, 94vw); max-height: 86vh; display: flex; flex-direction: column; gap: 12px; }
+.profile-mods-box .modal-head p { margin: 2px 0 0; font-size: 13px; }
+.profile-mods-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; overflow-y: auto; min-height: 120px; padding: 2px 4px 2px 0; }
+.pm-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid #302a1a; text-align: center; transition: border-color 0.15s, transform 0.15s; }
+.pm-tile:hover { border-color: rgba(245, 196, 0, 0.45); transform: translateY(-1px); }
+.pm-tile.disabled { opacity: 0.5; }
+.pm-icon { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; background: #1b1810; }
+.pm-fallback { display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; color: #f5c400; }
+.pm-name { font-size: 12.5px; font-weight: 700; line-height: 1.25; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ===== v19: Sunucular ===== */
+.server-letter { display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; color: #fff; }
+.server-desc { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+.server-desc:empty { display: none; }

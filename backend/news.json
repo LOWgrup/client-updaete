@@ -1,33 +1,10 @@
 [
   {
-    "id": "0.3.27",
-    "version": "0.3.27",
-    "date": "2026-12-17",
-    "tag": "update",
-    "image": "low-logo",
-    "title": {
-      "tr": "LOW CLIENT 0.3.27 güncellemesi",
-      "en": "LOW CLIENT 0.3.27 update",
-      "de": "LOW CLIENT 0.3.27 Update",
-      "es": "Actualización LOW CLIENT 0.3.27",
-      "fr": "Mise à jour LOW CLIENT 0.3.27",
-      "ru": "Обновление LOW CLIENT 0.3.27"
-    },
-    "text": {
-      "tr": "Eklenenler:\n• Haber sayfasındaki güncelleme kartlarında artık LOW CLIENT logosu var.\n• Mod menüsü düzenlendi: kurulu mod sayısı, mod ikonları ve kapalı modlar daha net görünüyor. Dosyadan eklenen modların ikonları da gösteriliyor.\n• Profillerde „Modları görüntüle“ artık ayrı bir pencere açıyor; modların adı ve ikonu burada listeleniyor.\n• Favori sunucu sayısı 16’ya çıktı. Her sunucunun logosu, adı ve açıklaması var.",
-      "en": "Added:\n• Update cards on the News page now show the LOW CLIENT logo.\n• Mods menu reworked: the installed count, mod icons and disabled mods are clearer. Icons of mods added from a file are shown too.\n• “View mods” on a profile now opens its own window, listing each mod’s name and icon.\n• Favorite servers increased to 16, each with a logo, name and description.",
-      "de": "Neu hinzugefügt:\n• Update-Karten auf der Neuigkeiten-Seite zeigen jetzt das LOW-CLIENT-Logo.\n• Modmenü überarbeitet: Anzahl der installierten Mods, Symbole und deaktivierte Mods sind übersichtlicher. Auch Symbole von Mods aus Dateien werden angezeigt.\n• „Mods anzeigen“ im Profil öffnet jetzt ein eigenes Fenster mit Name und Symbol jedes Mods.\n• Favoriten-Server auf 16 erhöht, jeder mit Logo, Name und Beschreibung.",
-      "es": "Añadido:\n• Las tarjetas de actualización de la página de noticias muestran ahora el logo de LOW CLIENT.\n• Menú de mods mejorado: el número de mods instalados, los iconos y los mods desactivados se ven más claros. También se muestran los iconos de los mods añadidos desde un archivo.\n• «Ver mods» en un perfil abre ahora una ventana propia con el nombre y el icono de cada mod.\n• Servidores favoritos ampliados a 16, cada uno con logo, nombre y descripción.",
-      "fr": "Ajouté :\n• Les cartes de mise à jour de la page Actualités affichent désormais le logo LOW CLIENT.\n• Menu des mods amélioré : le nombre de mods installés, les icônes et les mods désactivés sont plus clairs. Les icônes des mods ajoutés depuis un fichier s’affichent aussi.\n• « Voir les mods » sur un profil ouvre désormais une fenêtre dédiée avec le nom et l’icône de chaque mod.\n• Serveurs favoris portés à 16, chacun avec un logo, un nom et une description.",
-      "ru": "Добавлено:\n• Карточки обновлений на странице новостей теперь показывают логотип LOW CLIENT.\n• Меню модов переработано: число установленных модов, иконки и отключённые моды стали заметнее. Показываются и иконки модов, добавленных из файла.\n• «Показать моды» в профиле теперь открывает отдельное окно с названием и иконкой каждого мода.\n• Избранных серверов стало 16, у каждого есть логотип, название и описание."
-    }
-  },
-  {
     "id": "0.3.26",
     "version": "0.3.26",
     "date": "2026-12-15",
     "tag": "update",
-    "image": "client",
+    "image": "logo",
     "title": {
       "tr": "LOW CLIENT 0.3.26 güncellemesi",
       "en": "LOW CLIENT 0.3.26 update",
@@ -43,6 +20,56 @@
       "es": "Nueva página de noticias. La ventana de la cuenta muestra tus estadísticas de juego (tiempo, perfiles, días y horas). La página de perfiles muestra los jugados recientemente y permite gestionar los mods de cada perfil: añadir archivos, activar/desactivar y eliminar. Los ajustes tienen un widget de rendimiento. Iris se añadió a los mods estándar y los mods que falten se restauran automáticamente. Correcciones: las skins vuelven a cargar, la ventana de actualización aparece y el launcher ya no se cierra al terminar el juego.",
       "fr": "Nouvelle page Actualités. La fenêtre du compte affiche tes statistiques de jeu (temps, profils, jours et heures). La page Profils affiche les profils joués récemment et permet de gérer les mods de chaque profil : ajout de fichiers, activation/désactivation et suppression. Un widget de performance a été ajouté aux paramètres. Iris fait désormais partie des mods standard, et les mods manquants sont rétablis automatiquement. Corrections : les skins se chargent à nouveau, la fenêtre de mise à jour s’affiche et le launcher ne se ferme plus quand la partie se termine.",
       "ru": "Новая страница «Новости». В окне аккаунта теперь видна статистика игры (время, профили, дни и часы). На странице профилей — недавно игравшие и управление модами каждого профиля: добавление файлов, включение/выключение и удаление. В настройках появился виджет производительности. Iris добавлен в стандартные моды, недостающие моды восстанавливаются автоматически. Исправления: скины снова загружаются, окно обновления появляется, а launcher не закрывается после окончания игры."
+    },
+    "added": {
+      "tr": [
+        "Haberler sayfası eklendi",
+        "Hesap penceresinde oyuncu istatistikleri (süre, profiller, günler ve saatler)",
+        "Profiller sayfasında son oynananlar",
+        "Profil başına mod yönetimi: dosyadan ekleme, açma/kapatma ve silme",
+        "Ayarlara performans widget’ı",
+        "Standart modlara Iris eklendi, eksik modlar otomatik tamamlanıyor"
+      ],
+      "en": [
+        "New News page",
+        "Play statistics in the account window (time, profiles, days and hours)",
+        "Recently played profiles on the Profiles page",
+        "Per-profile mod management: add files, enable/disable and delete",
+        "Performance widget in Settings",
+        "Iris added to the standard mods; missing mods are restored automatically"
+      ],
+      "de": [
+        "Neue Seite „Neuigkeiten“",
+        "Spielstatistik im Konto-Fenster (Zeit, Profile, Tage und Uhrzeiten)",
+        "Zuletzt gespielte Profile auf der Profilseite",
+        "Modverwaltung pro Profil: Dateien hinzufügen, aktivieren/deaktivieren und löschen",
+        "Performance-Widget in den Einstellungen",
+        "Iris gehört jetzt zu den Standard-Mods, fehlende Mods werden automatisch ergänzt"
+      ],
+      "es": [
+        "Nueva página de noticias",
+        "Estadísticas de juego en la ventana de la cuenta (tiempo, perfiles, días y horas)",
+        "Perfiles jugados recientemente en la página de perfiles",
+        "Gestión de mods por perfil: añadir archivos, activar/desactivar y eliminar",
+        "Widget de rendimiento en los ajustes",
+        "Iris añadido a los mods estándar; los mods que falten se restauran automáticamente"
+      ],
+      "fr": [
+        "Nouvelle page Actualités",
+        "Statistiques de jeu dans la fenêtre du compte (temps, profils, jours et heures)",
+        "Profils joués récemment sur la page Profils",
+        "Gestion des mods par profil : ajout de fichiers, activation/désactivation et suppression",
+        "Widget de performance dans les paramètres",
+        "Iris ajouté aux mods standard ; les mods manquants sont rétablis automatiquement"
+      ],
+      "ru": [
+        "Новая страница «Новости»",
+        "Статистика игры в окне аккаунта (время, профили, дни и часы)",
+        "Недавно игравшие профили на странице профилей",
+        "Управление модами каждого профиля: добавление файлов, включение/выключение и удаление",
+        "Виджет производительности в настройках",
+        "Iris добавлен в стандартные моды, недостающие моды восстанавливаются автоматически"
+      ]
     }
   }
 ]

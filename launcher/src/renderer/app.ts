@@ -186,6 +186,7 @@ async function setLanguage(value: string): Promise<void> {
   lang = settings.language;
   applyI18n();
   if (currentPage === 'mods') void runSearch();
+  if (currentPage === 'news') void renderNewsPage();
 }
 languagePicker.change(setLanguage);
 settingsLanguage.change(setLanguage);
@@ -325,85 +326,54 @@ function renderStyleChoices(): void {
   $('profile-colors').replaceChildren(...colors);
 }
 
-/** Welche Profilkarten gerade den Bereich „Ordner und Mods“ offen haben. */
-const openProfiles = new Set<string>();
+/** Profil, dessen Mods gerade im eigenen Fenster angezeigt werden. */
+let modsDialogProfile: GameProfile | null = null;
 
-/** Lädt den Ordner und die installierten Mods eines Profils in seinen Bereich. */
-async function loadProfileDetails(p: GameProfile, box: HTMLElement): Promise<void> {
-  box.replaceChildren(h('p', { className: 'muted', textContent: t('profiles.loadingMods') }));
-  try {
-    const [mods, info] = await Promise.all([ez.installed(p.id, 'mod'), ez.appInfo()]);
-    const sep = info.dataDir.includes('\\') ? '\\' : '/';
-    const folder = [info.dataDir, 'instances', p.id].join(sep);
-    const openBtn = h('button', { className: 'secondary', type: 'button' }, t('profiles.openFolder'));
-    openBtn.addEventListener('click', () => ez.openFolder('instance', p.id).catch((e) => toast(errorText(e))));
-    const reload = () => loadProfileDetails(p, box);
-    const list = mods.length
-      ? mods.map((m) => {
-          const actions = h('div', { className: 'profile-mod-actions' });
-          if (m.source !== 'ezclient') {
-            const toggle = h('button', { className: 'icon-button', type: 'button', title: t(m.enabled ? 'mods.disable' : 'mods.enable') }, icon(ICON.power));
-            toggle.addEventListener('click', async () => {
-              try {
-                await ez.toggleInstalled(p.id, 'mod', m.file);
-                await reload();
-              } catch (e) {
-                toast(errorText(e));
-              }
-            });
-            const remove = h('button', { className: 'icon-button danger', type: 'button', title: t('mods.delete') }, icon(ICON.trash));
-            remove.addEventListener('click', async () => {
-              if (!(await askConfirm(t('mods.delete'), m.title, t('mods.delete')))) return;
-              try {
-                await ez.removeInstalled(p.id, 'mod', m.file);
-                await reload();
-              } catch (e) {
-                toast(errorText(e));
-              }
-            });
-            actions.append(toggle, remove);
-          }
-          return h(
-            'div',
-            { className: `profile-mod${m.enabled ? '' : ' disabled'}`, title: m.file },
-            h('span', { className: 'profile-mod-name', textContent: m.title }),
-            m.source === 'pack' ? h('span', { className: 'tag', textContent: t('mods.tagPack') }) : null,
-            !m.enabled ? h('span', { className: 'tag', textContent: t('profiles.modOff') }) : null,
-            actions,
-          );
-        })
-      : [h('p', { className: 'muted', textContent: t('profiles.noMods') })];
-    box.replaceChildren(
-      h(
-        'div',
-        { className: 'profile-folder' },
-        h('span', { className: 'muted', textContent: t('profiles.folder') }),
-        h('code', { className: 'profile-path', textContent: folder }),
-        openBtn,
-      ),
-      h('h4', { className: 'profile-mods-title', textContent: t('profiles.modCount', { count: mods.length }) }),
-      h('div', { className: 'profile-mod-list' }, ...list),
-    );
-  } catch (e) {
-    box.replaceChildren(h('p', { className: 'error', textContent: errorText(e) }));
-  }
-}
-
-/** Profil, dessen Modliste gerade im eigenen Fenster offen ist. */
-let profileModsFor: GameProfile | null = null;
-
-/** Öffnet das Fenster mit allen Mods des Profils (Name und Symbol). */
+/** Öffnet das eigene Fenster mit allen Mods des Profils (Symbol + Name). */
 function openProfileMods(p: GameProfile): void {
-  profileModsFor = p;
+  modsDialogProfile = p;
   $('profile-mods-title').textContent = t('profiles.viewMods');
   $('profile-mods-sub').textContent = t('profiles.modsFor', { name: p.name, version: p.versionId });
   $('profile-mods-modal').hidden = false;
-  void renderProfileMods();
+  void loadProfileMods(p);
 }
 
 function closeProfileMods(): void {
-  profileModsFor = null;
   $('profile-mods-modal').hidden = true;
+  modsDialogProfile = null;
+}
+
+async function loadProfileMods(p: GameProfile): Promise<void> {
+  const grid = $('profile-mods-grid');
+  grid.replaceChildren(h('p', { className: 'muted', textContent: t('profiles.loadingMods') }));
+  try {
+    const mods = await ez.installed(p.id, 'mod');
+    if (modsDialogProfile?.id !== p.id) return;
+    if (!mods.length) {
+      grid.replaceChildren(h('p', { className: 'muted', textContent: t('profiles.noMods') }));
+      return;
+    }
+    $('profile-mods-sub').textContent = `${t('profiles.modsFor', { name: p.name, version: p.versionId })} · ${t('profiles.modCount', { count: mods.length })}`;
+    grid.replaceChildren(
+      ...mods.map((m) => {
+        const iconEl: HTMLElement =
+          m.source === 'ezclient'
+            ? h('img', { className: 'pm-icon', src: 'assets/icon-64.png', alt: '' })
+            : m.iconUrl
+              ? h('img', { className: 'pm-icon', src: m.iconUrl, alt: '', loading: 'lazy' })
+              : h('div', { className: 'pm-icon pm-fallback', textContent: m.title.charAt(0).toUpperCase() });
+        return h(
+          'div',
+          { className: `pm-tile${m.enabled ? '' : ' disabled'}`, title: m.file },
+          iconEl,
+          h('div', { className: 'pm-name', textContent: m.title }),
+          !m.enabled ? h('span', { className: 'tag', textContent: t('profiles.modOff') }) : m.source === 'pack' ? h('span', { className: 'tag', textContent: t('mods.tagPack') }) : null,
+        );
+      }),
+    );
+  } catch (e) {
+    grid.replaceChildren(h('p', { className: 'error', textContent: errorText(e) }));
+  }
 }
 
 $('profile-mods-close').addEventListener('click', closeProfileMods);
@@ -411,105 +381,14 @@ $('profile-mods-modal').addEventListener('click', (e) => {
   if (e.target === $('profile-mods-modal')) closeProfileMods();
 });
 $('profile-mods-folder').addEventListener('click', () => {
-  if (profileModsFor) ez.openFolder('instance', profileModsFor.id).catch((e) => toast(errorText(e)));
+  if (modsDialogProfile) ez.openFolder('instance', modsDialogProfile.id).catch((e) => toast(errorText(e)));
 });
-$('profile-mods-import').addEventListener('click', async () => {
-  const p = profileModsFor;
-  if (!p) return;
-  try {
-    const count = await ez.importMods(p.id, 'mod');
-    if (count > 0) {
-      toast(t('mods.importedToast', { count }));
-      await renderProfileMods();
-    }
-  } catch (e) {
-    toast(errorText(e));
-  }
-});
-
-/** Lädt die Mods des geöffneten Profils und zeigt sie im Fenster. */
-async function renderProfileMods(): Promise<void> {
-  const p = profileModsFor;
-  if (!p) return;
-  const list = $('profile-mods-list');
-  list.replaceChildren(h('p', { className: 'muted', textContent: t('profiles.loadingMods') }));
-  try {
-    const mods = await ez.installed(p.id, 'mod');
-    if (profileModsFor !== p) return; // inzwischen geschlossen oder anderes Profil geöffnet
-    list.replaceChildren(
-      ...(mods.length
-        ? [
-            h('h4', { className: 'profile-mods-count', textContent: t('profiles.modCount', { count: mods.length }) }),
-            ...mods.map((m) => profileModRow(p, m)),
-          ]
-        : [h('div', { className: 'empty', textContent: t('profiles.noMods') })]),
-    );
-  } catch (e) {
-    list.replaceChildren(h('p', { className: 'error', textContent: errorText(e) }));
-  }
-}
-
-/** Eine Zeile im Mod-Fenster: Symbol, Name, Status und die Aktionen. */
-function profileModRow(p: GameProfile, m: InstalledItem): HTMLElement {
-  const actions = h('div', { className: 'result-actions' });
-  if (m.source !== 'ezclient') {
-    const toggle = h('button', { className: 'icon-button', type: 'button', title: t(m.enabled ? 'mods.disable' : 'mods.enable') }, icon(ICON.power));
-    toggle.addEventListener('click', async () => {
-      try {
-        await ez.toggleInstalled(p.id, 'mod', m.file);
-        await renderProfileMods();
-        renderProfilesPage();
-      } catch (e) {
-        toast(errorText(e));
-      }
-    });
-    const remove = h('button', { className: 'icon-button danger', type: 'button', title: t('mods.delete') }, icon(ICON.trash));
-    remove.addEventListener('click', async () => {
-      if (!(await askConfirm(t('mods.delete'), m.title, t('mods.delete')))) return;
-      try {
-        await ez.removeInstalled(p.id, 'mod', m.file);
-        await renderProfileMods();
-        renderProfilesPage();
-      } catch (e) {
-        toast(errorText(e));
-      }
-    });
-    actions.append(toggle, remove);
-  }
-  const tags = [
-    m.source === 'ezclient' ? h('span', { className: 'tag brand', textContent: t('mods.tagEzclient') }) : null,
-    m.source === 'pack' ? h('span', { className: 'tag', textContent: t('mods.tagPack') }) : null,
-    m.enabled ? null : h('span', { className: 'tag', textContent: t('profiles.modOff') }),
-  ];
-  return h(
-    'div',
-    { className: `result${m.enabled ? '' : ' disabled'}`, title: m.file },
-    m.source === 'ezclient' ? h('img', { src: 'assets/icon-64.png', alt: '' }) : projectIcon(m.iconUrl, m.title),
-    h('div', { className: 'result-body' }, h('div', { className: 'result-title', textContent: m.title }), h('div', { className: 'mod-tags' }, ...tags)),
-    actions,
-  );
-}
 
 function profileCard(p: GameProfile): HTMLElement {
   const isActive = p.id === profilesCache.activeId;
   const memory = p.memoryMb ? ` · ${(p.memoryMb / 1024).toFixed(1).replace(/\\.0$/, '')} GB` : '';
   const title: HTMLElement[] = [h('h3', { className: 'profile-card-name', textContent: p.name })];
   if (isActive) title.push(h('span', { className: 'profile-badge', textContent: t('profiles.active') }));
-
-  const details = h('div', { className: 'profile-details' });
-  const isOpen = openProfiles.has(p.id);
-  details.hidden = !isOpen;
-  if (isOpen) void loadProfileDetails(p, details);
-  const toggle = () => {
-    if (openProfiles.has(p.id)) {
-      openProfiles.delete(p.id);
-      details.hidden = true;
-    } else {
-      openProfiles.add(p.id);
-      details.hidden = false;
-      void loadProfileDetails(p, details);
-    }
-  };
 
   const play = h('button', { className: 'primary-small', type: 'button' }, icon(ICON.play), t('nav.play'));
   play.addEventListener('click', () => void playProfile(p.id).catch((e) => toast(errorText(e))));
@@ -544,12 +423,11 @@ function profileCard(p: GameProfile): HTMLElement {
     h('div', { className: 'profile-card-head', title: t('profiles.clickHint') }, avatar, h('div', { className: 'profile-card-title' }, ...title)),
     h('p', { className: 'profile-card-meta muted', textContent: `Minecraft ${p.versionId}${memory}` }),
     h('div', { className: 'profile-card-actions' }, play, ...(isActive ? [] : [select]), viewMods, addMods, edit, copy, remove),
-    details,
   );
-  // Klick auf die Karte (nicht auf einen Knopf) klappt den Bereich auf oder zu.
+  // Klick auf die Karte (nicht auf einen Knopf) öffnet das Mod-Fenster.
   card.addEventListener('click', (e) => {
     if ((e.target as HTMLElement).closest('button, input, select, a')) return;
-    toggle();
+    openProfileMods(p);
   });
   card.style.setProperty('--profile-color', p.color ?? DEFAULT_PROFILE_COLOR);
   return card;
@@ -766,14 +644,20 @@ function renderPartners(): void {
   );
 }
 
+/** Logo: Live-Symbol vom Server → assets/servers/<adres>.png → Buchstabe auf farbigem Grund. */
 function serverIcon(s: ServerInfo): HTMLElement {
-  const src = s.logo ?? s.icon;
-  return src ? h('img', { className: 'server-icon', src, alt: '' }) : h('div', { className: 'server-icon' });
-}
-
-/** Beschreibung in der eingestellten Sprache, sonst Englisch. */
-function serverDescription(s: ServerInfo): string {
-  return s.description?.[settings.language] ?? s.description?.en ?? '';
+  const letter = () => {
+    const el = h('div', { className: 'server-icon server-letter', textContent: s.name.charAt(0).toUpperCase() });
+    let hash = 0;
+    for (const c of s.address) hash = (hash * 31 + c.charCodeAt(0)) % 360;
+    el.style.background = `linear-gradient(135deg, hsl(${hash} 55% 38%), hsl(${(hash + 40) % 360} 60% 22%))`;
+    return el;
+  };
+  if (s.icon) return h('img', { className: 'server-icon', src: s.icon, alt: '' });
+  if (!s.featured) return letter();
+  const img = h('img', { className: 'server-icon', src: `assets/servers/${s.address.replace(/[^a-z0-9.-]/gi, '_')}.png`, alt: '' });
+  img.addEventListener('error', () => img.replaceWith(letter()), { once: true });
+  return img;
 }
 
 function playersLine(s: ServerInfo): HTMLElement {
@@ -824,11 +708,11 @@ function renderServers(): void {
               { className: 'server-info' },
               h('div', { className: 'server-name', textContent: s.name }),
               h('div', { className: 'server-address', textContent: s.address }),
-              serverDescription(s) ? h('div', { className: 'server-desc muted', textContent: serverDescription(s) }) : null,
             ),
             s.featured ? h('span', { className: 'featured-badge', textContent: t('servers.featured') }) : null,
           ),
-          h('p', { className: 'motd', textContent: s.motd }),
+          h('p', { className: 'server-desc', textContent: pickText(s.desc) }),
+          s.motd ? h('p', { className: 'motd', textContent: s.motd }) : null,
           h('div', { className: 'server-card-foot' }, playersLine(s), actions),
         );
       }),
@@ -1047,22 +931,30 @@ let installed: InstalledItem[] = [];
 const modsVersion = () => activeProfile()?.id ?? '';
 const modsGameVersion = () => activeProfile()?.versionId ?? '';
 
-/** Symbol eines Projekts; ohne Symbol der erste Buchstabe des Namens. */
 function projectIcon(url: string | null, title = ''): HTMLElement {
-  return url
-    ? h('img', { src: url, alt: '', loading: 'lazy' })
-    : h('div', { className: 'icon-fallback', textContent: title.trim().charAt(0).toUpperCase() });
+  return url ? h('img', { src: url, alt: '', loading: 'lazy' }) : h('div', { className: 'icon-fallback', textContent: title.charAt(0).toUpperCase() });
 }
 
 function renderInstalled(): void {
   const list = $('mods-installed');
-  $('mods-installed-count').textContent = String(installed.length);
+  const summary = $('mods-installed-summary');
   if (installed.length === 0) {
+    summary.replaceChildren();
     list.replaceChildren(h('div', { className: 'empty', textContent: t('mods.nothingInstalled') }));
     return;
   }
+  summary.replaceChildren(
+    h('span', { className: 'count-pill', textContent: String(installed.length) }),
+    h('span', { className: 'muted', textContent: t('mods.enabledCount', { enabled: installed.filter((i) => i.enabled).length, total: installed.length }) }),
+  );
+  const q = $<HTMLInputElement>('mods-installed-filter').value.trim().toLowerCase();
+  const shown = q ? installed.filter((i) => i.title.toLowerCase().includes(q)) : installed;
+  if (shown.length === 0) {
+    list.replaceChildren(h('div', { className: 'empty', textContent: t('mods.noMatch') }));
+    return;
+  }
   list.replaceChildren(
-    ...installed.map((item) => {
+    ...shown.map((item) => {
       const actions = h('div', { className: 'result-actions' });
       if (item.source !== 'ezclient') {
         const toggle = h('button', { className: 'icon-button', type: 'button', title: t(item.enabled ? 'mods.disable' : 'mods.enable') }, icon(ICON.power));
@@ -1083,17 +975,17 @@ function renderInstalled(): void {
           : item.source === 'ezclient'
             ? h('span', { className: 'tag brand', textContent: t('mods.tagEzclient') })
             : null;
-      const off = item.enabled ? null : h('span', { className: 'tag', textContent: t('profiles.modOff') });
       return h(
         'div',
         { className: `result${item.enabled ? '' : ' disabled'}`, title: item.file },
         item.source === 'ezclient' ? h('img', { src: 'assets/icon-64.png', alt: '' }) : projectIcon(item.iconUrl, item.title),
-        h('div', { className: 'result-body' }, h('div', { className: 'result-title', textContent: item.title }), h('div', { className: 'mod-tags' }, tag, off)),
+        h('div', { className: 'result-body' }, h('div', { className: 'result-title', textContent: item.title }), tag),
         actions,
       );
     }),
   );
 }
+$('mods-installed-filter').addEventListener('input', () => renderInstalled());
 
 async function refreshInstalled(): Promise<void> {
   if (!modsVersion()) return;
@@ -1124,7 +1016,7 @@ function resultRow(hit: SearchHit): HTMLElement {
   return h(
     'div',
     { className: 'result' },
-    projectIcon(hit.iconUrl, hit.title),
+    projectIcon(hit.iconUrl),
     h(
       'div',
       { className: 'result-body' },
@@ -1777,18 +1669,33 @@ async function initSettings(): Promise<void> {
   const totalMb = await ez.systemMemoryMb();
   const memory = $<HTMLInputElement>('memory');
   memory.max = String(Math.max(2048, Math.floor((totalMb - 1024) / 512) * 512));
+  // Gespeicherter Wert außerhalb des Reglers (z. B. nach RAM-Wechsel): korrigieren statt still anzuzeigen
+  const memMin = Number(memory.min) || 1024;
+  const clamped = Math.min(Number(memory.max), Math.max(memMin, settings.memoryMb));
+  if (clamped !== settings.memoryMb) settings = await ez.saveSettings({ memoryMb: clamped });
   memory.value = String(settings.memoryMb);
   const showMemory = () => ($('memory-value').textContent = `${(Number(memory.value) / 1024).toFixed(1)} GB`);
   showMemory();
   memory.addEventListener('input', showMemory);
   memory.addEventListener('change', async () => (settings = await ez.saveSettings({ memoryMb: Number(memory.value) })));
 
-
   const api = $<HTMLInputElement>('api-url');
   api.value = settings.apiUrl;
   api.placeholder = (await ez.appInfo()).defaultApiUrl || 'https://api.<name>.workers.dev';
   api.addEventListener('change', async () => {
-    settings = await ez.saveSettings({ apiUrl: api.value.trim() });
+    let value = api.value.trim().replace(/\/+$/, '');
+    // Ohne http(s):// fehlte bisher jede Verbindung – Adresse ergänzen und prüfen
+    if (value && !/^https?:\/\//i.test(value)) value = `${/^(localhost|127\.|192\.168\.)/i.test(value) ? 'http' : 'https'}://${value}`;
+    if (value) {
+      try {
+        new URL(value);
+      } catch {
+        api.value = settings.apiUrl;
+        return toast(t('settings.apiInvalid'));
+      }
+    }
+    api.value = value;
+    settings = await ez.saveSettings({ apiUrl: value });
     thumbnails.clear();
     models.clear();
     void refreshCosmetics();
@@ -1796,7 +1703,10 @@ async function initSettings(): Promise<void> {
 
   const fpsBoost = $<HTMLInputElement>('fps-boost');
   fpsBoost.checked = settings.fpsBoost;
-  fpsBoost.addEventListener('change', async () => (settings = await ez.saveSettings({ fpsBoost: fpsBoost.checked })));
+  fpsBoost.addEventListener('change', async () => {
+    settings = await ez.saveSettings({ fpsBoost: fpsBoost.checked });
+    toast(t(fpsBoost.checked ? 'settings.fpsBoostOn' : 'settings.fpsBoostOff'));
+  });
   const perfToggle = $<HTMLInputElement>('perf-widget-toggle');
   perfToggle.checked = settings.perfWidget;
   perfToggle.addEventListener('change', async () => {
@@ -1935,28 +1845,64 @@ async function renderNewsPage(): Promise<void> {
     list.replaceChildren(h('p', { className: 'muted', textContent: t('news.empty') }));
     return;
   }
+  renderNewsFeatured(notes.get(versions[0]) ?? null, versions[0], dates.get(versions[0]));
   list.replaceChildren(
     ...versions.map((v) => {
       const note = notes.get(v);
+      const added = note ? pickList(note.added) : [];
+      // Bilder: immer das LOW-CLIENT-Logo
+      const body: (HTMLElement | null)[] = [
+        h(
+          'div',
+          { className: 'news-meta' },
+          h('span', { className: 'tag brand', textContent: `v${v}` }),
+          h('span', { className: 'muted', textContent: note?.date ?? dates.get(v) ?? '' }),
+        ),
+        h('h3', { textContent: note ? pickText(note.title) : `LOW CLIENT ${v}` }),
+      ];
+      if (added.length) {
+        body.push(addedList(added));
+      } else {
+        body.push(h('p', { className: 'muted', textContent: note ? pickText(note.text) : t('news.noNotes') }));
+      }
       return h(
         'article',
         { className: 'glass news-card' },
-        // Jede Neuigkeit zeigt das LOW-CLIENT-Logo, damit alle Karten gleich aussehen.
-        h('img', { className: 'news-image', src: 'assets/news/low-logo.jpg', alt: 'LOW CLIENT' }),
-        h(
-          'div',
-          { className: 'news-body' },
-          h(
-            'div',
-            { className: 'news-meta' },
-            h('span', { className: 'tag', textContent: `v${v}` }),
-            h('span', { className: 'muted', textContent: note?.date ?? dates.get(v) ?? '' }),
-          ),
-          h('h3', { textContent: note ? pickText(note.title) : `LOW CLIENT ${v}` }),
-          h('p', { className: 'muted', textContent: note ? pickText(note.text) : t('news.noNotes') }),
-        ),
+        h('img', { className: 'news-image news-logo', src: 'assets/icon.png', alt: 'LOW CLIENT' }),
+        h('div', { className: 'news-body' }, ...body),
       );
     }),
+  );
+}
+
+function pickList(m: Partial<Record<Lang, string[]>> | undefined): string[] {
+  return m?.[settings.language] ?? m?.en ?? [];
+}
+
+/** „Eklenenler“ – Liste der neu hinzugefügten Dinge. */
+function addedList(items: string[]): HTMLElement {
+  return h(
+    'div',
+    { className: 'news-added' },
+    h('h4', { textContent: t('news.added') }),
+    h('ul', {}, ...items.map((text) => h('li', { textContent: text }))),
+  );
+}
+
+/** Der freie Platz neben dem LOW-CLIENT-Logo: die neueste Neuigkeit. */
+function renderNewsFeatured(note: NewsItem | null, version: string, date: string | undefined): void {
+  const box = $('news-featured');
+  if (!note) {
+    box.hidden = true;
+    return;
+  }
+  const added = pickList(note.added).slice(0, 4);
+  box.hidden = false;
+  box.replaceChildren(
+    h('span', { className: 'tag brand', textContent: t('news.latest') }),
+    h('h3', { textContent: pickText(note.title) }),
+    h('span', { className: 'muted', textContent: `v${version} · ${note.date ?? date ?? ''}` }),
+    added.length ? addedList(added) : h('p', { className: 'muted', textContent: pickText(note.text) }),
   );
 }
 

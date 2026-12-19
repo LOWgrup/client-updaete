@@ -10,7 +10,7 @@ import { getSettings } from './store';
  * Solange leer, wird nichts an Discord gesendet.
  * Optional: unter Rich Presence → Art Assets ein Bild mit dem Namen „logo“ hochladen.
  */
-export const DISCORD_CLIENT_ID = '';
+export const DISCORD_CLIENT_ID = '1577357743743045673';
 
 const OP_HANDSHAKE = 0;
 const OP_FRAME = 1;

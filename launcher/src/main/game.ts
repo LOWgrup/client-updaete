@@ -1,6 +1,7 @@
 // "Spielen"-Knopf: installieren, ezclient-Mods aktualisieren, Minecraft starten und überwachen.
 import { app, dialog, type BrowserWindow } from 'electron';
 import type { ChildProcess } from 'node:child_process';
+import os from 'node:os';
 import { createInterface } from 'node:readline';
 import { LocalizedError, minecraftLang, translate } from '../shared/i18n';
 import type { CosmeticModStatus, GameState, GameVersion, Progress } from '../shared/types';
@@ -20,6 +21,31 @@ const LAUNCHER_CLOSE_DELAY_MS = 3000;
 
 let versionsCache: GameVersion[] | null = null;
 let child: ChildProcess | null = null;
+/**
+ * FPS Boost (launcherseitig): G1-GC mit kurzen Pausen, weniger Ruckler durch Speicher-Aufräumen.
+ * Nur Flags, die in Java 8 bis 21 gleich funktionieren.
+ */
+const FPS_BOOST_JVM = [
+  '-XX:+UnlockExperimentalVMOptions',
+  '-XX:+UseG1GC',
+  '-XX:+ParallelRefProcEnabled',
+  '-XX:MaxGCPauseMillis=50',
+  '-XX:+DisableExplicitGC',
+  '-XX:+PerfDisableSharedMem',
+  '-XX:G1NewSizePercent=30',
+  '-XX:G1MaxNewSizePercent=40',
+  '-XX:G1HeapRegionSize=8M',
+  '-XX:G1ReservePercent=20',
+  '-XX:G1HeapWastePercent=5',
+  '-XX:G1MixedGCCountTarget=4',
+  '-XX:InitiatingHeapOccupancyPercent=15',
+  '-XX:G1MixedGCLiveThresholdPercent=90',
+  '-XX:G1RSetUpdatingPauseTimePercent=5',
+  '-XX:SurvivorRatio=32',
+  '-XX:MaxTenuringThreshold=1',
+  '-Dfile.encoding=UTF-8',
+];
+
 /** Start des laufenden Spiels (für Sitzungen und das Performance-Widget). */
 let runningSince: number | null = null;
 
@@ -110,7 +136,17 @@ export async function play(profileId: string, win: BrowserWindow, server: string
       memoryMb: profile.memoryMb ?? settings.memoryMb,
       systemProperties: { 'ezclient.api': apiUrl(), ...(cosmetics ? { 'ezclient.session': cosmetics } : {}) },
       joinServer: server,
+      jvmArgs: settings.fpsBoost ? FPS_BOOST_JVM : undefined,
+      fixedHeap: settings.fpsBoost,
     });
+    // FPS Boost: das Spiel bekommt etwas mehr CPU-Vorrang als andere Programme
+    if (settings.fpsBoost && child.pid) {
+      try {
+        os.setPriority(child.pid, os.constants.priority.PRIORITY_ABOVE_NORMAL);
+      } catch {
+        // ohne Rechte egal
+      }
+    }
   } finally {
     starting = false;
     progress(null);

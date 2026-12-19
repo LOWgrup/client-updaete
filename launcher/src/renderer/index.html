@@ -210,11 +210,13 @@
           </div>
           <div class="mods-installed glass">
             <div class="mods-installed-head">
-              <h3>
-                <span data-i18n="mods.installedTitle"></span>
-                <span class="tag count" id="mods-installed-count"></span>
-              </h3>
+              <h3 data-i18n="mods.installedTitle"></h3>
               <button type="button" class="secondary" id="mods-import" data-i18n="mods.import"></button>
+            </div>
+            <div class="installed-summary" id="mods-installed-summary"></div>
+            <div class="search small installed-search">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+              <input type="search" id="mods-installed-filter" data-i18n-placeholder="mods.filterInstalled" />
             </div>
             <div class="result-list compact" id="mods-installed"></div>
           </div>
@@ -223,9 +225,9 @@
 
       <!-- Einstellungen -->
       <section class="page" id="page-news">
-        <div class="news-hero">
-          <img src="assets/news/banner.png" alt="LOW CLIENT" />
-          <span class="news-hero-label" data-i18n="news.heroLabel"></span>
+        <div class="news-hero-row">
+          <img src="assets/news/banner.png" alt="LOW CLIENT" class="news-hero" />
+          <div class="news-featured glass" id="news-featured" hidden></div>
         </div>
         <div class="page-head">
           <h2 data-i18n="news.title"></h2>
@@ -392,26 +394,6 @@
       </div>
     </div>
 
-    <!-- Profil: Modliste in eigenem Fenster -->
-    <div class="modal" id="profile-mods-modal" hidden>
-      <div class="modal-box glass profile-mods-box">
-        <div class="modal-head">
-          <div class="profile-mods-heading">
-            <h2 id="profile-mods-title"></h2>
-            <p class="muted" id="profile-mods-sub"></p>
-          </div>
-          <button type="button" class="icon-button" id="profile-mods-close" data-i18n-title="account.close">
-            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
-          </button>
-        </div>
-        <div class="profile-mods-toolbar">
-          <button type="button" class="secondary" id="profile-mods-import" data-i18n="mods.import"></button>
-          <button type="button" class="secondary" id="profile-mods-folder" data-i18n="profiles.openFolder"></button>
-        </div>
-        <div class="profile-mods-list" id="profile-mods-list"></div>
-      </div>
-    </div>
-
     <!-- Bestätigung (z. B. vor dem Löschen) -->
     <div class="modal" id="update-modal" hidden>
       <div class="modal-box glass">
@@ -424,6 +406,25 @@
           <button type="button" class="secondary" id="update-later"></button>
           <button type="button" class="secondary" id="update-notes-btn"></button>
           <button type="button" class="primary-small" id="update-primary"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profil: Modlar (isim + simge) -->
+    <div class="modal" id="profile-mods-modal" hidden>
+      <div class="modal-box glass profile-mods-box">
+        <div class="modal-head">
+          <div>
+            <h2 id="profile-mods-title"></h2>
+            <p class="muted" id="profile-mods-sub"></p>
+          </div>
+          <button type="button" class="icon-button" id="profile-mods-close" data-i18n-title="account.close">
+            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <div class="profile-mods-grid" id="profile-mods-grid"></div>
+        <div class="profile-form-actions">
+          <button type="button" class="secondary" id="profile-mods-folder" data-i18n="profiles.openFolder"></button>
         </div>
       </div>
     </div>

@@ -2,46 +2,12 @@
 import AdmZip from 'adm-zip';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { copyFile, mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import type { InstalledItem, Loader, ProjectType } from '../shared/types';
 import { LocalizedError } from '../shared/i18n';
 import { downloadFile } from './http';
 import { getProject, latestVersion, loadersFor, primaryFile, resolveWithDependencies, type ModrinthVersion } from './modrinth';
-
-/** Zwischenspeicher für Mod-Symbole, damit Jar-Dateien nicht bei jedem Öffnen neu gelesen werden. */
-const jarIconCache = new Map<string, { mtime: number; url: string | null }>();
-
-/** Symbol aus einer Fabric-Mod (fabric.mod.json → „icon“) als data:-URL, oder null. */
-async function jarIcon(path: string): Promise<string | null> {
-  try {
-    const { mtimeMs } = await stat(path);
-    const hit = jarIconCache.get(path);
-    if (hit && hit.mtime === mtimeMs) return hit.url;
-    let url: string | null = null;
-    const zip = new AdmZip(path);
-    const meta = zip.getEntry('fabric.mod.json');
-    if (meta) {
-      const icon: unknown = JSON.parse(meta.getData().toString('utf8')).icon;
-      // Entweder ein Pfad oder eine Liste { Größe: Pfad }; dann die größte Version nehmen
-      const file =
-        typeof icon === 'string'
-          ? icon
-          : icon && typeof icon === 'object'
-            ? Object.entries(icon as Record<string, string>).sort((a, b) => Number(b[0]) - Number(a[0]))[0]?.[1]
-            : undefined;
-      const entry = file ? zip.getEntry(file) : null;
-      if (file && entry) {
-        const mime = /\.jpe?g$/i.test(file) ? 'image/jpeg' : 'image/png';
-        url = `data:${mime};base64,${entry.getData().toString('base64')}`;
-      }
-    }
-    jarIconCache.set(path, { mtime: mtimeMs, url });
-    return url;
-  } catch {
-    return null;
-  }
-}
 
 const FOLDERS: Record<ProjectType, string> = { mod: 'mods', resourcepack: 'resourcepacks', shader: 'shaderpacks' };
 
@@ -51,9 +17,13 @@ const PACK: Record<Loader, string[]> = {
   'legacy-fabric': ['legacy-fabric-api'],
 };
 
-/** Zusätzlich nur mit „FPS Boost“: Entity Culling, ImmediatelyFast, Dynamic FPS (Modrinth-Slugs). */
+/**
+ * Zusätzlich nur mit „FPS Boost“ (Modrinth-Slugs): Entity Culling, ImmediatelyFast, Dynamic FPS,
+ * Sodium Extra, More Culling, ModernFix, Noisium (schnelleres Laden) und Krypton (Netzwerk).
+ * Gibt es für eine Version keinen Build, wird die Mod übersprungen.
+ */
 const FPS_BOOST_EXTRA: Record<Loader, string[]> = {
-  fabric: ['entityculling', 'immediatelyfast', 'dynamic-fps'],
+  fabric: ['entityculling', 'immediatelyfast', 'dynamic-fps', 'sodium-extra', 'moreculling', 'modernfix', 'noisium', 'krypton'],
   'legacy-fabric': [],
 };
 
@@ -99,6 +69,12 @@ const FPS_BOOST_OPTIONS: Record<string, string> = {
   ao: 'false',
   enableVsync: 'false',
   maxFps: '260',
+  simulationDistance: '6',
+  entityDistanceScaling: '0.75',
+  useVbo: 'true',
+  fboEnable: 'true',
+  showAutosaveIndicator: 'false',
+  reducedDebugInfo: 'false',
 };
 
 export async function applyFpsBoost(dir: string): Promise<void> {
@@ -157,25 +133,20 @@ class Instance {
   async list(type: ProjectType): Promise<InstalledItem[]> {
     const index = await this.readIndex();
     const files = await readdir(this.folder(type)).catch(() => [] as string[]);
-    const rows = await Promise.all(
-      files
-        .filter((f) => /\.(jar|zip)(\.disabled)?$/.test(f))
-        .map(async (file) => {
-          const meta = index.files[baseName(file)];
-          // Eigene Mods ohne Modrinth-Symbol: Symbol direkt aus der Mod-Datei holen
-          const iconUrl =
-            meta?.iconUrl ?? (type === 'mod' && meta?.source !== 'ezclient' ? await jarIcon(join(this.folder(type), file)) : null);
-          return {
-            file,
-            title: meta?.title ?? baseName(file),
-            enabled: !file.endsWith('.disabled'),
-            source: meta?.source ?? 'unknown',
-            projectId: meta?.projectId ?? null,
-            iconUrl,
-          } satisfies InstalledItem;
-        }),
-    );
-    return rows.sort((a, b) => a.title.localeCompare(b.title));
+    return files
+      .filter((f) => /\.(jar|zip)(\.disabled)?$/.test(f))
+      .map((file) => {
+        const meta = index.files[baseName(file)];
+        return {
+          file,
+          title: meta?.title ?? baseName(file),
+          enabled: !file.endsWith('.disabled'),
+          source: meta?.source ?? 'unknown',
+          projectId: meta?.projectId ?? null,
+          iconUrl: meta?.iconUrl ?? null,
+        };
+      })
+      .sort((a, b) => a.title.localeCompare(b.title));
   }
 
   /** Entfernt alle Dateien eines Projekts (alte Versionen beim Update). */
