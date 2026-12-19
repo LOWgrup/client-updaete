@@ -57,11 +57,18 @@ if not errorlevel 1 (
 )
 echo.
 echo === Minecraft "%~2" ===
+set "ATTEMPT=0"
+:build_try
+set /a ATTEMPT+=1
 call "%~1\gradlew.bat" build "-Pmc=%~2"
-if errorlevel 1 (
-  echo [FEHLER] Minecraft "%~2" konnte nicht gebaut werden.
-  set "FAILED=%FAILED% %~3:%~2"
-)
+if not errorlevel 1 goto :eof
+if %ATTEMPT% GEQ 3 goto :build_fail
+echo [WARNUNG] Versuch %ATTEMPT% fuer "%~2" fehlgeschlagen ^(meist Netzwerk-Timeout^). Neuer Versuch in 15 s ...
+timeout /t 15 /nobreak >nul
+goto :build_try
+:build_fail
+echo [FEHLER] Minecraft "%~2" konnte nicht gebaut werden ^(3 Versuche^).
+set "FAILED=%FAILED% %~3:%~2"
 goto :eof
 
 :failed
