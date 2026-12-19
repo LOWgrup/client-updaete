@@ -20,7 +20,7 @@ import { Dropdown, type DropdownOption } from './dropdown.js';
 import { LogParser } from './log.js';
 import type { ModelJson } from './mcmodel.js';
 import { BACK_SLOTS, PlayerPreview, renderThumbnail, SLOTS } from './preview3d.js';
-import type { CapeChoice, DeviceCodeInfo, GameProfile, NewsItem, OfficialCape, OfficialCapesState, ProfilesState, ReleaseInfo } from '../shared/types';
+import type { CapeChoice, DeviceCodeInfo, GameProfile, NewsItem, OfficialCape, OfficialCapesState, ImportWhat, LauncherSource, ProfilesState, ReleaseInfo } from '../shared/types';
 import { DEFAULT_PROFILE_COLOR, PROFILE_COLORS, PROFILE_ICONS } from '../shared/profile-style';
 import { COSMETICS_MAINTENANCE } from '../shared/flags';
 
@@ -1747,6 +1747,121 @@ async function initSettings(): Promise<void> {
   $('open-data').addEventListener('click', () => ez.openFolder('data'));
   $('pc-scan').addEventListener('click', () => void runPcScan());
 }
+
+// ---------- Başka launcher'dan aktar ----------
+let importSource: LauncherSource | null = null;
+
+const IMPORT_PARTS: { key: ImportWhat; label: I18nKey; count: (s: LauncherSource) => number }[] = [
+  { key: 'options', label: 'import.options', count: (s) => (s.options ? 1 : 0) },
+  { key: 'servers', label: 'import.servers', count: (s) => (s.servers ? 1 : 0) },
+  { key: 'mods', label: 'import.mods', count: (s) => s.mods },
+  { key: 'resourcepacks', label: 'import.resourcepacks', count: (s) => s.resourcepacks },
+  { key: 'shaders', label: 'import.shaders', count: (s) => s.shaders },
+  { key: 'saves', label: 'import.saves', count: (s) => s.saves },
+];
+
+function selectImportSource(src: LauncherSource): void {
+  importSource = src;
+  $('import-result').textContent = '';
+  const box = $('import-checks');
+  box.replaceChildren(
+    ...IMPORT_PARTS.filter((part) => part.count(src) > 0).map((part) => {
+      const check = h('input', { type: 'checkbox', checked: part.key !== 'saves' });
+      check.dataset.what = part.key;
+      const n = part.count(src);
+      return h('label', { className: 'import-check' }, check, h('span', { textContent: part.key === 'options' || part.key === 'servers' ? t(part.label) : `${t(part.label)} (${n})` }));
+    }),
+  );
+  $('import-what').hidden = false;
+  $<HTMLButtonElement>('import-run').disabled = false;
+  document.querySelectorAll('#import-sources .import-source').forEach((el) => el.classList.toggle('active', (el as HTMLElement).dataset.dir === src.dir));
+}
+
+function renderImportSources(list: LauncherSource[]): void {
+  const box = $('import-sources');
+  if (!list.length) {
+    box.replaceChildren(h('p', { className: 'muted', textContent: t('import.none') }));
+    return;
+  }
+  box.replaceChildren(
+    ...list.map((src) => {
+      const btn = h(
+        'button',
+        { type: 'button', className: 'import-source' },
+        h('strong', { textContent: src.name }),
+        h('span', { className: 'muted', textContent: `${src.mods} mod · ${src.resourcepacks} pack · ${src.saves} ${t('import.saves').toLowerCase()}` }),
+      );
+      btn.dataset.dir = src.dir;
+      btn.addEventListener('click', () => selectImportSource(src));
+      return btn;
+    }),
+  );
+}
+
+async function openImport(): Promise<void> {
+  const profile = activeProfile();
+  if (!profile) return toast(t('pc.noProfile'));
+  $('import-target').textContent = t('import.target', { name: profile.name, version: profile.versionId });
+  importSource = null;
+  $('import-what').hidden = true;
+  $('import-result').textContent = '';
+  $<HTMLButtonElement>('import-run').disabled = true;
+  $('import-sources').replaceChildren(h('p', { className: 'muted', textContent: t('import.searching') }));
+  $('import-modal').hidden = false;
+  try {
+    renderImportSources(await ez.importSources());
+  } catch (e) {
+    $('import-sources').replaceChildren(h('p', { className: 'error', textContent: errorText(e) }));
+  }
+}
+
+$('import-open').addEventListener('click', () => void openImport());
+$('import-close').addEventListener('click', () => ($('import-modal').hidden = true));
+$('import-modal').addEventListener('click', (e) => {
+  if (e.target === $('import-modal')) $('import-modal').hidden = true;
+});
+$('import-pick').addEventListener('click', async () => {
+  try {
+    const src = await ez.importPickFolder();
+    if (!src) return void ($('import-result').textContent = t('import.nothingFound'));
+    const row = h('button', { type: 'button', className: 'import-source' }, h('strong', { textContent: src.dir }));
+    row.dataset.dir = src.dir;
+    row.addEventListener('click', () => selectImportSource(src));
+    $('import-sources').append(row);
+    selectImportSource(src);
+  } catch (e) {
+    toast(errorText(e));
+  }
+});
+$('import-run').addEventListener('click', async () => {
+  const profile = activeProfile();
+  if (!profile || !importSource) return;
+  const what = [...document.querySelectorAll<HTMLInputElement>('#import-checks input:checked')].map((el) => el.dataset.what as ImportWhat);
+  if (!what.length) return toast(t('import.nothingSelected'));
+  const button = $<HTMLButtonElement>('import-run');
+  button.disabled = true;
+  button.textContent = t('import.running');
+  try {
+    const r = await ez.importRun(profile.id, importSource.dir, what);
+    const parts: string[] = [];
+    if (r.options) parts.push(t('import.options'));
+    if (r.servers) parts.push(t('import.servers'));
+    if (r.mods) parts.push(`${t('import.mods')} ${r.mods}`);
+    if (r.resourcepacks) parts.push(`${t('import.resourcepacks')} ${r.resourcepacks}`);
+    if (r.shaders) parts.push(`${t('import.shaders')} ${r.shaders}`);
+    if (r.saves) parts.push(`${t('import.saves')} ${r.saves}`);
+    let text = parts.length ? t('import.done', { items: parts.join(', ') }) : t('import.nothingNew');
+    if (r.modsSkipped) text += ` ${t('import.skipped', { count: r.modsSkipped })}`;
+    $('import-result').textContent = text;
+    toast(text);
+    await refreshInstalled().catch(() => undefined);
+  } catch (e) {
+    $('import-result').textContent = errorText(e);
+  } finally {
+    button.textContent = t('import.run');
+    button.disabled = false;
+  }
+});
 
 // ---------- PC taraması ----------
 async function runPcScan(): Promise<void> {

@@ -293,6 +293,12 @@
         </div>
         <div class="pc-scan glass">
           <div class="pc-head">
+            <div class="setting-text"><h3 data-i18n="import.title"></h3><p class="muted" data-i18n="import.desc"></p></div>
+            <button type="button" class="primary-small" id="import-open" data-i18n="import.open"></button>
+          </div>
+        </div>
+        <div class="pc-scan glass">
+          <div class="pc-head">
             <div class="setting-text"><h3 data-i18n="pc.title"></h3><p class="muted" data-i18n="pc.desc"></p></div>
             <button type="button" class="primary-small" id="pc-scan" data-i18n="pc.scan"></button>
           </div>
@@ -425,6 +431,35 @@
         <div class="profile-mods-grid" id="profile-mods-grid"></div>
         <div class="profile-form-actions">
           <button type="button" class="secondary" id="profile-mods-folder" data-i18n="profiles.openFolder"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Başka launcher'dan aktar -->
+    <div class="modal" id="import-modal" hidden>
+      <div class="modal-box glass profile-mods-box">
+        <div class="modal-head">
+          <div>
+            <h2 data-i18n="import.title"></h2>
+            <p class="muted" id="import-target"></p>
+          </div>
+          <button type="button" class="icon-button" id="import-close" data-i18n-title="account.close">
+            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <div class="import-body">
+          <h4 data-i18n="import.sources"></h4>
+          <div class="import-sources" id="import-sources"></div>
+          <button type="button" class="secondary" id="import-pick" data-i18n="import.pick"></button>
+          <div id="import-what" hidden>
+            <h4 data-i18n="import.what"></h4>
+            <div class="import-checks" id="import-checks"></div>
+            <p class="muted import-warn" data-i18n="import.warn"></p>
+          </div>
+          <p class="muted" id="import-result"></p>
+        </div>
+        <div class="profile-form-actions">
+          <button type="button" class="primary-small" id="import-run" data-i18n="import.run" disabled></button>
         </div>
       </div>
     </div>

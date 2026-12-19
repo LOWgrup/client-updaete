@@ -289,6 +289,11 @@ export interface EzApi {
   saveSettings(patch: Partial<Settings>): Promise<Settings>;
   systemMemoryMb(): Promise<number>;
   scanPc(profileId: string): Promise<PcScan>;
+  /** Sucht installierte Launcher, aus denen man übernehmen kann. */
+  importSources(): Promise<LauncherSource[]>;
+  /** Fenster zum Wählen eines beliebigen Minecraft-Ordners (null = abgebrochen / nichts Brauchbares). */
+  importPickFolder(): Promise<LauncherSource | null>;
+  importRun(profileId: string, dir: string, what: ImportWhat[]): Promise<ImportResult>;
 
   accounts(): Promise<AccountsState>;
   loginMicrosoft(): Promise<AccountsState>;
@@ -359,6 +364,31 @@ export interface EzApi {
 }
 
 export type PcTier = 'low' | 'medium' | 'high';
+
+export type ImportWhat = 'options' | 'servers' | 'mods' | 'resourcepacks' | 'shaders' | 'saves';
+
+/** Ein gefundener Spielordner eines anderen Launchers, mit dem, was sich übernehmen lässt. */
+export interface LauncherSource {
+  id: string;
+  name: string;
+  dir: string;
+  options: boolean;
+  servers: boolean;
+  mods: number;
+  resourcepacks: number;
+  shaders: number;
+  saves: number;
+}
+
+export interface ImportResult {
+  options: boolean;
+  servers: boolean;
+  mods: number;
+  modsSkipped: number;
+  resourcepacks: number;
+  shaders: number;
+  saves: number;
+}
 
 export interface PcScan {
   cpu: string;

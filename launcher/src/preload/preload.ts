@@ -11,6 +11,9 @@ const api: EzApi = {
   saveSettings: (patch) => invoke('settings:save', patch),
   systemMemoryMb: () => invoke('system-memory'),
   scanPc: (profileId) => invoke('pc-scan', profileId),
+  importSources: () => invoke('import:sources'),
+  importPickFolder: () => invoke('import:pick-folder'),
+  importRun: (profileId, dir, what) => invoke('import:run', profileId, dir, what),
 
   accounts: () => invoke('accounts'),
   loginMicrosoft: () => invoke('accounts:microsoft'),

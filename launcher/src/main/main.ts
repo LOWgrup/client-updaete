@@ -10,9 +10,10 @@ import os from 'node:os';
 import { join } from 'node:path';
 import { LocalizedError, translate } from '../shared/i18n';
 import { COSMETICS_MAINTENANCE } from '../shared/flags';
-import type { CapeChoice, CosmeticSlot, ProfileInput, ProfilePatch, ProjectType, SearchParams, Settings } from '../shared/types';
+import type { CapeChoice, CosmeticSlot, ImportWhat, ProfileInput, ProfilePatch, ProjectType, SearchParams, Settings } from '../shared/types';
 import { LAUNCHER_VERSION } from '../core/http';
-import { openInstance } from '../core/instances';
+import { instanceDir, openInstance } from '../core/instances';
+import { describeFolder, findSources, importFrom } from '../core/launcherImport';
 import { search, shadersSupported } from '../core/modrinth';
 import { accountsState, addOffline, cancelMicrosoftLogin, loginMicrosoft, removeAccount, selectAccount } from './accounts';
 import {
@@ -209,6 +210,25 @@ function registerIpc(): void {
   handle('system-memory', () => Math.floor(os.totalmem() / 1024 / 1024));
 
   handle('pc-scan', (profileId: string) => scanPc(profileId));
+  handle('import:sources', () => findSources());
+  handle('import:pick-folder', async () => {
+    const result = await dialog.showOpenDialog(mainWindow(), { properties: ['openDirectory'] });
+    if (result.canceled || !result.filePaths[0]) return null;
+    const dir = result.filePaths[0];
+    // Wurde die Instanz-Hauptmappe gewählt, liegt der Spielordner oft eine Ebene tiefer
+    for (const sub of ['', 'minecraft', '.minecraft']) {
+      const d = await describeFolder('custom', dir, join(dir, sub));
+      if (d) return d;
+    }
+    return null;
+  });
+  handle('import:run', async (profileId: string, dir: string, what: string[]) => {
+    assertNotBusy(profileId);
+    const allowed = ['options', 'servers', 'mods', 'resourcepacks', 'shaders', 'saves'];
+    const picked = what.filter((w) => allowed.includes(w)) as ImportWhat[];
+    const inst = await instanceFor(profileId);
+    return importFrom(dir, instanceDir(DATA_DIR, findProfile(profileId).id), inst, picked);
+  });
 
   handle('accounts', () => accountsState());
   handle('accounts:microsoft', () => loginMicrosoft(mainWindow()));

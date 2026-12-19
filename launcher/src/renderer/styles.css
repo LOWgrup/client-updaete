@@ -2339,3 +2339,14 @@ input[type='range'] {
 .pm-actions { display: flex; gap: 6px; margin-top: auto; }
 .pm-actions .icon-button { width: 30px; height: 30px; }
 .pm-actions .icon-button svg { width: 16px; height: 16px; }
+
+/* ===== v21: Launcher aktarma ===== */
+.import-body { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; min-height: 140px; }
+.import-body h4 { margin: 4px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; color: #f5c400; }
+.import-sources { display: grid; gap: 8px; max-height: 190px; overflow-y: auto; }
+.import-source { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; text-align: left; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid #302a1a; cursor: pointer; word-break: break-all; }
+.import-source:hover, .import-source.active { border-color: rgba(245, 196, 0, 0.6); background: rgba(245, 196, 0, 0.08); }
+.import-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.import-check { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); border: 1px solid #302a1a; cursor: pointer; font-size: 13.5px; }
+.import-warn { font-size: 12px; }
+#import-pick { align-self: flex-start; }
