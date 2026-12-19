@@ -30,6 +30,11 @@ public class EzClient implements ClientModInitializer {
 		.orElse("dev");
 
 	public static final String CATEGORY = "key.category.ezclient.main";
+	/**
+	 * HUD-Editor (rechte Shift-Taste und Knopf im Mods-Menü). Nur ab 1.14.4 (Fabric-Build) gewünscht,
+	 * daher hier aus: Legacy-Versionen (1.8.9–1.13.2) sind spielbar, ohne HUD-Editor.
+	 */
+	public static final boolean HUD_EDITOR = false;
 	public static KeyBinding zoomKey;
 	public static KeyBinding menuKey;
 
@@ -73,7 +78,7 @@ public class EzClient implements ClientModInitializer {
 
 	private static void onTick(MinecraftClient mc) {
 		while (menuKey.wasPressed()) {
-			if (mc.currentScreen == null) mc.setScreen(new EzMenuScreen());
+			if (HUD_EDITOR && mc.currentScreen == null) mc.setScreen(new EzMenuScreen());
 		}
 		Modules.ZOOM.tick(mc);
 		Modules.TOGGLE_SPRINT.apply(mc);

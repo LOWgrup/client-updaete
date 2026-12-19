@@ -227,6 +227,17 @@ function supportedVersions(): GameVersion[] {
   return versions.filter((v) => v.ezclient);
 }
 
+/** Alle Versionen, die sich mit einem Loader starten lassen – mit oder ohne LOW-CLIENT-Mod. */
+function playableVersions(): GameVersion[] {
+  return versions.filter((v) => v.loader !== null || v.quilt);
+}
+
+/** Der Loader für das gespeicherte Profil: Quilt-Sekme -> Quilt, sonst der Loader der gewählten Version. */
+function loaderForSelection(): GameProfile['loader'] {
+  if (profileClient === 'quilt') return 'quilt';
+  return versions.find((v) => v.id === profileVersionPicker.value)?.loader ?? loaderForClient(profileClient);
+}
+
 function versionOption(v: GameVersion): DropdownOption {
   const newest = v.id === supportedVersions()[0]?.id;
   return {
@@ -532,7 +543,7 @@ let profileClient: ClientId = 'fabric';
 /** Die spielbaren Versionen eines Clients (Mod-Versionen, Loader und Bereich passen). */
 function versionsForClient(client: ClientId): GameVersion[] {
   const def = CLIENTS.find((c) => c.id === client);
-  return def ? supportedVersions().filter((v) => clientAllows(def, v)) : [];
+  return def ? playableVersions().filter((v) => clientAllows(def, v)) : [];
 }
 
 function renderClientTabs(): void {
@@ -557,7 +568,7 @@ function renderClientTabs(): void {
 /** Füllt die Versionsliste für den gewählten Client. Eine vorhandene Version außerhalb des Bereichs bleibt sichtbar, damit sie beim Speichern nicht still wechselt. */
 function fillProfileVersions(preferred?: string): void {
   const list = versionsForClient(profileClient);
-  const extra = preferred && !list.some((v) => v.id === preferred) ? supportedVersions().find((v) => v.id === preferred) : undefined;
+  const extra = preferred && !list.some((v) => v.id === preferred) ? playableVersions().find((v) => v.id === preferred) : undefined;
   const shown = extra ? [...list, extra] : list;
   const value = preferred && shown.some((v) => v.id === preferred) ? preferred : shown[0]?.id ?? '';
   profileVersionPicker.setOptions(shown.map(versionOption), value);
@@ -565,15 +576,14 @@ function fillProfileVersions(preferred?: string): void {
 
 function openProfileEditor(p?: GameProfile): void {
   editingProfileId = p?.id ?? null;
-  const list = supportedVersions();
   $('profile-modal-title').textContent = t(p ? 'profiles.editTitle' : 'profiles.createTitle');
   $<HTMLInputElement>('profile-name-input').value = p?.name ?? '';
   pickedIcon = p?.icon ?? null;
   pickedColor = p?.color ?? DEFAULT_PROFILE_COLOR;
   renderStyleChoices();
   const current = p?.versionId ?? activeProfile()?.versionId;
-  const known = current ? supportedVersions().find((v) => v.id === current) : undefined;
-  profileClient = p?.loader ? (CLIENTS.find((c) => c.loader === p.loader)?.id ?? 'fabric') : ((known && clientFor(known)?.id) ?? 'fabric');
+  const known = current ? playableVersions().find((v) => v.id === current) : undefined;
+  profileClient = p?.loader === 'quilt' ? 'quilt' : ((known && clientFor(known)?.id) ?? 'fabric');
   renderClientTabs();
   fillProfileVersions(current);
   const defaultGb = Math.round((settings.memoryMb / 1024) * 10) / 10;
@@ -600,7 +610,7 @@ $('profile-form').addEventListener('submit', async (e) => {
   const input = {
     name: $<HTMLInputElement>('profile-name-input').value.trim(),
     versionId: profileVersionPicker.value,
-    loader: loaderForClient(profileClient),
+    loader: loaderForSelection(),
     memoryMb: profileMemoryPicker.value ? Number(profileMemoryPicker.value) : null,
     icon: pickedIcon,
     color: pickedColor,

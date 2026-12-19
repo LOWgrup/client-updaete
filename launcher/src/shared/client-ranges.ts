@@ -13,13 +13,15 @@ export interface ClientDef {
   min: string;
   max: string;
   enabled: boolean;
+  /** Zusätzliche Loader, die dieser Client mit anzeigt (Fabric zeigt auch Legacy-Versionen). */
+  also?: Loader[];
 }
 
 /** Obergrenze ohne Begrenzung: jede Version, die der Loader und die Mod-Liste hergeben. */
 const NO_LIMIT = '99.0';
 
 export const CLIENTS: ClientDef[] = [
-  { id: 'fabric', label: 'Fabric', loader: 'fabric', min: '1.8', max: NO_LIMIT, enabled: true },
+  { id: 'fabric', label: 'Fabric', loader: 'fabric', min: '1.8', max: NO_LIMIT, enabled: true, also: ['legacy-fabric'] },
   { id: 'pvp', label: 'PvP', loader: 'legacy-fabric', min: '1.8.9', max: '1.8.9', enabled: true },
   // Kein Motor vorhanden: Sekme bleibt „Yakında“, bis Forge startbar ist.
   { id: 'forge', label: 'Forge', loader: null, min: '1.8', max: NO_LIMIT, enabled: false },
@@ -51,13 +53,17 @@ export interface VersionSupport {
 /** Ist diese Version über diesen Client spielbar? Quilt-Clients prüfen die Quilt-Unterstützung, die anderen den Loader. */
 export function clientAllows(client: ClientDef, v: VersionSupport): boolean {
   if (!client.enabled || client.loader === null) return false;
-  const supported = client.loader === 'quilt' ? v.quilt === true : v.loader === client.loader;
+  const supported =
+    client.loader === 'quilt'
+      ? v.quilt === true
+      : v.loader === client.loader || (v.loader !== null && (client.also ?? []).includes(v.loader));
   return supported && inRange(v.id, client.min, client.max);
 }
 
 /** Der passende Client für eine Version (oder undefined, wenn keiner passt). */
 export function clientFor(v: VersionSupport): ClientDef | undefined {
-  return CLIENTS.find((c) => clientAllows(c, v));
+  // Exakter Loader zuerst (1.8.9 -> PvP), sonst irgendein passender Client (1.10 -> Fabric).
+  return CLIENTS.find((c) => c.loader === v.loader && clientAllows(c, v)) ?? CLIENTS.find((c) => clientAllows(c, v));
 }
 
 /** Der Loader, mit dem ein Client-Profil gestartet wird. */

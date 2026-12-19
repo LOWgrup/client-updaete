@@ -126,3 +126,10 @@
 - Versionen kommen aus dem Quilt-Meta (`meta.quiltmc.org/v3`). Fällt die Abfrage aus, bleiben Fabric und Legacy verfügbar.
 - Modrinth-Suche und Mods für Quilt: Quilt-Builds und Fabric-Builds (Quilt lädt Fabric-Mods). Standard-Pakete: `quilted-fabric-api`, Sodium, Lithium, FerriteCore, Mod Menu, Iris.
 - Forge ist weiterhin deaktiviert (kein Startmotor).
+
+## Ek: Fabric mit allen Versionen, HUD-Editor ab 1.14.4
+
+- Die Fabric-Sekme zeigt alle Versionen mit Fabric oder Legacy Fabric, auch ohne LOW-CLIENT-Mod. Spielbar sind sie trotzdem.
+- Das Profil speichert den Loader der gewählten Version (Legacy-Versionen starten mit Legacy Fabric).
+- HUD-Editor: nur auf Fabric-Builds ab 1.14.4 (`mod/`, `HUD_EDITOR = true`). Legacy-Builds (`mod-legacy/`, `HUD_EDITOR = false`) haben keinen HUD-Editor, sind aber spielbar.
+- PvP (1.8.9) bleibt als eigene Sekme bestehen.
