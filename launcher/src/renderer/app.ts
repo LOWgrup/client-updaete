@@ -258,7 +258,15 @@ const MEMORY_CHOICES_MB = [2048, 3072, 4096, 6144, 8192];
 const activeProfile = (): GameProfile | undefined =>
   profilesCache.profiles.find((p) => p.id === profilesCache.activeId) ?? profilesCache.profiles[0];
 const profileVersionPicker = new Dropdown($('profile-version'), { up: true });
-const profileMemoryPicker = new Dropdown($('profile-memory'), { up: true });
+const profileMemoryPicker = new Dropdown($('profile-memory'), { up: true }).change(() => updateMemoryHint());
+
+/** Ab 8 GB Hinweis: mehr RAM bedeutet nicht automatisch mehr FPS, die Speicherbereinigung kann dann ruckeln. */
+function updateMemoryHint(): void {
+  const mb = profileMemoryPicker.value ? Number(profileMemoryPicker.value) : settings.memoryMb;
+  const hint = $('profile-memory-hint');
+  hint.hidden = mb <= 8192;
+  if (!hint.hidden) hint.textContent = t('profiles.memoryWarning');
+}
 
 function renderProfilePicker(): void {
   const active = activeProfile();
@@ -594,6 +602,7 @@ function openProfileEditor(p?: GameProfile): void {
     ],
     p?.memoryMb ? String(p.memoryMb) : '',
   );
+  updateMemoryHint();
   showError($('profile-error'), null);
   $('profile-modal').hidden = false;
   $<HTMLInputElement>('profile-name-input').focus();

@@ -20,6 +20,7 @@ const es: Dictionary = {
   'news.empty': 'Aún no hay noticias.',
   'news.noNotes': 'No se añadieron notas para esta versión.',
   'profiles.recent': 'Jugados recientemente',
+  'profiles.memoryWarning': 'Más RAM no siempre significa más FPS; con mucha memoria el recolector de basura puede causar tirones. Normalmente bastan 4–8 GB.',
   'profiles.comingSoon': 'Pronto',
   'stats.loading': 'Cargando estadísticas…',
   'stats.none': 'Aún no hay datos de juego. Aparecerán aquí después de jugar.',

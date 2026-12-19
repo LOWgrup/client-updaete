@@ -133,3 +133,9 @@
 - Das Profil speichert den Loader der gewählten Version (Legacy-Versionen starten mit Legacy Fabric).
 - HUD-Editor: nur auf Fabric-Builds ab 1.14.4 (`mod/`, `HUD_EDITOR = true`). Legacy-Builds (`mod-legacy/`, `HUD_EDITOR = false`) haben keinen HUD-Editor, sind aber spielbar.
 - PvP (1.8.9) bleibt als eigene Sekme bestehen.
+
+## Ek: RAM-Hinweis und FPS-Erklärung
+
+- Im Profil-Dialog erscheint ab 8 GB RAM ein Hinweis: mehr RAM bedeutet nicht automatisch mehr FPS, die Java-Speicherbereinigung (GC) kann bei großem Speicher ruckeln.
+- Die Beschreibung von FPS Boost (Einstellungen) erklärt, was die Option tut: FPS-Mods, GC-Optimierung und Prozesspriorität.
+- Nicht umgesetzt: „Max FPS im Hintergrund / im Hauptmenü“. Das braucht Code im Mod (Fenster-Fokus und Menüstatus), der Launcher kann es nicht setzen.

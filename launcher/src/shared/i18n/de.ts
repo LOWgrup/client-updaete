@@ -20,6 +20,7 @@ const de: Dictionary = {
   'news.empty': 'Noch keine Neuigkeiten.',
   'news.noNotes': 'Für diese Version wurden keine Notizen hinzugefügt.',
   'profiles.recent': 'Zuletzt gespielt',
+  'profiles.memoryWarning': 'Mehr RAM bringt nicht immer mehr FPS; bei großem Speicher kann die Speicherbereinigung ruckeln. Meist reichen 4–8 GB.',
   'profiles.comingSoon': 'Bald',
   'stats.loading': 'Statistiken werden geladen…',
   'stats.none': 'Noch keine Spieldaten. Sie erscheinen hier, nachdem du gespielt hast.',

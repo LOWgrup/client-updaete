@@ -20,6 +20,7 @@ const tr: Dictionary = {
   'news.empty': 'Henüz haber yok.',
   'news.noNotes': 'Bu sürüm için not eklenmedi. Değişiklikler için GitHub sürüm sayfasına bak.',
   'profiles.recent': 'Son oynananlar',
+  'profiles.memoryWarning': 'Çok RAM her zaman FPS artırmaz; Java çöp toplayıcısı büyük bellekte takılmaya yol açabilir. Çoğu durumda 4–8 GB yeterlidir.',
   'profiles.comingSoon': 'Yakında',
   'stats.loading': 'İstatistikler yükleniyor…',
   'stats.none': 'Henüz oyun kaydı yok. Bir oyun oynayınca burada görünecek.',

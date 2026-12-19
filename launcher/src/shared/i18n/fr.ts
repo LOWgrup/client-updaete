@@ -20,6 +20,7 @@ const fr: Dictionary = {
   'news.empty': 'Aucune actualité pour l’instant.',
   'news.noNotes': 'Aucune note n’a été ajoutée pour cette version.',
   'profiles.recent': 'Joués récemment',
+  'profiles.memoryWarning': 'Plus de RAM ne donne pas toujours plus de FPS ; avec beaucoup de mémoire, le ramasse-miettes peut provoquer des saccades. 4 à 8 Go suffisent généralement.',
   'profiles.comingSoon': 'Bientôt',
   'stats.loading': 'Chargement des statistiques…',
   'stats.none': 'Pas encore de données de jeu. Elles apparaîtront ici après une partie.',
