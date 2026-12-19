@@ -153,3 +153,9 @@
 - Der Kozmetik-Bereich ist wieder aktiv (`COSMETICS_MAINTENANCE = false`). Pelerinwahl und Vorschau funktionieren.
 - Im Skin-Bereich gibt es eine eigene 3D-Vorschau. Gesuchte Skins und gespeicherte Skins (Klick auf die Karte) werden dort gezeigt. „Zurück zu meinem Skin“ stellt den eigenen Skin wieder her.
 - Pelerin- und Kosmetikwechsel werden in beiden Vorschauen gezeigt.
+
+## Ek: Eigenes Namensschild mit LC (nur Fabric)
+
+- Im Fabric-Build (`mod/`, HUD-Editor-Versionen 1.14.4 bis 26.3) wird das eigene Namensschild immer angezeigt und bekommt ein goldenes „LC“ davor.
+- Umsetzung: `mod/.../mixin/NameTagMixin.java` (`shouldShowName` und `renderNameTag`), mit `require = 0`: findet eine Version die Methode nicht, bleibt das Spiel unverändert.
+- Nicht getestet: Die Methodennamen stammen aus den Mojang-Mappings und müssen in der CI-Derlemesi bzw. im Spiel geprüft werden.

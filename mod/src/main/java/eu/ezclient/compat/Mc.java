@@ -205,4 +205,10 @@ public final class Mc {
 		//$$ return new WinScreen(false, () -> setScreen(parent));
 		//#endif
 	}
+
+	/** Name des eigenen Spielers (null, wenn gerade niemand angemeldet ist). */
+	public static @Nullable String localPlayerName() {
+		var user = mc().getUser();
+		return user == null ? null : user.getName();
+	}
 }
