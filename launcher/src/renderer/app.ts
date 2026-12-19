@@ -362,12 +362,42 @@ async function loadProfileMods(p: GameProfile): Promise<void> {
             : m.iconUrl
               ? h('img', { className: 'pm-icon', src: m.iconUrl, alt: '', loading: 'lazy' })
               : h('div', { className: 'pm-icon pm-fallback', textContent: m.title.charAt(0).toUpperCase() });
+        // LOW-CLIENT-eigene Mod lässt sich nicht aus-/abschalten
+        const actions = h('div', { className: 'pm-actions' });
+        if (m.source !== 'ezclient') {
+          const toggle = h('button', { className: 'icon-button', type: 'button', title: t(m.enabled ? 'mods.disable' : 'mods.enable') }, icon(ICON.power));
+          toggle.addEventListener('click', async () => {
+            toggle.disabled = true;
+            try {
+              await ez.toggleInstalled(p.id, 'mod', m.file);
+              await loadProfileMods(p);
+              if (modsVersion() === p.id) await refreshInstalled();
+            } catch (e) {
+              toast(errorText(e));
+              toggle.disabled = false;
+            }
+          });
+          const remove = h('button', { className: 'icon-button danger', type: 'button', title: t('mods.delete') }, icon(ICON.trash));
+          remove.addEventListener('click', async () => {
+            remove.disabled = true;
+            try {
+              await ez.removeInstalled(p.id, 'mod', m.file);
+              await loadProfileMods(p);
+              if (modsVersion() === p.id) await refreshInstalled();
+            } catch (e) {
+              toast(errorText(e));
+              remove.disabled = false;
+            }
+          });
+          actions.append(toggle, remove);
+        }
         return h(
           'div',
           { className: `pm-tile${m.enabled ? '' : ' disabled'}`, title: m.file },
           iconEl,
           h('div', { className: 'pm-name', textContent: m.title }),
           !m.enabled ? h('span', { className: 'tag', textContent: t('profiles.modOff') }) : m.source === 'pack' ? h('span', { className: 'tag', textContent: t('mods.tagPack') }) : null,
+          actions,
         );
       }),
     );
