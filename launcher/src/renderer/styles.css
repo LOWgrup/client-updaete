@@ -2350,3 +2350,10 @@ input[type='range'] {
 .import-check { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); border: 1px solid #302a1a; cursor: pointer; font-size: 13.5px; }
 .import-warn { font-size: 12px; }
 #import-pick { align-self: flex-start; }
+
+/* ===== v22: Açılır menüler diğer kartların altında kalmasın ===== */
+.setting:has(.dropdown.open),
+.pc-scan:has(.dropdown.open),
+.setting:focus-within { position: relative; z-index: 60; }
+.dropdown.open { z-index: 70; }
+.dropdown-menu { z-index: 80; }

@@ -1,0 +1,24 @@
+@font-face { font-family: Inter; font-weight: 400 800; src: url('assets/fonts/Inter-Regular.woff2') format('woff2'); }
+@font-face { font-family: Inter; font-weight: 700; src: url('assets/fonts/Inter-Bold.woff2') format('woff2'); }
+@font-face { font-family: Inter; font-weight: 800; src: url('assets/fonts/Inter-ExtraBold.woff2') format('woff2'); }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: #080808; color: #f6f3e9; font-family: Inter, 'Segoe UI', sans-serif; overflow: hidden; -webkit-app-region: drag; user-select: none; }
+.card { position: relative; height: 100%; padding: 30px 38px 26px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; border: 1px solid rgba(245, 196, 0, 0.28); background: radial-gradient(120% 80% at 50% 0%, #1d1800 0%, #0b0b0b 60%); }
+.glow { position: absolute; top: -90px; left: 50%; width: 360px; height: 220px; translate: -50% 0; background: radial-gradient(closest-side, rgba(245, 196, 0, 0.28), transparent); filter: blur(10px); pointer-events: none; }
+.logo { position: relative; width: 66px; height: 66px; border-radius: 17px; box-shadow: 0 8px 30px rgba(245, 196, 0, 0.25); }
+.wordmark { position: relative; height: 40px; object-fit: contain; margin-top: -2px; }
+.badge { position: relative; margin-top: 4px; padding: 3px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; color: #111; background: linear-gradient(90deg, #ffe36a, #f5c400); }
+h1 { position: relative; font-size: 22px; font-weight: 800; }
+.text { position: relative; font-size: 14px; line-height: 1.5; color: #b8b2a0; max-width: 440px; }
+.notes { position: relative; width: 100%; max-height: 96px; overflow-y: auto; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(245, 196, 0, 0.16); font: 12.5px/1.5 Inter, sans-serif; color: #cfc9b8; text-align: left; white-space: pre-wrap; user-select: text; -webkit-app-region: no-drag; }
+.notes[hidden], .bar[hidden], .percent[hidden], button[hidden] { display: none; }
+.bar { position: relative; width: 100%; height: 10px; margin-top: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.fill { height: 100%; width: 0%; border-radius: inherit; background: linear-gradient(90deg, #bd9000, #f5c400, #ffe36a); transition: width 0.25s ease; position: relative; overflow: hidden; }
+.fill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%); animation: shine 1.4s linear infinite; translate: -100% 0; }
+@keyframes shine { to { translate: 100% 0; } }
+.percent { position: relative; font-size: 12.5px; font-weight: 700; color: #f5c400; }
+.actions { position: relative; margin-top: auto; display: flex; gap: 10px; justify-content: center; -webkit-app-region: no-drag; }
+button { font: 700 13.5px Inter, sans-serif; padding: 10px 18px; border-radius: 11px; cursor: pointer; border: 1px solid rgba(245, 196, 0, 0.3); color: #f6f3e9; background: rgba(255, 255, 255, 0.05); transition: transform 0.12s, background 0.12s, box-shadow 0.12s; }
+button:hover { transform: translateY(-1px); background: rgba(245, 196, 0, 0.12); }
+button.primary { color: #111; border-color: transparent; background: linear-gradient(90deg, #ffe36a, #f5c400); box-shadow: 0 6px 22px rgba(245, 196, 0, 0.3); }
+button.primary:hover { background: linear-gradient(90deg, #fff0a0, #ffd21f); }

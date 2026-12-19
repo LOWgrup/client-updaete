@@ -19,7 +19,7 @@ await build({
   logLevel: 'warning',
 });
 
-for (const file of ['index.html', 'styles.css', 'low-theme.css', 'home-polish.css', 'thumbs.html']) {
+for (const file of ['index.html', 'styles.css', 'low-theme.css', 'home-polish.css', 'thumbs.html', 'update.html', 'update.css', 'update.js']) {
   cpSync(join(root, 'src', 'renderer', file), join(out, file));
 }
 cpSync(join(root, 'assets'), join(out, 'assets'), { recursive: true });

@@ -42,11 +42,14 @@ import {
   updateProfile,
 } from './profiles';
 import { scanPc } from './pcscan';
+import { releaseNotesText, runStartupUpdate } from './updater';
 import { serverList } from './servers';
 import { currentSkin } from './skin';
 import { DATA_DIR, DEFAULT_API_URL, DEV_MODE, getSettings, saveSettings } from './store';
 
 let win: BrowserWindow | null = null;
+/** Solange das Update-Fenster vor dem Start offen ist, darf das Schließen die App nicht beenden. */
+let booting = true;
 
 function createWindow(): void {
   // Pencere ekrana göre: büyük ekranda daha geniş ve %10 daha büyük, küçük ekranda ekrana sığar.
@@ -170,16 +173,18 @@ function askUpdate(prompt: UpdatePrompt): Promise<UpdateChoice> {
   });
 }
 
-function releaseNotesText(notes: unknown): string {
-  return typeof notes === 'string' ? notes.replace(/<[^>]+>/g, '').trim().slice(0, 600) : '';
-}
-
 async function checkForUpdates(): Promise<void> {
   if (DEV_MODE || !app.isPackaged || updateBusy) return;
   updateBusy = true;
   try {
     const result = await autoUpdater.checkForUpdates();
     if (!result?.isUpdateAvailable) return;
+    // Automatische Updates: still im Hintergrund laden, installiert wird beim Beenden (nie mitten im Spiel).
+    if (getSettings().autoUpdate) {
+      autoUpdater.autoInstallOnAppQuit = true;
+      await autoUpdater.downloadUpdate();
+      return;
+    }
     // Ohne sichtbares Fenster (geschlossen oder im Hintergrund) wird nicht gefragt.
     // Wird das Fenster später wieder geöffnet, prüft der Launcher erneut.
     if (!win || win.isDestroyed() || !win.isVisible()) return;
@@ -351,17 +356,19 @@ if (!app.requestSingleInstanceLock()) {
       setTimeout(() => void checkForUpdates(), 1000);
     }
   });
-  void app.whenReady().then(() => {
+  void app.whenReady().then(async () => {
     registerIpc();
+    // Güncelleme varsa launcher açılmadan ÖNCE kendi penceresinde gösterilir (otomatik güncelleme açıksa sormadan kurulur).
+    const installing = await runStartupUpdate();
+    if (installing) return;
+    booting = false;
     createWindow();
     presenceLauncher();
-    // Güncelleme kontrolü arka planda yapılır; açılışı engellemez.
     autoUpdater.autoDownload = false;
-    setTimeout(() => void checkForUpdates(), 1800);
     setInterval(() => void checkForUpdates(), UPDATE_INTERVAL);
   });
   // Fenster zu, aber Spiel läuft noch: Launcher-Prozess bleibt, damit das Spiel und seine Ausgabe weiterlaufen.
   app.on('window-all-closed', () => {
-    if (!gameRunning()) app.quit();
+    if (!booting && !gameRunning()) app.quit();
   });
 }

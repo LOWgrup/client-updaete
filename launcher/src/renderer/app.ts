@@ -1737,6 +1737,9 @@ async function initSettings(): Promise<void> {
     settings = await ez.saveSettings({ fpsBoost: fpsBoost.checked });
     toast(t(fpsBoost.checked ? 'settings.fpsBoostOn' : 'settings.fpsBoostOff'));
   });
+  const autoUpdate = $<HTMLInputElement>('auto-update');
+  autoUpdate.checked = settings.autoUpdate;
+  autoUpdate.addEventListener('change', async () => (settings = await ez.saveSettings({ autoUpdate: autoUpdate.checked })));
   const perfToggle = $<HTMLInputElement>('perf-widget-toggle');
   perfToggle.checked = settings.perfWidget;
   perfToggle.addEventListener('change', async () => {

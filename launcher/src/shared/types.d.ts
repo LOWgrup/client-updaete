@@ -32,6 +32,8 @@ export interface Settings {
   fpsBoost: boolean;
   /** Performance-Widget auf der Startseite */
   perfWidget: boolean;
+  /** Launcher-Updates ohne Nachfrage beim Start installieren */
+  autoUpdate: boolean;
 }
 
 export interface AccountInfo {
