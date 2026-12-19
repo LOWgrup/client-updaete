@@ -20,6 +20,7 @@ const tr: Dictionary = {
   'news.empty': 'Henüz haber yok.',
   'news.noNotes': 'Bu sürüm için not eklenmedi. Değişiklikler için GitHub sürüm sayfasına bak.',
   'profiles.recent': 'Son oynananlar',
+  'profiles.comingSoon': 'Yakında',
   'stats.loading': 'İstatistikler yükleniyor…',
   'stats.none': 'Henüz oyun kaydı yok. Bir oyun oynayınca burada görünecek.',
   'stats.hours': 'sa',

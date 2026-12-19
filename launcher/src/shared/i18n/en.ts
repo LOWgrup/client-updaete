@@ -19,6 +19,7 @@ const en = {
   'news.empty': 'No news yet.',
   'news.noNotes': 'No notes were added for this version.',
   'profiles.recent': 'Recently played',
+  'profiles.comingSoon': 'Soon',
   'stats.loading': 'Loading statistics…',
   'stats.none': 'No play data yet. It will show here after you play.',
   'stats.hours': 'h',

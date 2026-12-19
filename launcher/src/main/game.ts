@@ -10,6 +10,7 @@ import { applyFpsBoost, ezclientJava, ezclientVersions, instanceDir, openInstanc
 import { launchGame } from '../core/launch';
 import { listGameVersions } from '../core/versions';
 import { recordSession, systemSample } from './sessions';
+import type { GameProfile, Loader } from '../shared/types';
 import { presenceLauncher, presencePlaying } from './discord';
 import { launchAccount, selectedAccount } from './accounts';
 import { applyRandomCape, cosmeticsSession } from './cosmetics';
@@ -74,6 +75,11 @@ export async function versionInfo(id: string): Promise<GameVersion> {
   return v;
 }
 
+/** Mod-Loader eines Profils: der gespeicherte (z. B. Quilt), sonst aus der Version abgeleitet. */
+export async function profileLoader(profile: GameProfile): Promise<Loader | null> {
+  return profile.loader ?? (await versionInfo(profile.versionId)).loader;
+}
+
 export function gameState(): GameState {
   return state;
 }
@@ -113,10 +119,11 @@ export async function play(profileId: string, win: BrowserWindow, server: string
       await applyRandomCape().catch((e) => log(`[LOW CLIENT] Random cape not changed: ${(e as Error).message}`));
     }
     const minJava = info.ezclient ? await ezclientJava(CLIENT_MODS_DIR, version) : 0;
-    const install = await installVersion(DATA_DIR, version, info.loader, progress, minJava);
+    const loader = await profileLoader(profile);
+    const install = await installVersion(DATA_DIR, version, loader, progress, minJava);
 
     progress({ stage: 'stage.mods', done: 0, total: 1 });
-    await openInstance(DATA_DIR, profile.id, version, info.loader).syncPack(CLIENT_MODS_DIR, log, getSettings().fpsBoost);
+    await openInstance(DATA_DIR, profile.id, version, loader).syncPack(CLIENT_MODS_DIR, log, getSettings().fpsBoost);
 
     progress({ stage: 'stage.starting', done: 1, total: 1 });
     const settings = getSettings();

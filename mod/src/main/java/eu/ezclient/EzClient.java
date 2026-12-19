@@ -52,6 +52,11 @@ public class EzClient implements ClientModInitializer {
 	//#else
 	//$$ private static final String CATEGORY = "key.category.ezclient.main";
 	//#endif
+	/**
+	 * HUD-Editor (rechte Shift-Taste und Knopf im Mods-Menü). Auf allen unterstützten Versionen aktiv.
+	 * Auf false setzen, um ihn zu deaktivieren.
+	 */
+	public static final boolean HUD_EDITOR = true;
 	public static KeyMapping zoomKey;
 	public static KeyMapping menuKey;
 
@@ -125,7 +130,7 @@ public class EzClient implements ClientModInitializer {
 
 	private static void onTick(Minecraft mc) {
 		while (menuKey.consumeClick()) {
-			if (Mc.screen() == null) Mc.setScreen(new EzMenuScreen());
+			if (HUD_EDITOR && Mc.screen() == null) Mc.setScreen(new EzMenuScreen());
 		}
 		Modules.ZOOM.tick(mc);
 		Modules.TOGGLE_SPRINT.apply(mc);

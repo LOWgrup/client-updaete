@@ -20,6 +20,7 @@ const de: Dictionary = {
   'news.empty': 'Noch keine Neuigkeiten.',
   'news.noNotes': 'Für diese Version wurden keine Notizen hinzugefügt.',
   'profiles.recent': 'Zuletzt gespielt',
+  'profiles.comingSoon': 'Bald',
   'stats.loading': 'Statistiken werden geladen…',
   'stats.none': 'Noch keine Spieldaten. Sie erscheinen hier, nachdem du gespielt hast.',
   'stats.hours': 'Std.',

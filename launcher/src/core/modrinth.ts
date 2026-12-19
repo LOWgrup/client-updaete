@@ -27,6 +27,7 @@ interface ModrinthProject {
 export function loadersFor(type: ProjectType, loader: Loader | null): string[] {
   if (type === 'resourcepack') return ['minecraft'];
   if (type === 'shader') return ['iris', 'optifine'];
+  if (loader === 'quilt') return ['quilt', 'fabric'];
   return loader ? [loader] : [];
 }
 

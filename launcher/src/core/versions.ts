@@ -10,6 +10,7 @@ const MANIFEST_URL = 'https://piston-meta.mojang.com/mc/game/version_manifest_v2
 const LOADER_META: Record<Loader, string> = {
   fabric: 'https://meta.fabricmc.net/v2',
   'legacy-fabric': 'https://meta.legacyfabric.net/v2',
+  quilt: 'https://meta.quiltmc.org/v3',
 };
 /** Ältere Versionen nutzen ein anderes Asset-System; 1.8 ist die älteste, die wir anbieten. */
 const OLDEST_RELEASE = '2014-09-02';
@@ -92,10 +93,12 @@ async function stableGameVersions(dataDir: string, loader: Loader): Promise<Set<
 
 /** Alle spielbaren Release-Versionen, neueste zuerst. */
 export async function listGameVersions(dataDir: string, ezclientVersions: Set<string>): Promise<GameVersion[]> {
-  const [manifest, fabric, legacy] = await Promise.all([
+  const [manifest, fabric, legacy, quilt] = await Promise.all([
     getManifest(dataDir),
     stableGameVersions(dataDir, 'fabric'),
     stableGameVersions(dataDir, 'legacy-fabric'),
+    // Quilt ist optional: fällt die Liste aus, bleiben Fabric und Legacy trotzdem verfügbar.
+    stableGameVersions(dataDir, 'quilt').catch(() => new Set<string>()),
   ]);
   return manifest.versions
     .filter((v) => v.type === 'release' && v.releaseTime >= OLDEST_RELEASE)
@@ -103,6 +106,7 @@ export async function listGameVersions(dataDir: string, ezclientVersions: Set<st
       id: v.id,
       releaseTime: v.releaseTime,
       loader: fabric.has(v.id) ? 'fabric' : legacy.has(v.id) ? 'legacy-fabric' : null,
+      quilt: quilt.has(v.id),
       ezclient: ezclientVersions.has(v.id),
     }));
 }

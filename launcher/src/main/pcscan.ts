@@ -30,7 +30,7 @@ export async function scanPc(profileId: string): Promise<PcScan> {
   const wanted = { low: totalMb <= 6200 ? 2048 : 3072, medium: 4096, high: 6144 }[tier];
 
   const profile = findProfile(profileId);
-  const { loader } = await versionInfo(profile.versionId);
+  const loader = profile.loader ?? (await versionInfo(profile.versionId)).loader;
   const mods: PcScan['mods'] = [];
   if (loader === 'fabric') {
     const instance = await openInstance(DATA_DIR, profile.id, profile.versionId, loader);

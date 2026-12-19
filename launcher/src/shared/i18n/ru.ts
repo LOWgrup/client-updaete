@@ -20,6 +20,7 @@ const ru: Dictionary = {
   'news.empty': 'Новостей пока нет.',
   'news.noNotes': 'Для этой версии заметки не добавлены.',
   'profiles.recent': 'Недавно играли',
+  'profiles.comingSoon': 'Скоро',
   'stats.loading': 'Загрузка статистики…',
   'stats.none': 'Данных об игре пока нет. Они появятся после игры.',
   'stats.hours': 'ч',

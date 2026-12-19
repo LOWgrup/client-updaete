@@ -72,6 +72,7 @@ export function createProfile(input: ProfileInput, id: string = randomUUID()): P
     memoryMb: input.memoryMb,
     icon: cleanProfileIcon(input.icon),
     color: cleanProfileColor(input.color),
+    loader: input.loader ?? null,
     createdAt: Date.now(),
   };
   saveProfilesFile((file) => {
@@ -90,6 +91,7 @@ export function updateProfile(id: string, patch: ProfilePatch): ProfilesState {
     if (patch.memoryMb !== undefined) profile.memoryMb = patch.memoryMb;
     if (patch.icon !== undefined) profile.icon = cleanProfileIcon(patch.icon);
     if (patch.color !== undefined) profile.color = cleanProfileColor(patch.color);
+    if (patch.loader !== undefined) profile.loader = patch.loader;
   });
   return profilesState();
 }

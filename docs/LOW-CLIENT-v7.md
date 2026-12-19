@@ -99,3 +99,30 @@
 
 - Launcher açıkken Discord durumu „Oynuyor“ (Discord başlığında „Oynuyor LOW CLIENT“). Oyun çalışırken „Minecraft oynuyor · Profil · Sürüm“ ve süre.
 - Discord Developer Portal'da uygulamanın adı „LOW CLIENT“ olmalı; başlıktaki uygulama adı oradan gelir.
+
+## Ek: HUD-Editor nur bis 1.13 (Legacy)
+
+- Der HUD-Editor (rechte Shift-Taste und Knopf „HUD bearbeiten“ im Mods-Menü) ist im Fabric-Build (`mod/`, 1.14 und neuer) ausgeschaltet: `EzClient.HUD_EDITOR = false`.
+- Im Legacy-Build (`mod-legacy/`, 1.8.9–1.13.2) bleibt er aktiv, wie gewünscht auch für 1.8.9.
+- Um ihn für die Fabric-Versionen wieder einzuschalten, `HUD_EDITOR` auf `true` setzen.
+
+## Ek: HUD-Editor auf allen Versionen
+
+- `EzClient.HUD_EDITOR = true`: der HUD-Editor (rechte Shift-Taste und „HUD bearbeiten“ im Mods-Menü) ist auf allen unterstützten Versionen aktiv, Legacy und Fabric.
+
+## Ek: Client-Sekmen mit Versionsbereich (wie bei Lunar)
+
+- Der Profil-Dialog zeigt Sekmen: Fabric, PvP, Forge, Quilt. Die Versionsliste zeigt nur Versionen im Bereich des gewählten Clients mit LOW-CLIENT-Mod.
+- Bereiche in `launcher/src/shared/client-ranges.ts`: Fabric 1.14 bis 1.16.5; PvP 1.8.9; Forge bis 1.12.2 und Quilt 1.12.2 bis 1.20.1 (deaktiviert, „Yakında“, bis der Motor da ist).
+
+## Ek: Keine Versionsgrenzen mehr
+
+- Alle Clients haben keine Obergrenze mehr (`NO_LIMIT` in `client-ranges.ts`). Angezeigt wird jede Version, für die der Loader und ein LOW-CLIENT-Build vorhanden sind.
+- Forge, NeoForge und Quilt bleiben „Yakında“, bis dafür ein Startmotor vorhanden ist.
+
+## Ek: Quilt
+
+- Quilt ist eine eigene Loader-Art (`quilt`). Die Quilt-Sekme im Profil-Dialog ist aktiv; ein Profil speichert seinen Loader (`profile.loader`). Ältere Profile ohne Loader werden aus der Version abgeleitet.
+- Versionen kommen aus dem Quilt-Meta (`meta.quiltmc.org/v3`). Fällt die Abfrage aus, bleiben Fabric und Legacy verfügbar.
+- Modrinth-Suche und Mods für Quilt: Quilt-Builds und Fabric-Builds (Quilt lädt Fabric-Mods). Standard-Pakete: `quilted-fabric-api`, Sodium, Lithium, FerriteCore, Mod Menu, Iris.
+- Forge ist weiterhin deaktiviert (kein Startmotor).

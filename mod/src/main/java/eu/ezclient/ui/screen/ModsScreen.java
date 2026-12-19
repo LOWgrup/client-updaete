@@ -145,13 +145,15 @@ public class ModsScreen extends EzScreen {
 			y += 25;
 		}
 
-		// unten: zurück zum HUD-Editor
-		float by = py + ph - 32;
-		boolean overEdit = over(mouseX, mouseY, x, by, SIDEBAR - 16, 22);
-		float e = Anim.approach("mods.edit", overEdit ? 1 : 0, 16);
-		Draw.rect(g, x, by, SIDEBAR - 16, 22, 6, Draw.mix(Theme.CONTROL, Theme.ACCENT, e));
-		Draw.centered(g, Draw.ui(Component.translatable("ezclient.mods.edit_hud")), x + (SIDEBAR - 16) / 2f, by + 7, 1f, Theme.TEXT);
-		hit(x, by, SIDEBAR - 16, 22, () -> Mc.setScreen(new EzMenuScreen()));
+		// unten: zurück zum HUD-Editor (nur wenn EzClient.HUD_EDITOR aktiv ist)
+		if (eu.ezclient.EzClient.HUD_EDITOR) {
+			float by = py + ph - 32;
+			boolean overEdit = over(mouseX, mouseY, x, by, SIDEBAR - 16, 22);
+			float e = Anim.approach("mods.edit", overEdit ? 1 : 0, 16);
+			Draw.rect(g, x, by, SIDEBAR - 16, 22, 6, Draw.mix(Theme.CONTROL, Theme.ACCENT, e));
+			Draw.centered(g, Draw.ui(Component.translatable("ezclient.mods.edit_hud")), x + (SIDEBAR - 16) / 2f, by + 7, 1f, Theme.TEXT);
+			hit(x, by, SIDEBAR - 16, 22, () -> Mc.setScreen(new EzMenuScreen()));
+		}
 	}
 
 	// ---------- Karten ----------

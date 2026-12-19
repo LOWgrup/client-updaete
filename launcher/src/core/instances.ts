@@ -15,6 +15,7 @@ const FOLDERS: Record<ProjectType, string> = { mod: 'mods', resourcepack: 'resou
 const PACK: Record<Loader, string[]> = {
   fabric: ['fabric-api', 'sodium', 'lithium', 'ferrite-core', 'modmenu', 'iris'],
   'legacy-fabric': ['legacy-fabric-api'],
+  quilt: ['quilted-fabric-api', 'sodium', 'lithium', 'ferrite-core', 'modmenu', 'iris'],
 };
 
 /**
@@ -25,6 +26,7 @@ const PACK: Record<Loader, string[]> = {
 const FPS_BOOST_EXTRA: Record<Loader, string[]> = {
   fabric: ['entityculling', 'immediatelyfast', 'dynamic-fps', 'sodium-extra', 'moreculling', 'modernfix', 'noisium', 'krypton'],
   'legacy-fabric': [],
+  quilt: ['entityculling', 'immediatelyfast', 'dynamic-fps', 'sodium-extra', 'moreculling', 'modernfix', 'noisium', 'krypton'],
 };
 
 interface IndexEntry {

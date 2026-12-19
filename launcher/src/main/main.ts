@@ -28,7 +28,7 @@ import {
   uploadCape,
 } from './cosmetics';
 import { runDevTest } from './devtest';
-import { cosmeticModStatus, gameRunning, gameStartedAt, gameState, getVersions, killGame, play, prepareCosmeticMod, profileBusy, versionInfo } from './game';
+import { cosmeticModStatus, profileLoader, gameRunning, gameStartedAt, gameState, getVersions, killGame, play, prepareCosmeticMod, profileBusy, versionInfo } from './game';
 import { panoramaImages } from './panorama';
 import {
   createProfile,
@@ -153,8 +153,7 @@ function assertNotBusy(id: string): void {
 /** Der Spielordner eines Profils, mit der Mod-Logik für dessen Minecraft-Version. */
 async function instanceFor(profileId: string) {
   const profile = findProfile(profileId);
-  const info = await versionInfo(profile.versionId);
-  return openInstance(DATA_DIR, profile.id, profile.versionId, info.loader);
+  return openInstance(DATA_DIR, profile.id, profile.versionId, await profileLoader(profile));
 }
 
 // LOW CLIENT updater: GitHub Releases (LOWgrup/client-updaete) + electron-updater.

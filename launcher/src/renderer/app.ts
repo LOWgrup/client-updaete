@@ -22,6 +22,7 @@ import type { ModelJson } from './mcmodel.js';
 import { BACK_SLOTS, PlayerPreview, renderThumbnail, SLOTS } from './preview3d.js';
 import type { CapeChoice, DeviceCodeInfo, GameProfile, NewsItem, OfficialCape, OfficialCapesState, ImportWhat, LauncherSource, ProfilesState, ReleaseInfo } from '../shared/types';
 import { DEFAULT_PROFILE_COLOR, PROFILE_COLORS, PROFILE_ICONS } from '../shared/profile-style';
+import { CLIENTS, clientAllows, clientFor, loaderForClient, type ClientId } from '../shared/client-ranges';
 import { COSMETICS_MAINTENANCE } from '../shared/flags';
 
 declare global {
@@ -524,6 +525,44 @@ $('update-later').addEventListener('click', () => answerUpdate('later'));
 $('confirm-ok').addEventListener('click', () => closeConfirm(true));
 $('confirm-cancel').addEventListener('click', () => closeConfirm(false));
 
+
+// ---------- Client-Sekmen (wie bei Lunar): Fabric, PvP, Forge, Quilt – jeweils mit erlaubtem Versionsbereich ----------
+let profileClient: ClientId = 'fabric';
+
+/** Die spielbaren Versionen eines Clients (Mod-Versionen, Loader und Bereich passen). */
+function versionsForClient(client: ClientId): GameVersion[] {
+  const def = CLIENTS.find((c) => c.id === client);
+  return def ? supportedVersions().filter((v) => clientAllows(def, v)) : [];
+}
+
+function renderClientTabs(): void {
+  $('profile-clients').replaceChildren(
+    ...CLIENTS.map((c) => {
+      const tab = h('button', {
+        className: `client-tab${c.id === profileClient ? ' active' : ''}`,
+        type: 'button',
+        textContent: c.enabled ? c.label : `${c.label} · ${t('profiles.comingSoon')}`,
+      });
+      tab.disabled = !c.enabled;
+      tab.addEventListener('click', () => {
+        profileClient = c.id;
+        renderClientTabs();
+        fillProfileVersions();
+      });
+      return tab;
+    }),
+  );
+}
+
+/** Füllt die Versionsliste für den gewählten Client. Eine vorhandene Version außerhalb des Bereichs bleibt sichtbar, damit sie beim Speichern nicht still wechselt. */
+function fillProfileVersions(preferred?: string): void {
+  const list = versionsForClient(profileClient);
+  const extra = preferred && !list.some((v) => v.id === preferred) ? supportedVersions().find((v) => v.id === preferred) : undefined;
+  const shown = extra ? [...list, extra] : list;
+  const value = preferred && shown.some((v) => v.id === preferred) ? preferred : shown[0]?.id ?? '';
+  profileVersionPicker.setOptions(shown.map(versionOption), value);
+}
+
 function openProfileEditor(p?: GameProfile): void {
   editingProfileId = p?.id ?? null;
   const list = supportedVersions();
@@ -532,7 +571,11 @@ function openProfileEditor(p?: GameProfile): void {
   pickedIcon = p?.icon ?? null;
   pickedColor = p?.color ?? DEFAULT_PROFILE_COLOR;
   renderStyleChoices();
-  profileVersionPicker.setOptions(list.map(versionOption), p?.versionId ?? activeProfile()?.versionId ?? list[0]?.id ?? '');
+  const current = p?.versionId ?? activeProfile()?.versionId;
+  const known = current ? supportedVersions().find((v) => v.id === current) : undefined;
+  profileClient = p?.loader ? (CLIENTS.find((c) => c.loader === p.loader)?.id ?? 'fabric') : ((known && clientFor(known)?.id) ?? 'fabric');
+  renderClientTabs();
+  fillProfileVersions(current);
   const defaultGb = Math.round((settings.memoryMb / 1024) * 10) / 10;
   profileMemoryPicker.setOptions(
     [
@@ -557,6 +600,7 @@ $('profile-form').addEventListener('submit', async (e) => {
   const input = {
     name: $<HTMLInputElement>('profile-name-input').value.trim(),
     versionId: profileVersionPicker.value,
+    loader: loaderForClient(profileClient),
     memoryMb: profileMemoryPicker.value ? Number(profileMemoryPicker.value) : null,
     icon: pickedIcon,
     color: pickedColor,

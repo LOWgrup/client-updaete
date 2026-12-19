@@ -1,7 +1,7 @@
 // Typen, die Hauptprozess (Node) und Oberfläche (Renderer) gemeinsam nutzen.
 import type { Lang } from './i18n';
 
-export type Loader = 'fabric' | 'legacy-fabric';
+export type Loader = 'fabric' | 'legacy-fabric' | 'quilt';
 
 export interface GameVersion {
   id: string;
@@ -10,6 +10,8 @@ export interface GameVersion {
   loader: Loader | null;
   /** true, wenn es für diese Version eine eigene ezclient-Mod gibt (HUD, Zoom, Cosmetics …). */
   ezclient: boolean;
+  /** true, wenn Quilt diese Version starten kann. */
+  quilt: boolean;
 }
 
 /** hide = Launcher während des Spielens ausblenden, keep = offen lassen */
@@ -62,6 +64,8 @@ export interface GameProfile {
   icon: string | null;
   /** Akzentfarbe als #rrggbb, null = Standard */
   color: string | null;
+  /** Mod-Loader dieses Profils; null = aus der Version abgeleitet (ältere Profile). */
+  loader?: Loader | null;
   createdAt: number;
 }
 
@@ -71,6 +75,7 @@ export interface ProfileInput {
   memoryMb: number | null;
   icon?: string | null;
   color?: string | null;
+  loader?: Loader | null;
 }
 
 export type ProfilePatch = Partial<ProfileInput>;
