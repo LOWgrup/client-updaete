@@ -51,7 +51,7 @@
 
 ## Ek: Profil klasörü ve kurulu modlar
 
-- Her profilin kendi klasörü var: `%AppData%\.ezclient\instances\<profil-id>`.
+- Her profilin kendi klasörü var: `%AppData%\.lowclient\instances\<profil-id>`.
 - Profil kartına tıklanınca (veya „Modları görüntüle“ düğmesiyle) bölüm açılır: klasör yolu, „Klasörü aç“ düğmesi ve kurulu modların listesi.
 - Devre dışı modlar soluk gösterilir; Pack modları ayrıca etiketlenir.
 - „Klasörü aç“, klasör yoksa önce oluşturur.
@@ -70,7 +70,7 @@
 ## Ek: Haberler, oyuncu istatistikleri, son oynananlar, performans widget'ı
 
 - **Haberler** (üst menü): `backend/news.json` içeriği (güncelleme ve özellik listesi, 6 dilde) tarih sırasıyla, her haberde görsel ve etiketle gösterilir. Üstte LOW CLIENT banner'ı.
-- **Oyun kayıtları:** Her oyun oturumu `%AppData%\.ezclient\sessions.json` içine başlangıç ve bitiş zamanıyla yazılır (en fazla 5000 kayıt, 2 saniyeden kısa oturumlar atlanır).
+- **Oyun kayıtları:** Her oyun oturumu `%AppData%\.lowclient\sessions.json` içine başlangıç ve bitiş zamanıyla yazılır (en fazla 5000 kayıt, 2 saniyeden kısa oturumlar atlanır).
 - **Oyuncu istatistikleri** (Hesap penceresi): toplam süre, oturum sayısı, profile göre süre, haftanın günlerine göre süre, giriş saatlerine göre oturum sayısı.
 - **Son oynananlar** (Profiller sayfası): en son oynanan 4 profil; tıklanınca oyunu başlatır.
 - **Performans widget'ı** (Ayarlar → Performans widget'ı): Ana sayfada CPU, bellek ve oyun durumunu 2 saniyede bir gösterir.
@@ -139,3 +139,11 @@
 - Im Profil-Dialog erscheint ab 8 GB RAM ein Hinweis: mehr RAM bedeutet nicht automatisch mehr FPS, die Java-Speicherbereinigung (GC) kann bei großem Speicher ruckeln.
 - Die Beschreibung von FPS Boost (Einstellungen) erklärt, was die Option tut: FPS-Mods, GC-Optimierung und Prozesspriorität.
 - Nicht umgesetzt: „Max FPS im Hintergrund / im Hauptmenü“. Das braucht Code im Mod (Fenster-Fokus und Menüstatus), der Launcher kann es nicht setzen.
+
+## Ek: Skin-Bibliothek
+
+- Im Kozmetik-Bereich gibt es „Skin“: einen Spielernamen eingeben, Ergebnis mit Vorschau anzeigen, speichern.
+- Gespeicherte Skins liegen in `%AppData%\.lowclient\skins\` (PNG je UUID, Liste in `index.json`).
+- „Hesabıma uygula“ lädt den Skin mit dem aktiven Microsoft-Konto hoch (Minecraft-Services). Offline-Konten werden abgelehnt.
+- Die Skin-Suche ist unabhängig von der Kosmetik-Wartung.
+- Datenquellen: Mojang-API (Name zu UUID), Session-Server (Skin-Textur), Minecraft-Services (Upload). Nicht gegen die echten Server getestet.

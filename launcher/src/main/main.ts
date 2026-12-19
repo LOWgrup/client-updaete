@@ -5,6 +5,7 @@ import { autoUpdater } from 'electron-updater';
 import { mkdir, readFile, stat } from 'node:fs/promises';
 import { playerStats, systemSample } from './sessions';
 import { releases } from './releases';
+import { applySkin, listSkins, lookupSkin, removeSkin, saveSkin } from './skins';
 import { presenceLauncher } from './discord';
 import os from 'node:os';
 import { join } from 'node:path';
@@ -270,6 +271,12 @@ function registerIpc(): void {
   handle('news', () => news());
   handle('stats', () => playerStats());
   handle('releases', () => releases());
+  // Skins sind unabhängig von der Kosmetik-Wartung: nicht über handleCosmetics.
+  handle('skins:lookup', (name: string) => lookupSkin(name));
+  handle('skins:list', () => listSkins());
+  handle('skins:save', (name: string) => saveSkin(name));
+  handle('skins:remove', (uuid: string) => removeSkin(uuid));
+  handle('skins:apply', (uuid: string) => applySkin(uuid));
   handle('perf', () => ({ ...systemSample(), gameRunning: gameRunning(), gameStartedAt: gameStartedAt() }));
   handle('panorama', () => panoramaImages());
   handle('game:state', () => gameState());

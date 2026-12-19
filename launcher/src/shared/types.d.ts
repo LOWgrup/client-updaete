@@ -273,6 +273,23 @@ export interface PerfSample {
   gameStartedAt: number | null;
 }
 
+/** Ein Skin aus der Bibliothek (png als Base64, falls die Datei fehlt: null). */
+export interface SkinEntry {
+  uuid: string;
+  name: string;
+  model: 'classic' | 'slim';
+  savedAt: number;
+  png: string | null;
+}
+
+/** Ergebnis einer Suche nach einem Spielernamen. */
+export interface SkinLookup {
+  uuid: string;
+  name: string;
+  model: 'classic' | 'slim';
+  png: string;
+}
+
 export interface AppInfo {
   version: string;
   dataDir: string;
@@ -325,6 +342,11 @@ export interface EzApi {
   news(): Promise<NewsItem[]>;
   stats(): Promise<PlayerStats>;
   releases(): Promise<ReleaseInfo[]>;
+  skinLookup(name: string): Promise<SkinLookup>;
+  skinList(): Promise<SkinEntry[]>;
+  skinSave(name: string): Promise<SkinEntry>;
+  skinRemove(uuid: string): Promise<void>;
+  skinApply(uuid: string): Promise<void>;
   perf(): Promise<PerfSample>;
   /** Minecraft-Panorama (4 Seitenbilder) als data:-URLs für den Hintergrund */
   panorama(): Promise<string[]>;

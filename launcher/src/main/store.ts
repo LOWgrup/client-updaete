@@ -1,14 +1,23 @@
-// Speichert Einstellungen und Accounts als JSON im ezclient-Ordner.
+// Speichert Einstellungen und Accounts als JSON im .lowclient-Ordner.
 import { app, safeStorage } from 'electron';
 import { randomUUID } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import { join } from 'node:path';
 import { isLang } from '../shared/i18n';
 import type { GameProfile, Settings } from '../shared/types';
 import { API_URL, LOCAL_API_URL } from './constants';
 
-export const DATA_DIR = join(app.getPath('appData'), '.ezclient');
+export const DATA_DIR = join(app.getPath('appData'), '.lowclient');
+// Einmalig: Daten aus dem alten Ordner (.ezclient) übernehmen, damit Konten, Profile und Mods erhalten bleiben.
+const LEGACY_DATA_DIR = join(app.getPath('appData'), '.ezclient');
+if (existsSync(LEGACY_DATA_DIR) && !existsSync(DATA_DIR)) {
+  try {
+    renameSync(LEGACY_DATA_DIR, DATA_DIR);
+  } catch (e) {
+    console.warn('[LOW CLIENT] Altes Datenverzeichnis .ezclient konnte nicht übernommen werden:', e);
+  }
+}
 mkdirSync(DATA_DIR, { recursive: true });
 
 /** Ordner mit den mitgelieferten ezclient-Mods (ein Unterordner pro Minecraft-Version). */

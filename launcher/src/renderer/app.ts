@@ -20,7 +20,7 @@ import { Dropdown, type DropdownOption } from './dropdown.js';
 import { LogParser } from './log.js';
 import type { ModelJson } from './mcmodel.js';
 import { BACK_SLOTS, PlayerPreview, renderThumbnail, SLOTS } from './preview3d.js';
-import type { CapeChoice, DeviceCodeInfo, GameProfile, NewsItem, OfficialCape, OfficialCapesState, ImportWhat, LauncherSource, ProfilesState, ReleaseInfo } from '../shared/types';
+import type { CapeChoice, DeviceCodeInfo, GameProfile, NewsItem, OfficialCape, OfficialCapesState, ImportWhat, LauncherSource, ProfilesState, ReleaseInfo, SkinEntry, SkinLookup } from '../shared/types';
 import { DEFAULT_PROFILE_COLOR, PROFILE_COLORS, PROFILE_ICONS } from '../shared/profile-style';
 import { CLIENTS, clientAllows, clientFor, loaderForClient, type ClientId } from '../shared/client-ranges';
 import { COSMETICS_MAINTENANCE } from '../shared/flags';
@@ -167,6 +167,7 @@ function showPage(page: string): void {
   if (page === 'cosmetics' && !COSMETICS_MAINTENANCE) void openCosmetics();
   if (page === 'servers') void loadServers();
   if (page === 'news') void renderNewsPage();
+  if (page === 'cosmetics') void renderSkinLibrary();
   if (page === 'profiles') renderProfilesPage();
 }
 
@@ -2240,3 +2241,79 @@ function applyPerfWidget(): void {
     perfTimer = null;
   }
 }
+
+// ---------- Skins: suchen, speichern, verwenden ----------
+function skinImage(png: string | null, alt: string): HTMLElement {
+  return h('img', { className: 'skin-img', src: png ? `data:image/png;base64,${png}` : '', alt });
+}
+
+async function renderSkinLibrary(): Promise<void> {
+  const box = $('skin-saved');
+  const list = await ez.skinList().catch((): SkinEntry[] => []);
+  box.replaceChildren(
+    ...(list.length ? list.map(skinCard) : [h('p', { className: 'muted', textContent: t('skins.emptyLibrary') })]),
+  );
+}
+
+function skinCard(s: SkinEntry): HTMLElement {
+  const use = h('button', { className: 'secondary', type: 'button', textContent: t('skins.use') });
+  use.addEventListener('click', async () => {
+    try {
+      await ez.skinApply(s.uuid);
+      toast(t('skins.applied'));
+    } catch (e) {
+      toast(errorText(e));
+    }
+  });
+  const del = h('button', { className: 'icon-button danger', type: 'button', title: t('skins.delete') }, icon(ICON.trash));
+  del.addEventListener('click', async () => {
+    await ez.skinRemove(s.uuid);
+    void renderSkinLibrary();
+  });
+  return h(
+    'div',
+    { className: 'skin-card glass' },
+    skinImage(s.png, s.name),
+    h('strong', { textContent: s.name }),
+    h('span', { className: 'muted', textContent: s.model }),
+    h('div', { className: 'skin-actions' }, use, del),
+  );
+}
+
+async function searchSkin(): Promise<void> {
+  const name = $<HTMLInputElement>('skin-name').value.trim();
+  const box = $('skin-result');
+  box.replaceChildren();
+  if (!name) return;
+  box.replaceChildren(h('p', { className: 'muted', textContent: t('news.loading') }));
+  try {
+    const found: SkinLookup = await ez.skinLookup(name);
+    const save = h('button', { className: 'primary-small', type: 'button', textContent: t('skins.save') });
+    save.addEventListener('click', async () => {
+      try {
+        await ez.skinSave(found.name);
+        toast(t('skins.saved'));
+        void renderSkinLibrary();
+      } catch (e) {
+        toast(errorText(e));
+      }
+    });
+    box.replaceChildren(
+      h(
+        'div',
+        { className: 'skin-card glass' },
+        skinImage(found.png, found.name),
+        h('strong', { textContent: found.name }),
+        h('span', { className: 'muted', textContent: found.model }),
+        save,
+      ),
+    );
+  } catch (e) {
+    box.replaceChildren(h('p', { className: 'error', textContent: errorText(e) }));
+  }
+}
+
+$('skin-search-btn').addEventListener('click', () => void searchSkin());
+$<HTMLInputElement>('skin-name').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') void searchSkin();
+});

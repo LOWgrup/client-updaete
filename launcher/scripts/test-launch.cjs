@@ -11,7 +11,7 @@ const { offlineUuid } = require('../dist/core/microsoft');
 
 const version = process.argv[2] ?? '26.3';
 const seconds = Number(process.argv[3] ?? 60);
-const dataDir = join(process.env.APPDATA ?? join(os.homedir(), '.config'), '.ezclient');
+const dataDir = join(process.env.APPDATA ?? join(os.homedir(), '.config'), '.lowclient');
 const clientMods = join(__dirname, '..', 'client-mods');
 
 (async () => {

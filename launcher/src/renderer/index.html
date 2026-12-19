@@ -153,6 +153,16 @@
         <div class="maintenance-card glass" id="cosmetics-maintenance" hidden>
           <h2 data-i18n="cosmetics.maintenanceTitle"></h2>
         </div>
+        <section class="skin-library glass" id="skin-library">
+          <h3 data-i18n="skins.title"></h3>
+          <div class="skin-search">
+            <input type="text" id="skin-name" maxlength="16" data-i18n-placeholder="skins.placeholder" />
+            <button type="button" class="primary-small" id="skin-search-btn" data-i18n="skins.search"></button>
+          </div>
+          <div class="skin-result" id="skin-result"></div>
+          <h4 data-i18n="skins.saved"></h4>
+          <div class="skin-grid" id="skin-saved"></div>
+        </section>
         <div class="cosmetics-layout">
           <div class="preview-panel glass">
             <canvas id="preview-canvas"></canvas>
