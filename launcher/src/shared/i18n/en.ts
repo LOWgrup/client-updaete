@@ -19,6 +19,7 @@ const en = {
   'news.empty': 'No news yet.',
   'news.noNotes': 'No notes were added for this version.',
   'profiles.recent': 'Recently played',
+  'skins.resetPreview': 'Back to my skin',
   'skins.title': 'Skins',
   'skins.placeholder': 'Player name (e.g. Notch)',
   'skins.search': 'Search',

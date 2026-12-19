@@ -20,6 +20,7 @@ const ru: Dictionary = {
   'news.empty': 'Новостей пока нет.',
   'news.noNotes': 'Для этой версии заметки не добавлены.',
   'profiles.recent': 'Недавно играли',
+  'skins.resetPreview': 'Вернуться к моему скину',
   'skins.title': 'Скины',
   'skins.placeholder': 'Имя игрока (например, Notch)',
   'skins.search': 'Найти',

@@ -20,6 +20,7 @@ const tr: Dictionary = {
   'news.empty': 'Henüz haber yok.',
   'news.noNotes': 'Bu sürüm için not eklenmedi. Değişiklikler için GitHub sürüm sayfasına bak.',
   'profiles.recent': 'Son oynananlar',
+  'skins.resetPreview': 'Kendi skinime dön',
   'skins.title': 'Skin',
   'skins.placeholder': 'Oyuncu adı (ör. Notch)',
   'skins.search': 'Ara',

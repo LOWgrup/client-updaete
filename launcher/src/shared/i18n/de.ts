@@ -20,6 +20,7 @@ const de: Dictionary = {
   'news.empty': 'Noch keine Neuigkeiten.',
   'news.noNotes': 'Für diese Version wurden keine Notizen hinzugefügt.',
   'profiles.recent': 'Zuletzt gespielt',
+  'skins.resetPreview': 'Zurück zu meinem Skin',
   'skins.title': 'Skins',
   'skins.placeholder': 'Spielername (z. B. Notch)',
   'skins.search': 'Suchen',

@@ -20,7 +20,7 @@ import { Dropdown, type DropdownOption } from './dropdown.js';
 import { LogParser } from './log.js';
 import type { ModelJson } from './mcmodel.js';
 import { BACK_SLOTS, PlayerPreview, renderThumbnail, SLOTS } from './preview3d.js';
-import type { CapeChoice, DeviceCodeInfo, GameProfile, NewsItem, OfficialCape, OfficialCapesState, ImportWhat, LauncherSource, ProfilesState, ReleaseInfo, SkinEntry, SkinLookup } from '../shared/types';
+import type { CapeChoice, DeviceCodeInfo, GameProfile, NewsItem, OfficialCape, OfficialCapesState, ImportWhat, LauncherSource, ProfilesState, ReleaseInfo, SkinEntry, SkinInfo, SkinLookup } from '../shared/types';
 import { DEFAULT_PROFILE_COLOR, PROFILE_COLORS, PROFILE_ICONS } from '../shared/profile-style';
 import { CLIENTS, clientAllows, clientFor, loaderForClient, type ClientId } from '../shared/client-ranges';
 import { COSMETICS_MAINTENANCE } from '../shared/flags';
@@ -1256,6 +1256,10 @@ let cosmetics: CosmeticsState | null = null;
 let slotTab: CosmeticSlot = 'cape';
 let preview: PlayerPreview | null = null;
 let homePreview: PlayerPreview | null = null;
+/** 3D-Vorschau im Skin-Bereich (zeigt gesuchte oder gespeicherte Skins). */
+let skinPreview: PlayerPreview | null = null;
+/** Skin, der in der Skin-Vorschau gezeigt wird; null = eigener Skin. */
+let skinOverride: SkinInfo | null = null;
 let skinVersion = 0;
 const appliedSkin = new WeakMap<PlayerPreview, number>();
 const models = new Map<string, Promise<ModelJson>>();
@@ -1289,6 +1293,7 @@ function model(id: string): Promise<ModelJson> {
 
 /** Zeigt ein Cosmetic auf einer 3D-Figur (oder entfernt es bei id = null). */
 async function showOn(target: PlayerPreview | null, slot: CosmeticSlot, id: string | null): Promise<void> {
+  if (target === preview && skinPreview) void showOn(skinPreview, slot, id);
   if (!target) return;
   const tokens = previewTokens.get(target) ?? {};
   previewTokens.set(target, tokens);
@@ -1317,6 +1322,7 @@ function currentCapeUrl(): string | null {
 }
 
 async function showCurrentCape(target: PlayerPreview | null): Promise<void> {
+  if (target === preview && skinPreview) void showCurrentCape(skinPreview);
   if (!target) return;
   try {
     await target.setCape(currentCapeUrl());
@@ -1329,7 +1335,8 @@ async function syncPreview(target: PlayerPreview | null): Promise<void> {
   if (!target) return;
   if (appliedSkin.get(target) !== skinVersion) {
     appliedSkin.set(target, skinVersion);
-    await target.setSkin(await ez.skin().catch(() => ({ dataUrl: null, slim: false })));
+    const skin = target === skinPreview && skinOverride ? skinOverride : await ez.skin().catch(() => ({ dataUrl: null, slim: false }));
+    await target.setSkin(skin);
   }
   for (const slot of SLOTS) {
     if (slot === 'cape') void showCurrentCape(target);
@@ -1740,6 +1747,7 @@ async function refreshCosmetics(): Promise<void> {
   }
   void syncPreview(homePreview);
   if (preview) void syncPreview(preview);
+  if (skinPreview) void syncPreview(skinPreview);
 }
 
 /** Wartungsmodus: Hinweis statt Kosmetik-Menü, Rozette im Menü, keine Abfragen an den Kosmetik-Server. */
@@ -2012,6 +2020,7 @@ async function init(): Promise<void> {
   applyI18n();
 
   homePreview = new PlayerPreview($<HTMLCanvasElement>('home-canvas'), { distance: 92, lookAt: 17, yaw: -0.45 });
+  skinPreview = new PlayerPreview($<HTMLCanvasElement>('skin-canvas'), { distance: 92, lookAt: 17, yaw: -0.45 });
   void refreshCosmetics();
   void loadServers();
 
@@ -2255,6 +2264,13 @@ async function renderSkinLibrary(): Promise<void> {
   );
 }
 
+/** Zeigt einen Skin in der Skin-Vorschau (null = eigener Skin wieder). */
+function showSkinOnPreview(s: SkinInfo | null): void {
+  skinOverride = s;
+  skinVersion++;
+  if (skinPreview) void syncPreview(skinPreview);
+}
+
 function skinCard(s: SkinEntry): HTMLElement {
   const use = h('button', { className: 'secondary', type: 'button', textContent: t('skins.use') });
   use.addEventListener('click', async () => {
@@ -2298,6 +2314,7 @@ async function searchSkin(): Promise<void> {
         toast(errorText(e));
       }
     });
+    showSkinOnPreview({ dataUrl: `data:image/png;base64,${found.png}`, slim: found.model === 'slim' });
     box.replaceChildren(
       h(
         'div',
@@ -2314,6 +2331,7 @@ async function searchSkin(): Promise<void> {
 }
 
 $('skin-search-btn').addEventListener('click', () => void searchSkin());
+$('skin-reset').addEventListener('click', () => showSkinOnPreview(null));
 $<HTMLInputElement>('skin-name').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') void searchSkin();
 });

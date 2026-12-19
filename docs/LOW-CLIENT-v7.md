@@ -147,3 +147,9 @@
 - „Hesabıma uygula“ lädt den Skin mit dem aktiven Microsoft-Konto hoch (Minecraft-Services). Offline-Konten werden abgelehnt.
 - Die Skin-Suche ist unabhängig von der Kosmetik-Wartung.
 - Datenquellen: Mojang-API (Name zu UUID), Session-Server (Skin-Textur), Minecraft-Services (Upload). Nicht gegen die echten Server getestet.
+
+## Ek: Kozmetik ohne Wartung, Skin-Vorschau in 3D
+
+- Der Kozmetik-Bereich ist wieder aktiv (`COSMETICS_MAINTENANCE = false`). Pelerinwahl und Vorschau funktionieren.
+- Im Skin-Bereich gibt es eine eigene 3D-Vorschau. Gesuchte Skins und gespeicherte Skins (Klick auf die Karte) werden dort gezeigt. „Zurück zu meinem Skin“ stellt den eigenen Skin wieder her.
+- Pelerin- und Kosmetikwechsel werden in beiden Vorschauen gezeigt.

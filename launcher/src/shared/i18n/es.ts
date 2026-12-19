@@ -20,6 +20,7 @@ const es: Dictionary = {
   'news.empty': 'Aún no hay noticias.',
   'news.noNotes': 'No se añadieron notas para esta versión.',
   'profiles.recent': 'Jugados recientemente',
+  'skins.resetPreview': 'Volver a mi skin',
   'skins.title': 'Skins',
   'skins.placeholder': 'Nombre de jugador (p. ej. Notch)',
   'skins.search': 'Buscar',
