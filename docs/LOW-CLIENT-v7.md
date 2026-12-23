@@ -159,3 +159,7 @@
 - Im Fabric-Build (`mod/`, HUD-Editor-Versionen 1.14.4 bis 26.3) wird das eigene Namensschild immer angezeigt und bekommt ein goldenes „LC“ davor.
 - Umsetzung: `mod/.../mixin/NameTagMixin.java` (`shouldShowName` und `renderNameTag`), mit `require = 0`: findet eine Version die Methode nicht, bleibt das Spiel unverändert.
 - Nicht getestet: Die Methodennamen stammen aus den Mojang-Mappings und müssen in der CI-Derlemesi bzw. im Spiel geprüft werden.
+
+## Ek: Kozmetik wieder in Wartung
+
+- `COSMETICS_MAINTENANCE = true`: Kozmetik-Auswahl und Pelerinwahl sind wieder gesperrt („Bakımda“). Die Skin-Suche und -Verwaltung ist davon nicht betroffen.

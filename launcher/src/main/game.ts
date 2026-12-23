@@ -1,15 +1,21 @@
 // "Spielen"-Knopf: installieren, ezclient-Mods aktualisieren, Minecraft starten und überwachen.
 import { app, dialog, type BrowserWindow } from 'electron';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdir as mkdirAsync, writeFile as writeFileAsync } from 'node:fs/promises';
 import type { ChildProcess } from 'node:child_process';
 import os from 'node:os';
 import { createInterface } from 'node:readline';
+import { join } from 'node:path';
 import { LocalizedError, minecraftLang, translate } from '../shared/i18n';
+import { COSMETICS_MAINTENANCE } from '../shared/flags';
 import type { CosmeticModStatus, GameState, GameVersion, Progress } from '../shared/types';
 import { installVersion } from '../core/install';
-import { applyFpsBoost, ezclientJava, ezclientVersions, instanceDir, openInstance, ownModCurrent, writeDefaultOptions } from '../core/instances';
+import { applyFpsBoost, ezclientJava, ezclientVersions, instanceDir, openInstance, ownModCurrent, restoreFpsBoost, writeDefaultOptions } from '../core/instances';
 import { launchGame } from '../core/launch';
+import { scanModConflicts } from '../core/modDiagnostics';
 import { listGameVersions } from '../core/versions';
 import { recordSession, systemSample } from './sessions';
+import { LAUNCHER_VERSION } from '../core/http';
 import type { GameProfile, Loader } from '../shared/types';
 import { presenceLauncher, presencePlaying } from './discord';
 import { launchAccount, selectedAccount } from './accounts';
@@ -59,6 +65,48 @@ let state: GameState = { running: false };
 /** Profil, das gerade startet oder läuft – es lässt sich dann nicht bearbeiten oder löschen. */
 let busyProfileId: string | null = null;
 const lastLines: string[] = [];
+const LATEST_CRASH_REPORT = join(DATA_DIR, 'crash-reports', 'latest.json');
+let latestCrashReport: string | null = (() => {
+  try {
+    const saved = JSON.parse(readFileSync(LATEST_CRASH_REPORT, 'utf8')) as { file?: unknown };
+    return typeof saved.file === 'string' && existsSync(saved.file) ? saved.file : null;
+  } catch {
+    return null;
+  }
+})();
+
+export function latestCrashReportFile(): string | null {
+  return latestCrashReport;
+}
+
+async function saveCrashReport(profile: GameProfile, exitCode: number | null): Promise<string | null> {
+  try {
+    const dir = join(DATA_DIR, 'crash-reports');
+    await mkdirAsync(dir, { recursive: true });
+    const createdAt = new Date();
+    const file = join(dir, `crash-${createdAt.toISOString().replace(/[:.]/g, '-')}.json`);
+    const report = {
+      format: 'lowclient-crash-report-v1',
+      createdAt: createdAt.toISOString(),
+      launcherVersion: LAUNCHER_VERSION,
+      minecraftVersion: profile.versionId,
+      profileName: profile.name,
+      exitCode,
+      platform: process.platform,
+      osRelease: os.release(),
+      architecture: process.arch,
+      nodeVersion: process.versions.node,
+      logs: lastLines.slice(-300),
+    };
+    await writeFileAsync(file, JSON.stringify(report, null, 2), 'utf8');
+    writeFileSync(LATEST_CRASH_REPORT, JSON.stringify({ file, createdAt: createdAt.toISOString() }, null, 2), 'utf8');
+    latestCrashReport = file;
+    return file;
+  } catch (error) {
+    console.warn('[LOW CLIENT] Could not save crash report:', error);
+    return null;
+  }
+}
 
 export function profileBusy(id: string): boolean {
   return busyProfileId === id;
@@ -95,7 +143,12 @@ export function killGame(): void {
   child.kill();
 }
 
-export async function play(profileId: string, win: BrowserWindow, server: string | null = null): Promise<void> {
+export async function play(
+  profileId: string,
+  win: BrowserWindow,
+  server: string | null = null,
+  benchmark?: { file: string; durationMs: number },
+): Promise<void> {
   if (child || starting) throw new LocalizedError('error.alreadyRunning');
   const profile = findProfile(profileId);
   starting = true;
@@ -115,7 +168,7 @@ export async function play(profileId: string, win: BrowserWindow, server: string
     const info = await versionInfo(version);
     const account = await launchAccount();
     // Zufällige Pelerin: vor dem Start eine neue aus allen eigenen Pelerinen anziehen
-    if (getSettings().randomCape) {
+    if (!COSMETICS_MAINTENANCE && getSettings().randomCape) {
       await applyRandomCape().catch((e) => log(`[LOW CLIENT] Random cape not changed: ${(e as Error).message}`));
     }
     const minJava = info.ezclient ? await ezclientJava(CLIENT_MODS_DIR, version) : 0;
@@ -123,17 +176,32 @@ export async function play(profileId: string, win: BrowserWindow, server: string
     const install = await installVersion(DATA_DIR, version, loader, progress, minJava);
 
     progress({ stage: 'stage.mods', done: 0, total: 1 });
-    await openInstance(DATA_DIR, profile.id, version, loader).syncPack(CLIENT_MODS_DIR, log, getSettings().fpsBoost);
+    const instance = await openInstance(DATA_DIR, profile.id, version, loader);
+    await instance.syncPack(CLIENT_MODS_DIR, log, getSettings().fpsBoost);
+
+    // Final pre-launch check: only definitive metadata conflicts block startup.
+    // Warnings (unknown metadata / unsupported formats) remain visible in the Mods diagnostics page.
+    const modDiagnostics = loader ? await scanModConflicts(instance.folder('mod'), loader) : [];
+    const blockers = modDiagnostics.filter((item) => item.severity === 'error');
+    if (blockers.length > 0) {
+      const details = blockers.slice(0, 6).map((item) => `• ${item.title} — ${item.detail}`).join('\n');
+      const more = blockers.length > 6 ? `\n…and ${blockers.length - 6} more issue(s).` : '';
+      throw new LocalizedError('launch.modCheckFailed', { count: blockers.length, details: `${details}${more}` });
+    }
 
     progress({ stage: 'stage.starting', done: 1, total: 1 });
     const settings = getSettings();
     const gameDir = instanceDir(DATA_DIR, profile.id);
+    if (settings.fpsBoost) {
+      await applyFpsBoost(gameDir, version).catch((e) => log(`[LOW CLIENT] FPS boost not applied: ${(e as Error).message}`));
+    } else {
+      await restoreFpsBoost(gameDir).catch((e) => log(`[LOW CLIENT] FPS settings could not be restored: ${(e as Error).message}`));
+    }
     await writeDefaultOptions(gameDir, minecraftLang(settings.language, info.releaseTime));
-    if (settings.fpsBoost) await applyFpsBoost(gameDir).catch((e) => log(`[LOW CLIENT] FPS boost not applied: ${(e as Error).message}`));
     // Damit man auch im Spiel Cosmetics anziehen kann – ohne dass die Mod den Minecraft-Token weitergeben muss.
     // Ist der Cosmetics-Server gerade nicht erreichbar, startet das Spiel trotzdem.
     const selected = selectedAccount();
-    const cosmetics = selected?.type === 'microsoft' && apiUrl() ? await cosmeticsSession(selected).catch(() => null) : null;
+    const cosmetics = !COSMETICS_MAINTENANCE && selected?.type === 'microsoft' && apiUrl() ? await cosmeticsSession(selected).catch(() => null) : null;
     lastLines.length = 0;
     child = await launchGame({
       install,
@@ -141,7 +209,11 @@ export async function play(profileId: string, win: BrowserWindow, server: string
       account,
       clientId: getAccountsFile().clientId,
       memoryMb: profile.memoryMb ?? settings.memoryMb,
-      systemProperties: { 'ezclient.api': apiUrl(), ...(cosmetics ? { 'ezclient.session': cosmetics } : {}) },
+      systemProperties: {
+        ...(!COSMETICS_MAINTENANCE ? { 'ezclient.api': apiUrl() } : {}),
+        ...(cosmetics ? { 'ezclient.session': cosmetics } : {}),
+        ...(benchmark ? { 'lowclient.benchmark.file': benchmark.file, 'lowclient.benchmark.durationMs': String(benchmark.durationMs) } : {}),
+      },
       joinServer: server,
       jvmArgs: settings.fpsBoost ? FPS_BOOST_JVM : undefined,
       fixedHeap: settings.fpsBoost,
@@ -178,7 +250,7 @@ export async function play(profileId: string, win: BrowserWindow, server: string
   }
 
   killedByUser = false;
-  const finished = (code: number | null, crashed: boolean) => {
+  const finished = async (code: number | null, crashed: boolean) => {
     if (child !== proc) return;
     child = null;
     busyProfileId = null;
@@ -186,23 +258,24 @@ export async function play(profileId: string, win: BrowserWindow, server: string
       recordSession(profile.id, runningSince, Date.now());
       runningSince = null;
     }
+    const crashReportPath = crashed ? await saveCrashReport(profile, code) : null;
     presenceLauncher();
-    state = { running: false, exitCode: code, crashed, lastLines: crashed ? lastLines.slice(-60) : [] };
+    state = { running: false, exitCode: code, crashed, lastLines: crashed ? lastLines.slice(-60) : [], crashReportPath };
     if (!win.isDestroyed()) {
       win.show();
       send('game-state', state);
       return;
     }
-    // Das Fenster ist schon zu (Modus „Kapat“). Bei einem Absturz zeigt ein Hinweis den Grund, dann beendet sich der Launcher.
-    if (crashed) dialog.showErrorBox(translate(getSettings().language, 'home.crashTitle'), lastLines.slice(-30).join('\n'));
+    // The launcher may have been hidden/closed. The local report is saved before the dialog appears.
+    if (crashed) dialog.showErrorBox(translate(getSettings().language, 'home.crashTitle'), `${lastLines.slice(-30).join('\n')}\n\n${crashReportPath ?? 'Crash report could not be saved.'}`);
     app.quit();
   };
-  // Java ließ sich gar nicht starten: dann kommt oft kein "exit" – Launcher trotzdem wieder zeigen
+  // Java may fail before emitting exit; handle both end paths exactly once.
   proc.on('error', (e) => {
     log(`[LOW CLIENT] Could not start Java: ${e.message}`);
-    finished(null, true);
+    void finished(null, true);
   });
-  proc.on('exit', (code) => finished(code, code !== 0 && code !== null && !killedByUser));
+  proc.on('exit', (code) => void finished(code, code !== 0 && code !== null && !killedByUser));
 }
 
 /** Kozmetik braucht die LOW-CLIENT-Mod im Spielordner des Profils. Hier steht, ob sie dort schon aktuell ist. */

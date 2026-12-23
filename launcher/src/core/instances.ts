@@ -35,6 +35,8 @@ interface IndexEntry {
   title: string;
   iconUrl: string | null;
   source: InstalledItem['source'];
+  /** True after inspecting a local JAR once, including when it has no embedded icon. */
+  metadataRead?: boolean;
 }
 
 interface InstanceIndex {
@@ -60,8 +62,34 @@ export async function writeDefaultOptions(dir: string, minecraftLang: string): P
   await writeFile(file, `lang:${minecraftLang}\ntutorialStep:none\nonboardAccessibility:false\n`);
 }
 
-/** FPS Boost: schreibt niedrige Grafikwerte in die options.txt. Alle anderen Einstellungen bleiben unverändert. */
-const FPS_BOOST_OPTIONS: Record<string, string> = {
+/** FPS Boost: version-aware graphics settings so old clients ignore no modern-only keys. */
+const CLASSIC_FPS_BOOST_OPTIONS: Record<string, string> = {
+  fancyGraphics: 'false',
+  renderDistance: '6',
+  particles: '2',
+  entityShadows: 'false',
+  ao: '0',
+  enableVsync: 'false',
+  maxFps: '260',
+  useVbo: 'true',
+  renderClouds: 'false',
+};
+
+/** Options shared by 1.13–1.15.2, before graphicsMode was introduced. */
+const PRE_16_FPS_BOOST_OPTIONS: Record<string, string> = {
+  fancyGraphics: 'false',
+  renderDistance: '8',
+  particles: '2',
+  entityShadows: 'false',
+  biomeBlendRadius: '0',
+  mipmapLevels: '0',
+  ao: 'false',
+  enableVsync: 'false',
+  maxFps: '260',
+};
+
+/** Options shared by 1.16+ before the 1.21.11 graphics-preset change. */
+const MODERN_FPS_BOOST_OPTIONS: Record<string, string> = {
   graphicsMode: '0',
   renderDistance: '8',
   particles: '2',
@@ -71,32 +99,127 @@ const FPS_BOOST_OPTIONS: Record<string, string> = {
   ao: 'false',
   enableVsync: 'false',
   maxFps: '260',
-  simulationDistance: '6',
   entityDistanceScaling: '0.75',
-  useVbo: 'true',
-  fboEnable: 'true',
-  showAutosaveIndicator: 'false',
-  reducedDebugInfo: 'false',
 };
 
-export async function applyFpsBoost(dir: string): Promise<void> {
+function compareMinecraftVersions(a: string, b: string): number {
+  const left = a.split('.').map((part) => Number.parseInt(part, 10) || 0);
+  const right = b.split('.').map((part) => Number.parseInt(part, 10) || 0);
+  for (let i = 0; i < Math.max(left.length, right.length); i++) {
+    const difference = (left[i] ?? 0) - (right[i] ?? 0);
+    if (difference !== 0) return difference;
+  }
+  return 0;
+}
+
+function fpsOptionsForVersion(version: string): Record<string, string> {
+  if (compareMinecraftVersions(version, '1.13') < 0) return CLASSIC_FPS_BOOST_OPTIONS;
+  if (compareMinecraftVersions(version, '1.16') < 0) return PRE_16_FPS_BOOST_OPTIONS;
+
+  const options: Record<string, string> = { ...MODERN_FPS_BOOST_OPTIONS };
+  if (compareMinecraftVersions(version, '1.18') < 0) delete options.simulationDistance;
+  else options.simulationDistance = '6';
+
+  // Minecraft 1.21.11 replaced graphicsMode with graphicsPreset; 26.x keeps the new key.
+  if (compareMinecraftVersions(version, '1.21.11') >= 0) {
+    delete options.graphicsMode;
+    options.graphicsPreset = 'fast';
+  }
+  return options;
+}
+
+const FPS_BOOST_BACKUP = '.lowclient-fps-original.json';
+
+/** Applies optimized options once, preserving the user's exact original options for a later rollback. */
+export async function applyFpsBoost(dir: string, mcVersion = ''): Promise<void> {
+  const options = fpsOptionsForVersion(mcVersion || '1.21.10');
   const file = join(dir, 'options.txt');
+  const backup = join(dir, FPS_BOOST_BACKUP);
+  await mkdir(dir, { recursive: true });
+  if (!existsSync(backup)) {
+    const existed = existsSync(file);
+    const contents = existed ? await readFile(file, 'utf8') : '';
+    await writeFile(backup, JSON.stringify({ version: 1, existed, contents }, null, 2), 'utf8');
+  }
   const lines = existsSync(file) ? (await readFile(file, 'utf8')).split(/\r?\n/).filter((line) => line !== '') : [];
   const done = new Set<string>();
   const out = lines.map((line) => {
     const key = line.split(':')[0];
-    if (!Object.hasOwn(FPS_BOOST_OPTIONS, key)) return line;
+    if (!Object.hasOwn(options, key)) return line;
     done.add(key);
-    return `${key}:${FPS_BOOST_OPTIONS[key]}`;
+    return `${key}:${options[key]}`;
   });
-  for (const [key, value] of Object.entries(FPS_BOOST_OPTIONS)) {
+  for (const [key, value] of Object.entries(options)) {
     if (!done.has(key)) out.push(`${key}:${value}`);
   }
-  await mkdir(dir, { recursive: true });
   await writeFile(file, out.join('\n') + '\n');
 }
 
+/** Restores the exact pre-boost options.txt; no backup means the user's settings are left untouched. */
+export async function restoreFpsBoost(dir: string): Promise<boolean> {
+  const backup = join(dir, FPS_BOOST_BACKUP);
+  if (!existsSync(backup)) return false;
+  let saved: { version?: number; existed?: boolean; contents?: string };
+  try {
+    saved = JSON.parse(await readFile(backup, 'utf8')) as typeof saved;
+  } catch {
+    throw new Error('LOW CLIENT FPS backup could not be read; options.txt was left unchanged.');
+  }
+  if (saved.version !== 1 || typeof saved.existed !== 'boolean' || typeof saved.contents !== 'string') {
+    throw new Error('LOW CLIENT FPS backup has an unsupported format; options.txt was left unchanged.');
+  }
+  const file = join(dir, 'options.txt');
+  if (saved.existed) await writeFile(file, saved.contents, 'utf8');
+  else await rm(file, { force: true });
+  await rm(backup, { force: true });
+  return true;
+}
+
 const baseName = (file: string) => file.replace(/\.disabled$/, '');
+
+interface LocalModMetadata {
+  valid: boolean;
+  title: string;
+  iconUrl: string | null;
+}
+
+/** Reads common Fabric JAR metadata and embeds small icon assets as data URLs. */
+function inspectLocalModJar(filePath: string, fallbackTitle: string): LocalModMetadata {
+  try {
+    const zip = new AdmZip(filePath);
+    const entry = zip.getEntry('fabric.mod.json');
+    if (!entry) return { valid: false, title: fallbackTitle, iconUrl: null };
+    const metadata = JSON.parse(entry.getData().toString('utf8')) as { name?: unknown; icon?: unknown };
+    const title = typeof metadata.name === 'string' && metadata.name.trim() ? metadata.name.trim() : fallbackTitle;
+    let iconPath: string | null = null;
+    if (typeof metadata.icon === 'string') iconPath = metadata.icon;
+    else if (metadata.icon && typeof metadata.icon === 'object' && !Array.isArray(metadata.icon)) {
+      const choices = Object.entries(metadata.icon as Record<string, unknown>)
+        .filter(([, value]) => typeof value === 'string')
+        .sort((a, b) => Number(b[0]) - Number(a[0]));
+      iconPath = (choices[0]?.[1] as string | undefined) ?? null;
+    }
+
+    let iconUrl: string | null = null;
+    if (iconPath) {
+      const normalized = iconPath.replace(/\\/g, '/').replace(/^\/+/, '');
+      const segments = normalized.split('/');
+      const extension = normalized.split('.').pop()?.toLowerCase();
+      const mime = extension === 'png' ? 'image/png' : extension === 'jpg' || extension === 'jpeg' ? 'image/jpeg' : extension === 'webp' ? 'image/webp' : null;
+      if (!segments.includes('..') && mime) {
+        const iconEntry = zip.getEntry(normalized);
+        if (iconEntry) {
+          const bytes = iconEntry.getData();
+          // Keep the index small and avoid embedding unexpected large assets.
+          if (bytes.length > 0 && bytes.length <= 512 * 1024) iconUrl = `data:${mime};base64,${bytes.toString('base64')}`;
+        }
+      }
+    }
+    return { valid: true, title, iconUrl };
+  } catch {
+    return { valid: false, title: fallbackTitle, iconUrl: null };
+  }
+}
 
 class Instance {
   private indexFile: string;
@@ -111,7 +234,11 @@ class Instance {
 
   async readIndex(): Promise<InstanceIndex> {
     try {
-      return JSON.parse(await readFile(this.indexFile, 'utf8')) as InstanceIndex;
+      const parsed = JSON.parse(await readFile(this.indexFile, 'utf8')) as Partial<InstanceIndex> | null;
+      if (!parsed || typeof parsed !== 'object' || !parsed.files || typeof parsed.files !== 'object' || Array.isArray(parsed.files)) {
+        return { files: {} };
+      }
+      return { ...parsed, files: parsed.files as Record<string, IndexEntry> };
     } catch {
       return { files: {} };
     }
@@ -135,20 +262,36 @@ class Instance {
   async list(type: ProjectType): Promise<InstalledItem[]> {
     const index = await this.readIndex();
     const files = await readdir(this.folder(type)).catch(() => [] as string[]);
-    return files
-      .filter((f) => /\.(jar|zip)(\.disabled)?$/.test(f))
-      .map((file) => {
-        const meta = index.files[baseName(file)];
-        return {
-          file,
-          title: meta?.title ?? baseName(file),
-          enabled: !file.endsWith('.disabled'),
-          source: meta?.source ?? 'unknown',
+    const result: InstalledItem[] = [];
+    let indexChanged = false;
+    for (const file of files.filter((f) => /\.(jar|zip)(\.disabled)?$/.test(f))) {
+      const key = baseName(file);
+      let meta = index.files[key];
+      // Mods copied from another launcher or manually placed in this profile are inspected once.
+      if (type === 'mod' && meta?.source !== 'ezclient' && meta?.metadataRead !== true) {
+        const details = inspectLocalModJar(join(this.folder(type), file), meta?.title ?? key.replace(/\.jar$/i, ''));
+        meta = {
           projectId: meta?.projectId ?? null,
-          iconUrl: meta?.iconUrl ?? null,
+          versionId: meta?.versionId ?? null,
+          title: meta?.title || details.title,
+          iconUrl: meta?.iconUrl ?? details.iconUrl,
+          source: meta?.source ?? 'unknown',
+          metadataRead: true,
         };
-      })
-      .sort((a, b) => a.title.localeCompare(b.title));
+        index.files[key] = meta;
+        indexChanged = true;
+      }
+      result.push({
+        file,
+        title: meta?.title ?? key,
+        enabled: !file.endsWith('.disabled'),
+        source: meta?.source ?? 'unknown',
+        projectId: meta?.projectId ?? null,
+        iconUrl: meta?.iconUrl ?? null,
+      });
+    }
+    if (indexChanged) await this.writeIndex(index);
+    return result.sort((a, b) => a.title.localeCompare(b.title));
   }
 
   /** Entfernt alle Dateien eines Projekts (alte Versionen beim Update). */
@@ -187,6 +330,7 @@ class Instance {
         title: project?.title ?? file.filename,
         iconUrl: project?.icon_url ?? null,
         source: keepSource,
+        metadataRead: true,
       };
     }
     await this.writeIndex(index);
@@ -198,36 +342,34 @@ class Instance {
    */
   async importFiles(type: ProjectType, sources: string[]): Promise<number> {
     const ext = type === 'mod' ? '.jar' : '.zip';
-    const plan: { src: string; file: string; title: string }[] = [];
+    const plan: { src: string; file: string; title: string; iconUrl: string | null }[] = [];
     for (const src of sources) {
       const file = basename(src);
       const bad = () => new LocalizedError('mods.importBadFile', { name: file });
       if (!file.toLowerCase().endsWith(ext)) throw bad();
-      let zip: AdmZip;
       try {
-        zip = new AdmZip(src);
+        // Validate the archive before modifying the profile.
+        new AdmZip(src);
       } catch {
         throw bad();
       }
       let title = file.slice(0, -ext.length);
+      let iconUrl: string | null = null;
       if (type === 'mod') {
-        const entry = zip.getEntry('fabric.mod.json');
-        if (!entry) throw bad();
-        try {
-          title = JSON.parse(entry.getData().toString('utf8')).name || title;
-        } catch {
-          throw bad();
-        }
+        const metadata = inspectLocalModJar(src, title);
+        if (!metadata.valid) throw bad();
+        title = metadata.title;
+        iconUrl = metadata.iconUrl;
       }
       if (this.present(type, file) || plan.some((p) => p.file === file)) throw new LocalizedError('mods.importExists', { name: file });
-      plan.push({ src, file, title });
+      plan.push({ src, file, title, iconUrl });
     }
 
     await mkdir(this.folder(type), { recursive: true });
     const index = await this.readIndex();
-    for (const { src, file, title } of plan) {
+    for (const { src, file, title, iconUrl } of plan) {
       await copyFile(src, join(this.folder(type), file));
-      index.files[file] = { projectId: null, versionId: null, title, iconUrl: null, source: 'user' };
+      index.files[file] = { projectId: null, versionId: null, title, iconUrl, source: 'user', metadataRead: type === 'mod' };
     }
     await this.writeIndex(index);
     return plan.length;
@@ -316,14 +458,21 @@ class Instance {
     const source = join(sourceDir, jar);
     const target = join(this.folder('mod'), jar);
     const sha1 = async (p: string) => createHash('sha1').update(await readFile(p)).digest('hex');
-    if (existsSync(target) && (await sha1(source)) === (await sha1(target))) return;
+    if (existsSync(target) && (await sha1(source)) === (await sha1(target))) {
+      const entry = index.files[jar];
+      if (!entry || entry.source !== 'ezclient' || entry.title !== 'LOW CLIENT') {
+        index.files[jar] = { projectId: 'ezclient', versionId: null, title: 'LOW CLIENT', iconUrl: null, source: 'ezclient', metadataRead: true };
+        await this.writeIndex(index);
+      }
+      return;
+    }
 
     for (const [file] of old) {
       await rm(join(this.folder('mod'), file), { force: true });
       delete index.files[file];
     }
     await copyFile(source, target);
-    index.files[jar] = { projectId: 'ezclient', versionId: null, title: 'LOW CLIENT', iconUrl: null, source: 'ezclient' };
+    index.files[jar] = { projectId: 'ezclient', versionId: null, title: 'LOW CLIENT', iconUrl: null, source: 'ezclient', metadataRead: true };
     await this.writeIndex(index);
   }
 }

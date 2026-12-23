@@ -19,6 +19,7 @@ body{background:#080808}.backdrop{opacity:.22}.backdrop-tint{background:linear-g
 .profile-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .profile-card-name{margin:0;font-size:20px;font-weight:800;line-height:1.2;word-break:break-word}
 .profile-card-meta{margin:0;font-size:13px}
+.profile-card-meta-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .profile-badge{flex:none;padding:4px 10px;border-radius:999px;background:rgba(245,196,0,.14);color:#f5c400;font-size:11px;font-weight:800;letter-spacing:.06em}
 .profile-card-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:auto}
 .profile-form{display:grid;gap:14px}
@@ -60,9 +61,185 @@ body{background:#080808}.backdrop{opacity:.22}.backdrop-tint{background:linear-g
 /* ---- Profil-Aussehen: Symbol, Akzentfarbe ---- */
 .profile-card{border-top:3px solid var(--profile-color,#f5c400)}
 .profile-card-title{display:flex;align-items:center;gap:8px;flex:1;min-width:0;flex-wrap:wrap}
-.profile-avatar{display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border-radius:12px;color:#0b0b0b;font-size:20px;font-weight:900;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.profile-avatar{display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;overflow:hidden;white-space:nowrap;border-radius:12px;color:#0b0b0b;font-size:20px;font-weight:900;box-shadow:0 8px 20px rgba(0,0,0,.35)}
 .style-choices{display:flex;flex-wrap:wrap;gap:8px}
 .icon-choice{width:36px;height:36px;padding:0;border-radius:10px;border:1px solid #302a1a;background:rgba(255,255,255,.04);font-size:18px;line-height:1;cursor:pointer}
 .icon-choice.selected{border-color:#f5c400;box-shadow:0 0 0 2px rgba(245,196,0,.28)}
 .color-choice{width:28px;height:28px;padding:0;border-radius:50%;border:2px solid transparent;cursor:pointer}
 .color-choice.selected{border-color:#f6f3e9;box-shadow:0 0 0 2px rgba(0,0,0,.7)}
+
+
+/* ---- LOW CLIENT Winter Update: icy ambience, LOW gold identity remains intact ---- */
+body{background:radial-gradient(900px 520px at 82% 12%,rgba(125,190,235,.12),transparent 72%),#070a0d}
+.backdrop{background:radial-gradient(900px 520px at 82% 22%,rgba(110,175,225,.18),transparent 70%),#070a0d}
+.backdrop-tint{background:linear-gradient(115deg,rgba(2,7,12,.94),rgba(5,12,19,.80)),radial-gradient(900px 600px at 78% 15%,rgba(132,190,230,.12),transparent 68%)}
+.winter-overlay{position:fixed;inset:0;z-index:3;overflow:hidden;pointer-events:none;opacity:.42}
+.winter-overlay::before,.winter-overlay::after{content:"";position:absolute;inset:-110% 0 0;background-repeat:repeat;background-size:280px 260px;will-change:transform}
+.winter-overlay::before{background-image:radial-gradient(2px 2px at 18px 24px,rgba(235,248,255,.88) 98%,transparent),radial-gradient(1.5px 1.5px at 92px 74px,rgba(214,237,250,.8) 98%,transparent),radial-gradient(2.5px 2.5px at 184px 118px,rgba(255,255,255,.72) 98%,transparent),radial-gradient(1.5px 1.5px at 238px 206px,rgba(220,241,255,.8) 98%,transparent);animation:lowSnowFall 24s linear infinite}
+.winter-overlay::after{inset:-130% 0 0;background-size:390px 340px;background-image:radial-gradient(3px 3px at 55px 44px,rgba(255,255,255,.7) 98%,transparent),radial-gradient(2px 2px at 260px 162px,rgba(204,231,248,.7) 98%,transparent),radial-gradient(2px 2px at 340px 280px,rgba(255,255,255,.65) 98%,transparent);opacity:.56;animation:lowSnowFall 36s linear infinite reverse}
+@keyframes lowSnowFall{from{transform:translate3d(0,-3%,0)}to{transform:translate3d(22px,38%,0)}}
+.topbar{background:linear-gradient(180deg,rgba(7,12,17,.96),rgba(8,13,19,.84));border-bottom-color:rgba(155,205,238,.18)}
+.glass{background:linear-gradient(145deg,rgba(21,29,36,.88),rgba(10,15,20,.94));border-color:rgba(154,202,235,.16)}
+.nav{border-color:rgba(154,202,235,.18)}
+.nav-item:hover{background:rgba(145,195,230,.09)}
+.nav-indicator{background:rgba(120,184,225,.10);box-shadow:inset 0 0 0 1px rgba(165,216,247,.28),0 5px 18px rgba(70,145,195,.08)}
+.dropdown-button,input,select,textarea{border-color:#32414b!important}
+.stats-panel{margin-top:16px;padding:18px 20px;border-color:rgba(154,202,235,.22)}
+.stats-panel[hidden]{display:none}
+.stats-panel-head{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.stats-panel-head h3{margin:0 0 4px;font-size:17px}
+.stats-panel-head p{margin:0;font-size:13px}
+.stats-box{margin-top:14px;padding-top:14px;border-top:1px solid rgba(154,202,235,.14)}
+.custom-color-row{display:flex;align-items:center;gap:12px;margin-top:6px}
+.custom-color-row input[type=color]{width:48px;height:34px;padding:3px;border:1px solid #465a68!important;border-radius:9px;background:#101820!important;cursor:pointer}
+#profile-custom-icon{max-width:240px}
+.profile-hint{margin:0;font-size:12px}
+.dropdown-badge{background:rgba(120,190,235,.16)!important;color:#d6efff!important;border:1px solid rgba(160,215,250,.28)}
+@media(prefers-reduced-motion:reduce){.winter-overlay::before,.winter-overlay::after{animation:none}}
+
+.low-version-badge{display:inline-flex;align-items:center;flex:none;padding:3px 7px;border-radius:999px;background:rgba(120,190,235,.14);border:1px solid rgba(160,215,250,.28);color:#d6efff;font-size:10px;font-weight:900;letter-spacing:.05em}
+@media(max-width:760px){.stats-row{grid-template-columns:minmax(72px,1fr) 1.4fr auto;gap:7px;font-size:12px}.stats-summary{flex-wrap:wrap}.stats-hours{gap:3px}}
+@media(max-width:520px){.stats-row{grid-template-columns:1fr auto}.stats-row .stats-bar{grid-column:1/-1;grid-row:2}.stats-panel{padding:14px}.stats-chart{gap:3px}}
+
+/* Winter update additions: diagnostics, benchmark and profile safety actions. */
+.mods-installed-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.diagnostics-list{display:grid;gap:8px;margin:12px 0}
+.diagnostic-item{padding:10px 12px;border:1px solid rgba(154,202,235,.18);border-radius:10px;background:rgba(5,10,15,.34)}
+.diagnostic-item.error{border-color:rgba(226,105,105,.38)}
+.diagnostic-item.warning{border-color:rgba(225,180,95,.34)}
+.diagnostic-item.success{border-color:rgba(115,190,145,.28)}
+.diagnostic-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.diagnostic-item p{margin:5px 0;font-size:13px;color:#c5cbd0}
+.diagnostic-item small{display:block;overflow-wrap:anywhere}
+.benchmark-panel{max-width:980px}
+.benchmark-profile{margin:12px 0 8px}
+.benchmark-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:12px}
+.benchmark-metric{padding:12px;border:1px solid rgba(154,202,235,.16);border-radius:12px;background:rgba(3,9,14,.42);min-width:0}
+.benchmark-metric strong{display:block;font-size:22px;line-height:1.2;color:#f3f7fa;font-variant-numeric:tabular-nums}
+.benchmark-metric span{display:block;margin-top:6px;font-size:12px}
+.crash-actions{display:flex;align-items:center;gap:10px}
+@media(max-width:900px){.benchmark-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mods-installed-actions{justify-content:flex-start}}
+@media(max-width:520px){.benchmark-grid{grid-template-columns:1fr 1fr}.benchmark-metric strong{font-size:18px}.crash-actions{flex-wrap:wrap}}
+
+/* ---- LOW CLIENT Winter Update v39: premium cosmetics maintenance screen ---- */
+.skin-library[hidden],
+.cosmetics-layout[hidden],
+.maintenance-card[hidden],
+#cosmetic-server-setting[hidden] { display: none !important; }
+.page.active.cosmetics-maintenance-page {
+  display: block;
+  min-height: calc(100% - 4px);
+  padding: 32px clamp(18px, 4vw, 54px) 42px;
+}
+.cosmetics-maintenance-page .maintenance-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  width: min(760px, 100%);
+  min-height: 510px;
+  margin: clamp(12px, 4vh, 38px) auto;
+  padding: 48px clamp(24px, 6vw, 76px) 34px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  text-align: center;
+  border: 1px solid rgba(155, 205, 238, .22);
+  border-radius: 26px;
+  background:
+    radial-gradient(ellipse 360px 220px at 50% 4%, rgba(125, 190, 235, .13), transparent 75%),
+    radial-gradient(ellipse 340px 190px at 50% 100%, rgba(245, 196, 0, .08), transparent 76%),
+    linear-gradient(145deg, rgba(20, 28, 34, .97), rgba(8, 12, 16, .98));
+  box-shadow: 0 34px 90px rgba(0, 0, 0, .48), inset 0 1px 0 rgba(255, 255, 255, .035);
+  backdrop-filter: blur(22px);
+}
+.cosmetics-maintenance-page .maintenance-card::before,
+.cosmetics-maintenance-page .maintenance-card::after {
+  position: absolute;
+  z-index: -1;
+  content: '';
+  pointer-events: none;
+}
+.cosmetics-maintenance-page .maintenance-card::before {
+  inset: 0;
+  opacity: .45;
+  background-image: linear-gradient(rgba(178, 218, 244, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(178, 218, 244, .035) 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: linear-gradient(to bottom, transparent, #000 24%, #000 76%, transparent);
+}
+.cosmetics-maintenance-page .maintenance-card::after {
+  inset: 12px;
+  border: 1px solid rgba(255, 255, 255, .035);
+  border-radius: 18px;
+}
+.maintenance-orbit {
+  position: absolute;
+  z-index: -1;
+  width: 390px;
+  height: 390px;
+  border: 1px solid rgba(164, 211, 242, .09);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.maintenance-orbit-one { top: -268px; left: calc(50% - 195px); box-shadow: 0 0 0 26px rgba(164, 211, 242, .018), 0 0 0 54px rgba(164, 211, 242, .012); }
+.maintenance-orbit-two { right: -300px; bottom: -300px; width: 430px; height: 430px; border-color: rgba(245, 196, 0, .10); }
+.maintenance-emblem {
+  display: grid;
+  width: 88px;
+  height: 88px;
+  place-items: center;
+  margin: 2px 0 22px;
+  border: 1px solid rgba(245, 196, 0, .35);
+  border-radius: 25px;
+  background: linear-gradient(145deg, rgba(245, 196, 0, .15), rgba(111, 174, 215, .08));
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .28), 0 0 44px rgba(125, 190, 235, .08), inset 0 1px 0 rgba(255,255,255,.08);
+  color: #f5d45c;
+  animation: maintenanceFloat 5s ease-in-out infinite;
+}
+.maintenance-emblem svg { width: 48px; height: 48px; fill: none; stroke: currentColor; stroke-width: 2.15; stroke-linecap: round; stroke-linejoin: round; }
+.maintenance-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border: 1px solid rgba(245, 196, 0, .28);
+  border-radius: 999px;
+  background: rgba(245, 196, 0, .08);
+  color: #f8d75e;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .14em;
+}
+.maintenance-status-dot { width: 7px; height: 7px; border-radius: 50%; background: #f5c400; box-shadow: 0 0 12px rgba(245, 196, 0, .8); }
+.maintenance-eyebrow { margin: 18px 0 9px; color: #99b7ca; font-size: 10px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; }
+.cosmetics-maintenance-page .maintenance-card h2 {
+  max-width: 560px;
+  margin: 0;
+  color: #f7f4e9;
+  font-size: clamp(27px, 3.5vw, 40px);
+  font-weight: 900;
+  line-height: 1.16;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.maintenance-description { max-width: 520px; margin: 17px 0 0; color: #b0bac1; font-size: 14px; line-height: 1.85; text-wrap: pretty; }
+.maintenance-rule { display: flex; width: min(320px, 72%); align-items: center; gap: 10px; margin: 26px 0 18px; }
+.maintenance-rule span { height: 1px; flex: 1; background: linear-gradient(90deg, transparent, rgba(155, 205, 238, .42)); }
+.maintenance-rule span:last-child { background: linear-gradient(90deg, rgba(155, 205, 238, .42), transparent); }
+.maintenance-rule i { width: 6px; height: 6px; transform: rotate(45deg); border: 1px solid #e6c650; background: #f5c400; box-shadow: 0 0 14px rgba(245, 196, 0, .4); }
+.maintenance-foot { max-width: 480px; margin: 0; color: #8496a2; font-size: 12px; line-height: 1.7; }
+.maintenance-brand { display: grid; grid-template-columns: 28px auto; grid-template-rows: auto auto; align-items: center; column-gap: 8px; margin-top: 30px; text-align: left; }
+.maintenance-brand img { width: 28px; height: 28px; grid-row: 1 / 3; border-radius: 7px; opacity: .88; }
+.maintenance-brand span { color: #f5c400; font-size: 11px; font-weight: 900; letter-spacing: .16em; line-height: 1.1; }
+.maintenance-brand span b { color: #f4f0e3; }
+.maintenance-brand small { color: #71808a; font-size: 7px; font-weight: 800; letter-spacing: .2em; }
+@keyframes maintenanceFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .maintenance-emblem { animation: none; } }
+@media (max-width: 680px) {
+  .page.active.cosmetics-maintenance-page { padding: 18px 14px 28px; }
+  .cosmetics-maintenance-page .maintenance-card { min-height: 460px; padding: 36px 22px 28px; border-radius: 20px; }
+  .maintenance-emblem { width: 72px; height: 72px; border-radius: 21px; }
+  .maintenance-emblem svg { width: 40px; height: 40px; }
+  .maintenance-description { font-size: 13px; line-height: 1.7; }
+}
+#play-error { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 132px; overflow-y: auto; font-size: 12px; line-height: 1.55; }
