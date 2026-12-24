@@ -36,7 +36,9 @@ export function profileFolder(id: string): string {
 
 function cleanName(name: string): string {
   const trimmed = name.trim();
-  if (trimmed.length < 1 || trimmed.length > 32) throw new LocalizedError('profiles.nameInvalid');
+  if (!trimmed || Array.from(trimmed).length > 48 || /[\u0000-\u001f\u007f]/.test(trimmed)) {
+    throw new LocalizedError('profiles.nameInvalid');
+  }
   return trimmed;
 }
 
@@ -109,7 +111,7 @@ export async function duplicateProfile(id: string, name: string): Promise<Profil
       if (existsSync(path)) await cp(path, join(to, item), { recursive: true });
     }
   }
-  return createProfile({ name, versionId: source.versionId, memoryMb: source.memoryMb, icon: source.icon, color: source.color }, copyId);
+  return createProfile({ name, versionId: source.versionId, memoryMb: source.memoryMb, icon: source.icon, color: source.color, loader: source.loader ?? null }, copyId);
 }
 
 /** Löscht das Profil samt Spielordner (Welten und Mods sind dann weg). */
