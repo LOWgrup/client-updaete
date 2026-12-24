@@ -4,9 +4,6 @@ import type { UpdateChoice, UpdatePrompt } from '../shared/types';
 import { autoUpdater } from 'electron-updater';
 import { mkdir, readFile, stat } from 'node:fs/promises';
 import { playerStats, systemSample } from './sessions';
-import { createBenchmark, latestBenchmark } from './benchmark';
-import { backupSuggestedName, createProfileBackup, restoreProfileBackup } from './profileBackups';
-import { scanModConflicts } from '../core/modDiagnostics';
 import { releases } from './releases';
 import { applySkin, listSkins, lookupSkin, removeSkin, saveSkin } from './skins';
 import { presenceLauncher } from './discord';
@@ -32,7 +29,7 @@ import {
   uploadCape,
 } from './cosmetics';
 import { runDevTest } from './devtest';
-import { cosmeticModStatus, profileLoader, gameRunning, gameStartedAt, gameState, getVersions, killGame, play, prepareCosmeticMod, profileBusy, versionInfo, latestCrashReportFile } from './game';
+import { cosmeticModStatus, profileLoader, gameRunning, gameStartedAt, gameState, getVersions, killGame, play, prepareCosmeticMod, profileBusy, versionInfo } from './game';
 import { panoramaImages } from './panorama';
 import {
   createProfile,
@@ -265,27 +262,6 @@ function registerIpc(): void {
     return deleteProfile(id);
   });
   handle('profiles:activate', (id: string) => setActiveProfile(id));
-  handle('profiles:backup', async (profileId: string) => {
-    assertNotBusy(profileId);
-    const profile = findProfile(profileId);
-    const result = await dialog.showSaveDialog(mainWindow(), {
-      defaultPath: backupSuggestedName(profile),
-      filters: [{ name: 'LOW CLIENT profile backup', extensions: ['zip'] }],
-    });
-    if (result.canceled || !result.filePath) return null;
-    await createProfileBackup(profileId, result.filePath);
-    return result.filePath;
-  });
-  handle('profiles:restore', async (profileId: string) => {
-    assertNotBusy(profileId);
-    const result = await dialog.showOpenDialog(mainWindow(), {
-      properties: ['openFile'],
-      filters: [{ name: 'LOW CLIENT profile backup', extensions: ['zip'] }],
-    });
-    if (result.canceled || !result.filePaths[0]) return false;
-    await restoreProfileBackup(profileId, result.filePaths[0]);
-    return true;
-  });
 
   handle('play', (profileId: string, server?: string) => {
     setActiveProfile(profileId);
@@ -294,17 +270,6 @@ function registerIpc(): void {
   handle('servers', () => serverList());
   handle('news', () => news());
   handle('stats', () => playerStats());
-  handle('benchmark:result', () => latestBenchmark(gameRunning()));
-  handle('benchmark:start', async (profileId: string) => {
-    if (gameRunning()) throw new LocalizedError('error.alreadyRunning');
-    assertNotBusy(profileId);
-    const profile = findProfile(profileId);
-    const info = await versionInfo(profile.versionId);
-    if (!info.ezclient) throw new Error(`FPS Benchmark requires the LOW CLIENT mod for Minecraft ${profile.versionId}.`);
-    const benchmark = await createBenchmark(profile.id, profile.name, profile.versionId);
-    setActiveProfile(profileId);
-    await play(profileId, mainWindow(), null, { file: benchmark.file, durationMs: benchmark.durationSeconds * 1000 });
-  });
   handle('releases', () => releases());
   // Skins sind unabhängig von der Kosmetik-Wartung: nicht über handleCosmetics.
   handle('skins:lookup', (name: string) => lookupSkin(name));
@@ -316,20 +281,9 @@ function registerIpc(): void {
   handle('panorama', () => panoramaImages());
   handle('game:state', () => gameState());
   handle('game:kill', () => killGame());
-  handle('crash:open-report', async () => {
-    const file = latestCrashReportFile();
-    if (!file) throw new LocalizedError('error.folderMissing');
-    const error = await shell.openPath(file);
-    if (error) throw new Error(error);
-  });
 
   handle('mods:search', async (params: SearchParams) => search(params, (await versionInfo(params.gameVersion)).loader));
   handle('mods:installed', async (profileId: string, type: ProjectType) => (await instanceFor(profileId)).list(type));
-  handle('mods:diagnose', async (profileId: string) => {
-    const profile = findProfile(profileId);
-    const instance = await instanceFor(profileId);
-    return scanModConflicts(instance.folder('mod'), await profileLoader(profile));
-  });
   handle('mods:install', async (profileId: string, projectId: string, type: ProjectType) =>
     (await instanceFor(profileId)).install(type, projectId),
   );
