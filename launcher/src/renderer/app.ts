@@ -9,8 +9,6 @@ import type {
   GameState,
   GameVersion,
   InstalledItem,
-  ModDiagnostic,
-  FpsBenchmarkResult,
   ProjectType,
   SearchHit,
   SearchSort,
@@ -79,8 +77,6 @@ const ICON = {
   copy: 'M9 9h11v11H9z|M5 15V5h10',
   play: 'M7 4l13 8-13 8z',
   shuffle: 'M16 3h5v5|M4 20L21 3|M21 16v5h-5|M15 15l6 6|M4 4l5 5',
-  backup: 'M12 3v12|M7 10l5 5 5-5|M4 20h16',
-  restore: 'M4 12a8 8 0 1 0 2.34-5.66L4 8.7|M4 4v5h5',
 };
 
 let lang: Lang = 'en';
@@ -171,9 +167,8 @@ function showPage(page: string): void {
   if (page === 'cosmetics' && !COSMETICS_MAINTENANCE) void openCosmetics();
   if (page === 'servers') void loadServers();
   if (page === 'news') void renderNewsPage();
-  if (page === 'cosmetics' && !COSMETICS_MAINTENANCE) void renderSkinLibrary();
+  if (page === 'cosmetics') void renderSkinLibrary();
   if (page === 'profiles') renderProfilesPage();
-  if (page === 'settings') void renderBenchmark(false);
 }
 
 document.querySelectorAll<HTMLElement>('.nav-item').forEach((b) => b.addEventListener('click', () => showPage(b.dataset.page!)));
@@ -222,10 +217,6 @@ function applyI18n(): void {
   renderPartners();
   renderServers();
   renderCosmetics();
-  if (document.getElementById('stats-toggle')) {
-    updateStatsToggleLabel();
-    if (!$('stats-panel').hidden) void renderStats();
-  }
   requestAnimationFrame(moveIndicator);
 }
 
@@ -253,9 +244,8 @@ function versionOption(v: GameVersion): DropdownOption {
   return {
     value: v.id,
     label: v.id,
-    // [LC] yalnızca kendi HUD/LOW CLIENT modumuzun gerçekten bulunduğu sürümlerde gösterilir.
-    badge: v.ezclient ? (newest ? '★ [LC]' : '[LC]') : newest ? '★' : undefined,
-    // 1.8.9 klasik PvP sürümüdür; diğer eski sürümler Legacy Fabric kullanır.
+    badge: newest ? '★' : undefined,
+    // 1.8.9 ist die klassische PvP-Version, die übrigen alten laufen über Legacy Fabric
     hint: v.id === '1.8.9' ? 'PvP' : v.loader === 'legacy-fabric' ? 'Legacy' : 'Fabric',
   };
 }
@@ -265,7 +255,7 @@ let profilesCache: ProfilesState = { profiles: [], activeId: null };
 let editingProfileId: string | null = null;
 let currentDevice: DeviceCodeInfo | null = null;
 let confirmResolve: ((ok: boolean) => void) | null = null;
-const MEMORY_CHOICES_MB = [2048, 3072, 4096, 6144, 8192, 10240, 12288, 14336, 16384];
+const MEMORY_CHOICES_MB = [2048, 3072, 4096, 6144, 8192];
 const activeProfile = (): GameProfile | undefined =>
   profilesCache.profiles.find((p) => p.id === profilesCache.activeId) ?? profilesCache.profiles[0];
 const profileVersionPicker = new Dropdown($('profile-version'), { up: true });
@@ -318,16 +308,12 @@ function renderProfilesPage(): void {
     return;
   }
   grid.replaceChildren(...profilesCache.profiles.map((p) => profileCard(p)));
+  void renderRecent();
 }
 
 /** Name in der Profilauswahl, mit dem Symbol davor. */
-function profileHasLowHud(p: GameProfile): boolean {
-  return versions.some((v) => v.id === p.versionId && v.ezclient);
-}
-
 function profileLabel(p: GameProfile): string {
-  const prefix = p.icon ? `${p.icon} ` : '';
-  return `${prefix}${p.name}${profileHasLowHud(p) ? ' [LC]' : ''}`;
+  return p.icon ? `${p.icon} ${p.name}` : p.name;
 }
 
 /** Symbol und Farbe, die im Profil-Editor gerade gewählt sind. */
@@ -335,8 +321,6 @@ let pickedIcon: string | null = null;
 let pickedColor: string = DEFAULT_PROFILE_COLOR;
 
 function renderStyleChoices(): void {
-  $<HTMLInputElement>('profile-custom-icon').value = pickedIcon ?? '';
-  $<HTMLInputElement>('profile-custom-color').value = pickedColor;
   const icons = [null, ...PROFILE_ICONS].map((value) => {
     const el = h('button', {
       type: 'button',
@@ -362,15 +346,6 @@ function renderStyleChoices(): void {
   $('profile-icons').replaceChildren(...icons);
   $('profile-colors').replaceChildren(...colors);
 }
-
-$('profile-custom-icon').addEventListener('input', () => {
-  pickedIcon = $<HTMLInputElement>('profile-custom-icon').value.trim() || null;
-  $('profile-icons').querySelectorAll<HTMLElement>('.icon-choice').forEach((button) => button.classList.remove('selected'));
-});
-$('profile-custom-color').addEventListener('input', () => {
-  pickedColor = $<HTMLInputElement>('profile-custom-color').value;
-  $('profile-colors').querySelectorAll<HTMLElement>('.color-choice').forEach((button) => button.classList.remove('selected'));
-});
 
 /** Profil, dessen Mods gerade im eigenen Fenster angezeigt werden. */
 let modsDialogProfile: GameProfile | null = null;
@@ -405,7 +380,9 @@ async function loadProfileMods(p: GameProfile): Promise<void> {
         const iconEl: HTMLElement =
           m.source === 'ezclient'
             ? h('img', { className: 'pm-icon', src: 'assets/icon-64.png', alt: '' })
-            : modIcon(m.iconUrl, m.title, 'pm-icon', 'pm-icon pm-fallback');
+            : m.iconUrl
+              ? h('img', { className: 'pm-icon', src: m.iconUrl, alt: '', loading: 'lazy' })
+              : h('div', { className: 'pm-icon pm-fallback', textContent: m.title.charAt(0).toUpperCase() });
         // LOW-CLIENT-eigene Mod lässt sich nicht aus-/abschalten
         const actions = h('div', { className: 'pm-actions' });
         if (m.source !== 'ezclient') {
@@ -460,7 +437,7 @@ $('profile-mods-folder').addEventListener('click', () => {
 
 function profileCard(p: GameProfile): HTMLElement {
   const isActive = p.id === profilesCache.activeId;
-  const memory = p.memoryMb ? ` · ${(p.memoryMb / 1024).toFixed(1).replace(/\.0$/, '')} GB` : '';
+  const memory = p.memoryMb ? ` · ${(p.memoryMb / 1024).toFixed(1).replace(/\\.0$/, '')} GB` : '';
   const title: HTMLElement[] = [h('h3', { className: 'profile-card-name', textContent: p.name })];
   if (isActive) title.push(h('span', { className: 'profile-badge', textContent: t('profiles.active') }));
 
@@ -488,32 +465,6 @@ function profileCard(p: GameProfile): HTMLElement {
   copy.addEventListener('click', () => void duplicateProfileNow(p));
   const remove = h('button', { className: 'icon-button danger', type: 'button', title: t('profiles.delete') }, icon(ICON.trash));
   remove.addEventListener('click', () => void deleteProfileNow(p));
-  const backup = h('button', { className: 'icon-button', type: 'button', title: t('profiles.backup') }, icon(ICON.backup));
-  backup.addEventListener('click', async () => {
-    try {
-      const file = await ez.backupProfile(p.id);
-      if (file) toast(t('profiles.backupDone'));
-    } catch (e) {
-      toast(errorText(e));
-    }
-  });
-  const restore = h('button', { className: 'icon-button', type: 'button', title: t('profiles.restore') }, icon(ICON.restore));
-  restore.addEventListener('click', async () => {
-    const confirmed = await askConfirm(t('profiles.restoreTitle'), t('profiles.restoreText', { name: p.name }), t('profiles.restore'));
-    if (!confirmed) return;
-    try {
-      const restored = await ez.restoreProfile(p.id);
-      if (restored) {
-        profilesCache = await ez.profiles();
-        renderProfilesPage();
-        renderProfilePicker();
-        toast(t('profiles.restoreDone'));
-        if (modsVersion() === p.id) await refreshInstalled();
-      }
-    } catch (e) {
-      toast(errorText(e));
-    }
-  });
 
   const avatar = h('span', { className: 'profile-avatar', textContent: p.icon ?? p.name.charAt(0).toUpperCase() });
   avatar.style.background = p.color ?? DEFAULT_PROFILE_COLOR;
@@ -521,11 +472,8 @@ function profileCard(p: GameProfile): HTMLElement {
     'div',
     { className: `glass profile-card${isActive ? ' active' : ''}` },
     h('div', { className: 'profile-card-head', title: t('profiles.clickHint') }, avatar, h('div', { className: 'profile-card-title' }, ...title)),
-    h('div', { className: 'profile-card-meta-row' },
-      h('p', { className: 'profile-card-meta muted', textContent: `Minecraft ${p.versionId}${memory}` }),
-      profileHasLowHud(p) ? h('span', { className: 'low-version-badge', textContent: '[LC]' }) : null,
-    ),
-    h('div', { className: 'profile-card-actions' }, play, ...(isActive ? [] : [select]), viewMods, addMods, backup, restore, edit, copy, remove),
+    h('p', { className: 'profile-card-meta muted', textContent: `Minecraft ${p.versionId}${memory}` }),
+    h('div', { className: 'profile-card-actions' }, play, ...(isActive ? [] : [select]), viewMods, addMods, edit, copy, remove),
   );
   // Klick auf die Karte (nicht auf einen Knopf) öffnet das Mod-Fenster.
   card.addEventListener('click', (e) => {
@@ -752,8 +700,6 @@ ez.onProgress((p) => {
 ez.onGameState((s) => {
   game = s;
   renderPlayButton();
-  $<HTMLButtonElement>('fps-benchmark-start').disabled = s.running || starting;
-  if (!s.running) void renderBenchmark(false);
   if (!s.running && s.crashed) {
     const parser = new LogParser();
     $('crash-log').textContent = (s.lastLines ?? []).flatMap((l) => parser.push(l)).join('\n');
@@ -762,7 +708,6 @@ ez.onGameState((s) => {
   }
 });
 $('crash-close').addEventListener('click', () => ($('crash-box').hidden = true));
-$('crash-open-report').addEventListener('click', () => void ez.openCrashReport().catch((e) => toast(errorText(e))));
 
 // ---------- Startseite: Ortaklar + Server ----------
 /** Unsere Partner: Karte anklicken → Minecraft startet und verbindet direkt mit dem Server (wie bei den Servern). */
@@ -952,6 +897,7 @@ function renderAccounts(): void {
 function openAccountModal(): void {
   showError($('account-error'), null);
   $('account-modal').hidden = false;
+  void renderStats();
 }
 
 $('account-chip').addEventListener('click', openAccountModal);
@@ -1079,16 +1025,8 @@ let installed: InstalledItem[] = [];
 const modsVersion = () => activeProfile()?.id ?? '';
 const modsGameVersion = () => activeProfile()?.versionId ?? '';
 
-function modIcon(url: string | null, title = '', imageClass = '', fallbackClass = 'icon-fallback'): HTMLElement {
-  const fallback = h('div', { className: fallbackClass, textContent: title.trim().charAt(0).toUpperCase() || '?' });
-  if (!url) return fallback;
-  const image = h('img', { className: imageClass, src: url, alt: '', loading: 'lazy' });
-  image.addEventListener('error', () => image.replaceWith(fallback), { once: true });
-  return image;
-}
-
 function projectIcon(url: string | null, title = ''): HTMLElement {
-  return modIcon(url, title);
+  return url ? h('img', { src: url, alt: '', loading: 'lazy' }) : h('div', { className: 'icon-fallback', textContent: title.charAt(0).toUpperCase() });
 }
 
 function renderInstalled(): void {
@@ -1255,8 +1193,6 @@ let modsRefresh = 0;
 async function refreshMods(): Promise<void> {
   const token = ++modsRefresh;
   shaderState = 'none';
-  $('mods-diagnose').hidden = modsType !== 'mod';
-  if (modsType !== 'mod') $('mods-diagnostics').hidden = true;
   renderShaderHint();
   renderModFilters();
   await refreshInstalled();
@@ -1303,38 +1239,6 @@ $('mods-import').addEventListener('click', async () => {
     }
   } catch (e) {
     toast(errorText(e));
-  }
-});
-
-function renderModDiagnostics(items: ModDiagnostic[]): void {
-  const container = $('mods-diagnostics');
-  container.hidden = false;
-  container.replaceChildren(...items.map((item) => {
-    const card = h('div', { className: `diagnostic-item ${item.severity}` },
-      h('div', { className: 'diagnostic-title' }, h('strong', { textContent: item.title }), h('span', { className: 'tag', textContent: t(`mods.diag.${item.severity}` as I18nKey) })),
-      h('p', { textContent: item.detail }),
-      item.files.length ? h('small', { className: 'muted', textContent: item.files.join(' · ') }) : null,
-    );
-    return card;
-  }));
-}
-
-$('mods-diagnose').addEventListener('click', async () => {
-  const profileId = modsVersion();
-  if (!profileId || modsType !== 'mod') return;
-  const button = $<HTMLButtonElement>('mods-diagnose');
-  button.disabled = true;
-  button.textContent = t('mods.checkingConflicts');
-  $('mods-diagnostics').hidden = false;
-  $('mods-diagnostics').replaceChildren(h('p', { className: 'muted', textContent: t('mods.checkingConflicts') }));
-  try {
-    const diagnostics = await ez.diagnoseMods(profileId);
-    renderModDiagnostics(diagnostics);
-  } catch (e) {
-    $('mods-diagnostics').replaceChildren(h('p', { className: 'error', textContent: errorText(e) }));
-  } finally {
-    button.disabled = false;
-    button.textContent = t('mods.checkConflicts');
   }
 });
 
@@ -1849,9 +1753,7 @@ async function refreshCosmetics(): Promise<void> {
 /** Wartungsmodus: Hinweis statt Kosmetik-Menü, Rozette im Menü, keine Abfragen an den Kosmetik-Server. */
 function applyCosmeticsMaintenance(): void {
   $('cosmetics-maintenance').hidden = !COSMETICS_MAINTENANCE;
-  $('skin-library').hidden = COSMETICS_MAINTENANCE;
   document.querySelector<HTMLElement>('#page-cosmetics .cosmetics-layout')!.hidden = COSMETICS_MAINTENANCE;
-  $('cosmetic-server-setting').hidden = COSMETICS_MAINTENANCE;
 }
 applyCosmeticsMaintenance();
 
@@ -1903,32 +1805,10 @@ async function initSettings(): Promise<void> {
 
   const fpsBoost = $<HTMLInputElement>('fps-boost');
   fpsBoost.checked = settings.fpsBoost;
-  const homeFps = $<HTMLInputElement>('home-fps');
-  homeFps.checked = settings.fpsBoost;
-  homeFps.addEventListener('change', () => {
-    fpsBoost.checked = homeFps.checked;
-    fpsBoost.dispatchEvent(new Event('change'));
-  });
-  for (const card of document.querySelectorAll<HTMLElement>('[data-go]'))
-    card.addEventListener('click', () => document.querySelector<HTMLElement>(`.nav-item[data-page="${card.dataset.go}"]`)?.click());
   fpsBoost.addEventListener('change', async () => {
-    homeFps.checked = fpsBoost.checked;
     settings = await ez.saveSettings({ fpsBoost: fpsBoost.checked });
     toast(t(fpsBoost.checked ? 'settings.fpsBoostOn' : 'settings.fpsBoostOff'));
   });
-  const showPlaytime = $<HTMLInputElement>('show-playtime');
-  showPlaytime.checked = settings.showPlaytime;
-  showPlaytime.addEventListener('change', async () => {
-    settings = await ez.saveSettings({ showPlaytime: showPlaytime.checked });
-    applyPlaytime();
-  });
-  const applyPlaytime = (): void => {
-    $('stats-toggle').hidden = !settings.showPlaytime;
-    if (!settings.showPlaytime) $('stats-panel').hidden = true;
-    updateStatsToggleLabel();
-  };
-  applyPlaytime();
-  $('guide-login').addEventListener('click', openAccountModal);
   const autoUpdate = $<HTMLInputElement>('auto-update');
   autoUpdate.checked = settings.autoUpdate;
   autoUpdate.addEventListener('change', async () => (settings = await ez.saveSettings({ autoUpdate: autoUpdate.checked })));
@@ -1939,7 +1819,6 @@ async function initSettings(): Promise<void> {
     applyPerfWidget();
   });
   applyPerfWidget();
-  void renderBenchmark(false);
   $('open-data').addEventListener('click', () => ez.openFolder('data'));
   $('pc-scan').addEventListener('click', () => void runPcScan());
 }
@@ -2248,7 +2127,7 @@ function renderNewsFeatured(note: NewsItem | null, version: string, date: string
   );
 }
 
-// ---------- Spielzeit-Statistik (Einstellungen) ----------
+// ---------- Spielzeit-Statistik (im Konto-Fenster) ----------
 const WEEKDAY_KEYS = ['stats.wd0', 'stats.wd1', 'stats.wd2', 'stats.wd3', 'stats.wd4', 'stats.wd5', 'stats.wd6'] as const;
 /** Montag zuerst */
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
@@ -2257,22 +2136,9 @@ function hoursText(ms: number): string {
   return `${(ms / 3_600_000).toFixed(1)} ${t('stats.hours')}`;
 }
 
-function updateStatsToggleLabel(): void {
-  const toggle = $('stats-toggle');
-  const expanded = !$('stats-panel').hidden;
-  toggle.textContent = t(expanded ? 'settings.hideStats' : 'settings.showStats');
-  toggle.setAttribute('aria-expanded', String(expanded));
-}
-
-$('stats-toggle').addEventListener('click', () => {
-  const panel = $('stats-panel');
-  panel.hidden = !panel.hidden;
-  updateStatsToggleLabel();
-  if (!panel.hidden) void renderStats();
-});
-
 async function renderStats(): Promise<void> {
   const box = $('player-stats');
+  box.hidden = false;
   box.replaceChildren(h('p', { className: 'muted', textContent: t('stats.loading') }));
   const s = await ez.stats().catch(() => null);
   if (!s || !s.sessions) {
@@ -2286,23 +2152,10 @@ async function renderStats(): Promise<void> {
 
   const bar = (value: number, max: number, className: string): HTMLElement => {
     const fill = h('span');
+    fill.style.height = `${Math.max(2, (value / max) * 100)}%`;
     fill.style.width = `${Math.max(2, (value / max) * 100)}%`;
     return h('div', { className }, fill);
   };
-
-  const recent = s.profiles
-    .filter((p) => profilesCache.profiles.some((profile) => profile.id === p.profileId))
-    .slice(0, 4);
-  const recentItems = recent.map((profile) => {
-    const item = h(
-      'button',
-      { className: 'recent-item glass', type: 'button' },
-      h('span', { className: 'recent-name', textContent: profile.name }),
-      h('span', { className: 'muted', textContent: `${new Date(profile.lastPlayed).toLocaleString()} · ${hoursText(profile.ms)}` }),
-    );
-    item.addEventListener('click', () => void playProfile(profile.profileId).catch((e) => toast(errorText(e))));
-    return item;
-  });
 
   box.replaceChildren(
     h(
@@ -2311,20 +2164,14 @@ async function renderStats(): Promise<void> {
       h('div', {}, h('strong', { textContent: hoursText(s.totalMs) }), h('div', { className: 'muted', textContent: t('stats.total') })),
       h('div', {}, h('strong', { textContent: String(s.sessions) }), h('div', { className: 'muted', textContent: t('stats.sessions') })),
     ),
-    ...(recentItems.length
-      ? [
-          h('h4', { className: 'recent-title', textContent: t('stats.recentProfiles') }),
-          h('div', { className: 'recent-list' }, ...recentItems),
-        ]
-      : []),
     h('h4', { textContent: t('stats.byProfile') }),
-    ...s.profiles.map((profile) =>
+    ...s.profiles.map((p) =>
       h(
         'div',
         { className: 'stats-row' },
-        h('span', { textContent: profile.name }),
-        bar(profile.ms, maxProfile, 'stats-bar'),
-        h('span', { className: 'muted', textContent: `${hoursText(profile.ms)} · ${profile.sessions}×` }),
+        h('span', { textContent: p.name }),
+        bar(p.ms, maxProfile, 'stats-bar'),
+        h('span', { className: 'muted', textContent: `${hoursText(p.ms)} · ${p.sessions}×` }),
       ),
     ),
     h('h4', { textContent: t('stats.byDay') }),
@@ -2353,77 +2200,29 @@ async function renderStats(): Promise<void> {
       }),
     ),
   );
+  void bar; // (Hilfsfunktion für die Profilzeilen oben)
 }
 
-// ---------- FPS Benchmark (real in-game telemetry from the LOW CLIENT mod) ----------
-let benchmarkPoll: number | null = null;
-
-function benchmarkMetric(label: string, value: number | null): HTMLElement {
-  return h('div', { className: 'benchmark-metric' },
-    h('strong', { textContent: value === null ? '—' : `${formatNumber(value)} FPS` }),
-    h('span', { className: 'muted', textContent: label }),
+// ---------- Son oynananlar (Profilseite) ----------
+async function renderRecent(): Promise<void> {
+  const box = $('profiles-recent');
+  const s = await ez.stats().catch(() => null);
+  const recent = (s?.profiles ?? []).filter((p) => profilesCache.profiles.some((q) => q.id === p.profileId)).slice(0, 4);
+  box.hidden = recent.length === 0;
+  box.replaceChildren(
+    h('h3', { className: 'recent-title', textContent: t('profiles.recent') }),
+    ...recent.map((p) => {
+      const item = h(
+        'button',
+        { className: 'recent-item glass', type: 'button' },
+        h('span', { className: 'recent-name', textContent: p.name }),
+        h('span', { className: 'muted', textContent: `${new Date(p.lastPlayed).toLocaleString()} · ${hoursText(p.ms)}` }),
+      );
+      item.addEventListener('click', () => void playProfile(p.profileId).catch((e) => toast(errorText(e))));
+      return item;
+    }),
   );
 }
-
-async function renderBenchmark(showEmpty = false): Promise<void> {
-  const result: FpsBenchmarkResult | null = await ez.benchmarkResult().catch(() => null);
-  const panel = $('benchmark-panel');
-  if (!result) {
-    if (showEmpty) {
-      panel.hidden = false;
-      $('benchmark-subtitle').textContent = t('benchmark.waiting');
-      $('benchmark-result').replaceChildren(h('p', { className: 'muted', textContent: t('benchmark.waiting') }));
-    }
-    return;
-  }
-  panel.hidden = false;
-  $('benchmark-subtitle').textContent = result.status === 'complete'
-    ? t('benchmark.complete')
-    : result.status === 'unavailable'
-      ? t('benchmark.unavailable')
-      : result.status === 'running'
-        ? t('benchmark.running', { count: result.sampleCount })
-        : t('benchmark.waiting');
-  const summary = h('p', { className: 'muted benchmark-profile', textContent: t('benchmark.profile', { name: result.profileName, version: result.versionId }) });
-  const metrics = h('div', { className: 'benchmark-grid' },
-    benchmarkMetric(t('benchmark.average'), result.averageFps),
-    benchmarkMetric(t('benchmark.low'), result.onePercentLowFps),
-    benchmarkMetric(t('benchmark.min'), result.minFps),
-    benchmarkMetric(t('benchmark.max'), result.maxFps),
-    h('div', { className: 'benchmark-metric' }, h('strong', { textContent: String(result.sampleCount) }), h('span', { className: 'muted', textContent: t('benchmark.samples') })),
-  );
-  $('benchmark-result').replaceChildren(summary, metrics);
-  if ((result.status === 'complete' || result.status === 'unavailable') && benchmarkPoll !== null) {
-    clearInterval(benchmarkPoll);
-    benchmarkPoll = null;
-    $<HTMLButtonElement>('fps-benchmark-start').disabled = game.running || starting;
-  }
-}
-
-$('fps-benchmark-start').addEventListener('click', async () => {
-  const profileId = profilePicker.value;
-  if (!profileId) {
-    toast(t('profiles.empty'));
-    return;
-  }
-  const button = $<HTMLButtonElement>('fps-benchmark-start');
-  button.disabled = true;
-  $('benchmark-panel').hidden = false;
-  $('benchmark-subtitle').textContent = t('benchmark.waiting');
-  $('benchmark-result').replaceChildren(h('p', { className: 'muted', textContent: t('benchmark.waiting') }));
-  try {
-    await ez.startBenchmark(profileId);
-    toast(t('benchmark.started'));
-    if (benchmarkPoll !== null) clearInterval(benchmarkPoll);
-    benchmarkPoll = window.setInterval(() => void renderBenchmark(true), 2500);
-    void renderBenchmark(true);
-  } catch (e) {
-    button.disabled = false;
-    toast(errorText(e));
-    void renderBenchmark(false);
-  }
-});
-$('fps-benchmark-refresh').addEventListener('click', () => void renderBenchmark(true));
 
 // ---------- Performance-Widget (Startseite) ----------
 let perfTimer: number | null = null;

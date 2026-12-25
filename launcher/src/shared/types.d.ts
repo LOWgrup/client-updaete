@@ -17,29 +17,6 @@ export interface GameVersion {
 /** hide = Launcher während des Spielens ausblenden, keep = offen lassen */
 export type LauncherBehavior = 'hide' | 'keep';
 
-export interface ModDiagnostic {
-  severity: 'error' | 'warning' | 'info' | 'success';
-  code: string;
-  title: string;
-  detail: string;
-  files: string[];
-}
-
-export interface FpsBenchmarkResult {
-  id: string;
-  profileName: string;
-  versionId: string;
-  durationSeconds: number;
-  sampleCount: number;
-  averageFps: number | null;
-  onePercentLowFps: number | null;
-  minFps: number | null;
-  maxFps: number | null;
-  startedAt: number | null;
-  finishedAt: number | null;
-  status: 'waiting' | 'running' | 'complete' | 'unavailable';
-}
-
 export interface Settings {
   language: Lang;
   /** eigene Server (Adresse) zusätzlich zu den empfohlenen */
@@ -55,8 +32,6 @@ export interface Settings {
   randomCape: boolean;
   /** Beim Spielstart niedrigere Grafikwerte für mehr FPS (nur options.txt des Spielordners) */
   fpsBoost: boolean;
-  /** Spielzeit im Konto-Fenster anzeigen */
-  showPlaytime: boolean;
   /** Performance-Widget auf der Startseite */
   perfWidget: boolean;
   /** Launcher-Updates ohne Nachfrage beim Start installieren */
@@ -138,7 +113,7 @@ export interface Progress {
 }
 
 export type GameState =
-  | { running: false; exitCode?: number | null; crashed?: boolean; lastLines?: string[]; crashReportPath?: string | null }
+  | { running: false; exitCode?: number | null; crashed?: boolean; lastLines?: string[] }
   | { running: true; version: string };
 
 export type ProjectType = 'mod' | 'resourcepack' | 'shader';
@@ -366,12 +341,6 @@ export interface EzApi {
   servers(): Promise<ServerInfo[]>;
   news(): Promise<NewsItem[]>;
   stats(): Promise<PlayerStats>;
-  diagnoseMods(profileId: string): Promise<ModDiagnostic[]>;
-  backupProfile(profileId: string): Promise<string | null>;
-  restoreProfile(profileId: string): Promise<boolean>;
-  startBenchmark(profileId: string): Promise<void>;
-  benchmarkResult(): Promise<FpsBenchmarkResult | null>;
-  openCrashReport(): Promise<void>;
   releases(): Promise<ReleaseInfo[]>;
   skinLookup(name: string): Promise<SkinLookup>;
   skinList(): Promise<SkinEntry[]>;

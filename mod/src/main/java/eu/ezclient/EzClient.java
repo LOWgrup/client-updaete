@@ -6,7 +6,6 @@ import eu.ezclient.cosmetics.CosmeticsLayer;
 import eu.ezclient.cosmetics.CosmeticsManager;
 import eu.ezclient.discord.DiscordPresence;
 import eu.ezclient.feature.CombatTracker;
-import eu.ezclient.feature.FpsBenchmark;
 import eu.ezclient.module.Modules;
 import eu.ezclient.module.hud.HudModule;
 import eu.ezclient.ui.Draw;
@@ -136,7 +135,6 @@ public class EzClient implements ClientModInitializer {
 		Modules.ZOOM.tick(mc);
 		Modules.TOGGLE_SPRINT.apply(mc);
 		CombatTracker.tick(mc);
-		FpsBenchmark.tick(Mc.fps());
 	}
 
 	//#if MC >= 1.21.11

@@ -10,12 +10,16 @@ set "FAILED="
 set "JDK_DIR="
 for /d %%d in (".tools\jdk-25*") do set "JDK_DIR=%%~fd"
 
-rem Bereits installiertes Java 25 nutzen (z. B. auf GitHub Actions)
-if not defined JDK_DIR if defined JAVA_HOME_25_X64 if exist "%JAVA_HOME_25_X64%\bin\javac.exe" set "JDK_DIR=%JAVA_HOME_25_X64%"
-
-if not defined JDK_DIR call :get_jdk "https://api.adoptium.net/v3/binary/latest/25/ga/windows/x64/jdk/hotspot/normal/eclipse"
-if not defined JDK_DIR call :get_jdk "https://aka.ms/download-jdk/microsoft-jdk-25-windows-x64.zip"
-if not defined JDK_DIR goto failed
+if not defined JDK_DIR (
+  echo Downloading Java 25 ^(Temurin JDK^) ...
+  if not exist ".tools" mkdir ".tools"
+  curl -L -o ".tools\jdk25.zip" "https://api.adoptium.net/v3/binary/latest/25/ga/windows/x64/jdk/hotspot/normal/eclipse"
+  if errorlevel 1 goto failed
+  tar -xf ".tools\jdk25.zip" -C ".tools"
+  if errorlevel 1 goto failed
+  del ".tools\jdk25.zip"
+  for /d %%d in (".tools\jdk-25*") do set "JDK_DIR=%%~fd"
+)
 
 set "JAVA_HOME=%JDK_DIR%"
 echo Using Java: %JAVA_HOME%
@@ -65,20 +69,6 @@ goto :build_try
 :build_fail
 echo [FEHLER] Minecraft "%~2" konnte nicht gebaut werden ^(3 Versuche^).
 set "FAILED=%FAILED% %~3:%~2"
-goto :eof
-
-rem ---------------------------------------------------------------
-rem Laedt ein JDK 25 von %~1. -f: eine Fehlerseite wird nicht als Zip gespeichert.
-rem ---------------------------------------------------------------
-:get_jdk
-echo Downloading Java 25 from %~1 ...
-if not exist ".tools" mkdir ".tools"
-curl -fL --retry 3 --retry-delay 5 -o ".tools\jdk25.zip" "%~1"
-if errorlevel 1 goto :eof
-tar -xf ".tools\jdk25.zip" -C ".tools"
-if errorlevel 1 goto :eof
-del ".tools\jdk25.zip"
-for /d %%d in (".tools\jdk-25*") do set "JDK_DIR=%%~fd"
 goto :eof
 
 :failed

@@ -17,7 +17,6 @@
       <div class="panorama" id="panorama"></div>
       <div class="backdrop-tint"></div>
     </div>
-    <div class="winter-overlay" aria-hidden="true"></div>
 
     <!-- Startbildschirm -->
     <div class="splash" id="splash">
@@ -77,24 +76,23 @@
     <main id="main">
       <!-- Startseite -->
       <section class="page active" id="page-home">
+        <div class="fps-home glass">
+          <div class="fps-home-mark" aria-hidden="true">⚡</div>
+          <p class="fps-home-kicker">LOW CLIENT PERFORMANCE</p>
+          <h1>FPS <span>BOOST</span></h1>
+          <p class="fps-home-description">Oyun performansı ayarını buradan etkinleştir veya devre dışı bırak.</p>
+          <label class="fps-toggle-card" for="fps-boost">
+            <span class="fps-toggle-copy"><strong>FPS Boost</strong><small>Performans modunu etkinleştir</small></span>
+            <input type="checkbox" id="fps-boost" />
+            <span class="fps-toggle-ui" aria-hidden="true"></span>
+          </label>
+          <p class="fps-home-note">Değişiklik otomatik olarak kaydedilir.</p>
+        </div>
         <div class="home-hero">
           <div class="home-left">
             <span class="eyebrow">MINECRAFT CLIENT</span>
             <h1><span id="welcome-line"></span><br /><span class="gradient-text" id="welcome-name"></span></h1>
             <p class="tagline" data-i18n="home.tagline"></p>
-
-            <ol class="guide-steps">
-              <li><button type="button" id="guide-login"><b>1</b><span data-i18n="guide.login"></span></button></li>
-              <li><b>2</b><span data-i18n="guide.version"></span></li>
-              <li><b>3</b><span data-i18n="guide.play"></span></li>
-            </ol>
-
-            <div class="quick-row">
-              <label class="quick-card"><span data-i18n="settings.fpsBoost"></span><input type="checkbox" id="home-fps" /></label>
-              <button type="button" class="quick-card" data-go="mods"><span data-i18n="nav.mods"></span><i>→</i></button>
-              <button type="button" class="quick-card" data-go="cosmetics"><span data-i18n="nav.cosmetics"></span><i>→</i></button>
-              <button type="button" class="quick-card" data-go="profiles"><span data-i18n="nav.profiles"></span><i>→</i></button>
-            </div>
 
             <div class="launch-card glass">
               <div class="launch-row">
@@ -141,10 +139,7 @@
         <div class="crash glass" id="crash-box" hidden>
           <div class="crash-head">
             <strong data-i18n="home.crashTitle"></strong>
-            <div class="crash-actions">
-              <button type="button" class="secondary" id="crash-open-report" data-i18n="home.crashReportOpen"></button>
-              <button type="button" class="link" id="crash-close" data-i18n="home.crashClose"></button>
-            </div>
+            <button type="button" class="link" id="crash-close" data-i18n="home.crashClose"></button>
           </div>
           <pre id="crash-log"></pre>
         </div>
@@ -166,23 +161,9 @@
       </section>
 
       <!-- Cosmetics -->
-      <section class="page cosmetics-maintenance-page" id="page-cosmetics">
+      <section class="page" id="page-cosmetics">
         <div class="maintenance-card glass" id="cosmetics-maintenance" hidden>
-          <div class="maintenance-orbit maintenance-orbit-one" aria-hidden="true"></div>
-          <div class="maintenance-orbit maintenance-orbit-two" aria-hidden="true"></div>
-          <div class="maintenance-emblem" aria-hidden="true">
-            <svg viewBox="0 0 64 64">
-              <path d="M39.5 8.5a17 17 0 0 0-20.8 21.9L7.5 41.6a7 7 0 0 0 9.9 9.9l11.2-11.2A17 17 0 0 0 50.5 19.5l-9.8 9.8-8-1.9-1.9-8z" />
-              <path d="m46 44 2.4 4.7 5.2.8-3.8 3.7.9 5.2-4.7-2.5-4.6 2.5.9-5.2-3.8-3.7 5.2-.8z" />
-            </svg>
-          </div>
-          <div class="maintenance-status"><span class="maintenance-status-dot"></span><span data-i18n="cosmetics.maintenanceBadge"></span></div>
-          <p class="maintenance-eyebrow" data-i18n="cosmetics.maintenanceEyebrow"></p>
           <h2 data-i18n="cosmetics.maintenanceTitle"></h2>
-          <p class="maintenance-description" data-i18n="cosmetics.maintenanceText"></p>
-          <div class="maintenance-rule"><span></span><i></i><span></span></div>
-          <p class="maintenance-foot" data-i18n="cosmetics.maintenanceFoot"></p>
-          <div class="maintenance-brand"><img src="assets/icon-64.png" alt="" /><span>LOW <b>CLIENT</b></span><small>PLAY WITHOUT LIMITS</small></div>
         </div>
         <section class="skin-library glass" id="skin-library">
           <h3 data-i18n="skins.title"></h3>
@@ -254,13 +235,9 @@
           <div class="mods-installed glass">
             <div class="mods-installed-head">
               <h3 data-i18n="mods.installedTitle"></h3>
-              <div class="mods-installed-actions">
-                <button type="button" class="secondary" id="mods-diagnose" data-i18n="mods.checkConflicts"></button>
-                <button type="button" class="secondary" id="mods-import" data-i18n="mods.import"></button>
-              </div>
+              <button type="button" class="secondary" id="mods-import" data-i18n="mods.import"></button>
             </div>
             <div class="installed-summary" id="mods-installed-summary"></div>
-            <div class="diagnostics-list" id="mods-diagnostics" hidden></div>
             <div class="search small installed-search">
               <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
               <input type="search" id="mods-installed-filter" data-i18n-placeholder="mods.filterInstalled" />
@@ -292,6 +269,7 @@
             </button>
           </div>
         </div>
+        <div class="recent-row" id="profiles-recent" hidden></div>
         <div class="profiles-grid" id="profiles-grid"></div>
       </section>
 
@@ -317,16 +295,6 @@
             <div id="settings-behavior"></div>
           </div>
           <div class="setting glass">
-            <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" /></svg></div>
-            <div class="setting-text"><h3 data-i18n="settings.fpsBoost"></h3><p class="muted" data-i18n="settings.fpsBoostDesc"></p></div>
-            <input type="checkbox" id="fps-boost" />
-          </div>
-          <div class="setting glass">
-            <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z" /></svg></div>
-            <div class="setting-text"><h3 data-i18n="settings.playtime"></h3><p class="muted" data-i18n="settings.playtimeDesc"></p></div>
-            <input type="checkbox" id="show-playtime" />
-          </div>
-          <div class="setting glass">
             <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5" /></svg></div>
             <div class="setting-text"><h3 data-i18n="settings.autoUpdate"></h3><p class="muted" data-i18n="settings.autoUpdateDesc"></p></div>
             <input type="checkbox" id="auto-update" />
@@ -337,16 +305,6 @@
             <input type="checkbox" id="perf-widget-toggle" />
           </div>
           <div class="setting glass">
-            <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 14l4-4 3 3 6-7" /></svg></div>
-            <div class="setting-text"><h3 data-i18n="settings.gameStats"></h3><p class="muted" data-i18n="settings.gameStatsDesc"></p></div>
-            <button type="button" class="secondary" id="stats-toggle" aria-expanded="false" data-i18n="settings.showStats"></button>
-          </div>
-          <div class="setting glass">
-            <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4" /></svg></div>
-            <div class="setting-text"><h3 data-i18n="settings.fpsBenchmark"></h3><p class="muted" data-i18n="settings.fpsBenchmarkDesc"></p></div>
-            <button type="button" class="primary-small" id="fps-benchmark-start" data-i18n="settings.fpsBenchmarkStart"></button>
-          </div>
-          <div class="setting glass" id="cosmetic-server-setting">
             <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M8 3l4 3 4-3 5 4-3 4h-2v10H8V11H6L3 7z" /></svg></div>
             <div class="setting-text"><h3 data-i18n="settings.server"></h3><p class="muted" data-i18n="settings.serverDesc"></p></div>
             <input type="text" id="api-url" class="wide" />
@@ -357,19 +315,6 @@
             <button type="button" class="secondary" id="open-data" data-i18n="settings.openFolder"></button>
           </div>
         </div>
-        <section class="stats-panel glass" id="stats-panel" hidden aria-live="polite">
-          <div class="stats-panel-head">
-            <div><h3 data-i18n="settings.gameStats"></h3><p class="muted" data-i18n="settings.gameStatsDesc"></p></div>
-          </div>
-          <div class="stats-box" id="player-stats"></div>
-        </section>
-        <section class="stats-panel glass benchmark-panel" id="benchmark-panel" hidden aria-live="polite">
-          <div class="stats-panel-head">
-            <div><h3 data-i18n="settings.fpsBenchmark"></h3><p class="muted" id="benchmark-subtitle" data-i18n="benchmark.waiting"></p></div>
-            <button type="button" class="secondary" id="fps-benchmark-refresh" data-i18n="settings.fpsBenchmarkRefresh"></button>
-          </div>
-          <div class="benchmark-result" id="benchmark-result"></div>
-        </section>
         <div class="pc-scan glass">
           <div class="pc-head">
             <div class="setting-text"><h3 data-i18n="import.title"></h3><p class="muted" data-i18n="import.desc"></p></div>
@@ -414,6 +359,7 @@
             <button type="submit" class="secondary" data-i18n="account.add"></button>
           </div>
         </form>
+        <div class="stats-box" id="player-stats" hidden></div>
           <p class="error" id="account-error" hidden></p>
       </div>
     </div>
@@ -451,7 +397,7 @@
         <form class="profile-form" id="profile-form">
           <label class="profile-field">
             <span class="profile-field-label" data-i18n="profiles.nameLabel"></span>
-            <input type="text" id="profile-name-input" maxlength="48" required />
+            <input type="text" id="profile-name-input" maxlength="32" required />
           </label>
           <div class="profile-field">
             <span class="profile-field-label" data-i18n="profiles.versionLabel"></span>
@@ -466,13 +412,10 @@
           <div class="profile-field">
             <span class="profile-field-label" data-i18n="profiles.iconLabel"></span>
             <div class="style-choices" id="profile-icons"></div>
-            <input type="text" id="profile-custom-icon" maxlength="12" data-i18n-placeholder="profiles.customIconPlaceholder" autocomplete="off" />
-            <p class="muted profile-hint" data-i18n="profiles.customIconHint"></p>
           </div>
           <div class="profile-field">
             <span class="profile-field-label" data-i18n="profiles.colorLabel"></span>
             <div class="style-choices" id="profile-colors"></div>
-            <label class="custom-color-row"><span class="muted" data-i18n="profiles.customColor"></span><input type="color" id="profile-custom-color" value="#f5c400" /></label>
           </div>
           <div class="profile-form-actions">
             <button type="button" class="secondary" id="profile-cancel" data-i18n="cosmetics.cancel"></button>

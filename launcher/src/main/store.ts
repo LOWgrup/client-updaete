@@ -52,7 +52,6 @@ const DEFAULT_SETTINGS: Settings = {
   gameHeight: null,
   randomCape: false,
   fpsBoost: false,
-  showPlaytime: true,
   perfWidget: false,
   autoUpdate: false,
 };
