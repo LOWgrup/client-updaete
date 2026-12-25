@@ -14,7 +14,7 @@ public abstract class TabNameBadgeMixin {
     @Inject(method = "getNameForDisplay", at = @At("RETURN"), cancellable = true, require = 0)
     private void ezclient$tabBadge(PlayerInfo playerInfo, CallbackInfoReturnable<Component> cir) {
         if (playerInfo == null || playerInfo.getProfile() == null) return;
-        String name = playerInfo.getProfile().getName();
+        String name = LowRoleBadges.profileName(playerInfo.getProfile());
         Component original = cir.getReturnValue();
         Component decorated = LowRoleBadges.decorate(name, original);
         if (decorated != original) {
@@ -22,9 +22,11 @@ public abstract class TabNameBadgeMixin {
             return;
         }
         // Retain the existing LOW CLIENT mark for the local player only.
-        if (original != null && !original.getString().startsWith("LC ") && net.minecraft.client.Minecraft.getInstance().player != null
-                && playerInfo.getProfile().getId().equals(net.minecraft.client.Minecraft.getInstance().player.getUUID())
-                && !original.getString().startsWith("LC ")) {
+        java.util.UUID profileId = LowRoleBadges.profileId(playerInfo.getProfile());
+        if (original != null && !original.getString().startsWith("LC ")
+                && net.minecraft.client.Minecraft.getInstance().player != null
+                && profileId != null
+                && profileId.equals(net.minecraft.client.Minecraft.getInstance().player.getUUID())) {
             cir.setReturnValue(Component.literal("LC ").withStyle(net.minecraft.ChatFormatting.GOLD).append(original));
         }
     }
