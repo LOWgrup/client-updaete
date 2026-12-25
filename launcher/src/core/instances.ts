@@ -12,10 +12,15 @@ import { getProject, latestVersion, loadersFor, primaryFile, resolveWithDependen
 const FOLDERS: Record<ProjectType, string> = { mod: 'mods', resourcepack: 'resourcepacks', shader: 'shaderpacks' };
 
 /** Mods, die ezclient automatisch mitinstalliert (Performance + Grundlagen). */
+/** Sık kullanılan kütüphaneler, küçük kolaylık modları ve ek FPS modları (Modrinth slug). */
+const LIBRARIES = ['cloth-config', 'yacl', 'architectury-api', 'fabric-language-kotlin'];
+const QOL = ['appleskin', 'mouse-tweaks', 'shulkerboxtooltip'];
+const PERF_MORE = ['badoptimizations', 'ebe', 'cull-leaves', 'scalablelux'];
+
 const PACK: Record<Loader, string[]> = {
-  fabric: ['fabric-api', 'sodium', 'lithium', 'ferrite-core', 'modmenu', 'iris'],
+  fabric: ['fabric-api', 'sodium', 'lithium', 'ferrite-core', 'modmenu', 'iris', ...LIBRARIES, ...QOL],
   'legacy-fabric': ['legacy-fabric-api'],
-  quilt: ['quilted-fabric-api', 'sodium', 'lithium', 'ferrite-core', 'modmenu', 'iris'],
+  quilt: ['quilted-fabric-api', 'sodium', 'lithium', 'ferrite-core', 'modmenu', 'iris', ...LIBRARIES, ...QOL],
 };
 
 /**
@@ -24,9 +29,9 @@ const PACK: Record<Loader, string[]> = {
  * Gibt es für eine Version keinen Build, wird die Mod übersprungen.
  */
 const FPS_BOOST_EXTRA: Record<Loader, string[]> = {
-  fabric: ['entityculling', 'immediatelyfast', 'dynamic-fps', 'sodium-extra', 'moreculling', 'modernfix', 'noisium', 'krypton'],
+  fabric: ['entityculling', 'immediatelyfast', 'dynamic-fps', 'sodium-extra', 'moreculling', 'modernfix', 'noisium', 'krypton', ...PERF_MORE],
   'legacy-fabric': [],
-  quilt: ['entityculling', 'immediatelyfast', 'dynamic-fps', 'sodium-extra', 'moreculling', 'modernfix', 'noisium', 'krypton'],
+  quilt: ['entityculling', 'immediatelyfast', 'dynamic-fps', 'sodium-extra', 'moreculling', 'modernfix', 'noisium', 'krypton', ...PERF_MORE],
 };
 
 interface IndexEntry {
@@ -255,23 +260,6 @@ class Instance {
    * Hält das ezclient-Paket aktuell: Performance-Mods von Modrinth + unsere eigene Mod.
    * Ohne Internet wird einfach mit dem gestartet, was schon da ist.
    */
-  /** Fabric API is a hard dependency of the bundled LOW CLIENT Fabric mod. */
-  private async hasFabricApi(): Promise<boolean> {
-    const files = await readdir(this.folder('mod')).catch(() => [] as string[]);
-    for (const file of files) {
-      if (!file.toLowerCase().endsWith('.jar')) continue;
-      try {
-        const entry = new AdmZip(join(this.folder('mod'), file)).getEntry('fabric.mod.json');
-        if (!entry) continue;
-        const metadata = JSON.parse(entry.getData().toString('utf8')) as { id?: string };
-        if (metadata.id === 'fabric-api') return true;
-      } catch {
-        // Ignore unrelated or damaged JARs; the required dependency is checked separately.
-      }
-    }
-    return false;
-  }
-
   async syncPack(clientModsDir: string, log: (msg: string) => void, fpsBoost = false): Promise<void> {
     if (!this.loader) return;
     await mkdir(this.folder('mod'), { recursive: true });
@@ -286,10 +274,7 @@ class Instance {
     const allPresent = Object.entries(index.files)
       .filter(([, m]) => m.source === 'pack')
       .every(([file]) => this.present('mod', file));
-    // Never use the one-hour cache while Fabric API is missing. The previous check could
-    // incorrectly treat an empty pack index as complete and skip the required dependency.
-    const requiredApiPresent = this.loader !== 'fabric' || await this.hasFabricApi();
-    if (allPresent && requiredApiPresent && index.packCheckedAt && index.packCheckedAt > hourAgo && index.packFpsBoost === fpsBoost && index.packKey === key) return;
+    if (allPresent && index.packCheckedAt && index.packCheckedAt > hourAgo && index.packFpsBoost === fpsBoost && index.packKey === key) return;
 
     const loaders = loadersFor('mod', this.loader);
     const versions: ModrinthVersion[] = [];
@@ -298,11 +283,7 @@ class Instance {
       try {
         const v = await latestVersion(slug, this.mcVersion, loaders);
         if (v) versions.push(v);
-        else {
-          // Fabric API is mandatory for the bundled client mod; don't mark this pack as checked.
-          if (slug === 'fabric-api' && this.loader === 'fabric') complete = false;
-          log(`[LOW CLIENT] ${slug} has no build for ${this.mcVersion}`);
-        }
+        else log(`[LOW CLIENT] ${slug} has no build for ${this.mcVersion}`);
       } catch (e) {
         complete = false;
         log(`[LOW CLIENT] Could not check ${slug}: ${(e as Error).message}`);
@@ -311,12 +292,10 @@ class Instance {
     try {
       await this.installVersions('mod', versions, 'pack');
       const updated = await this.readIndex();
-      const apiReady = this.loader !== 'fabric' || await this.hasFabricApi();
-      updated.packCheckedAt = complete && apiReady ? Date.now() : 0;
+      updated.packCheckedAt = Date.now();
       updated.packFpsBoost = fpsBoost;
-      // Cache only a complete pack. Missing Fabric API is retried on the next launch.
-      updated.packKey = complete && apiReady ? key : undefined;
-      if (!apiReady) log(`[LOW CLIENT] ERROR: Fabric API is still missing for Minecraft ${this.mcVersion}.`);
+      // Nur vollständige Prüfungen merken; sonst wird beim nächsten Start erneut versucht.
+      updated.packKey = complete ? key : undefined;
       await this.writeIndex(updated);
     } catch (e) {
       log(`[LOW CLIENT] Pack update failed: ${(e as Error).message}`);

@@ -3,6 +3,11 @@ import type { Dictionary } from './index';
 const tr: Dictionary = {
   'app.loading': 'Yükleniyor…',
 
+  'settings.playtime': 'Oynama süresini göster',
+  'settings.playtimeDesc': 'Giriş penceresinde oynama süreni ve istatistiklerini gösterir.',
+  'guide.login': 'Giriş yap',
+  'guide.version': 'Sürüm seç',
+  'guide.play': 'Oyna',
   'nav.play': 'Oyna',
   'nav.mods': 'Modlar',
   'nav.cosmetics': 'Kozmetikler',
@@ -221,7 +226,7 @@ const tr: Dictionary = {
   'settings.behavior': 'Oynarken başlatıcı',
   'settings.behaviorDesc': 'Minecraft açıkken başlatıcıya ne olacağı.',
   'settings.fpsBoost': 'FPS Boost',
-  'settings.fpsBoostDesc': 'Açılışta grafikleri düşürür, ek FPS modlarını kurar (Entity Culling, ImmediatelyFast, Dynamic FPS, Sodium Extra, More Culling, ModernFix, Noisium, Krypton), Java bellek temizliğini (GC) optimize eder ve oyuna daha yüksek işlemci önceliği verir. Kapatınca modlar kalır.',
+  'settings.fpsBoostDesc': 'Açılışta grafikleri düşürür, ek FPS modlarını kurar (Entity Culling, ImmediatelyFast, Dynamic FPS, Sodium Extra, More Culling, ModernFix, Noisium, Krypton, BadOptimizations, Enhanced Block Entities, Cull Leaves, ScalableLux), Java bellek temizliğini (GC) optimize eder ve oyuna daha yüksek işlemci önceliği verir. Kapatınca modlar kalır.',
   'settings.fpsBoostOn': 'FPS Boost açık: bir sonraki oyun başlangıcında uygulanır.',
   'settings.fpsBoostOff': 'FPS Boost kapalı: modlar kurulu kalır.',
   'settings.apiInvalid': 'Geçersiz sunucu adresi.',

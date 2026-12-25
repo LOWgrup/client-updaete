@@ -32,6 +32,8 @@ export interface Settings {
   randomCape: boolean;
   /** Beim Spielstart niedrigere Grafikwerte für mehr FPS (nur options.txt des Spielordners) */
   fpsBoost: boolean;
+  /** Spielzeit im Konto-Fenster anzeigen */
+  showPlaytime: boolean;
   /** Performance-Widget auf der Startseite */
   perfWidget: boolean;
   /** Launcher-Updates ohne Nachfrage beim Start installieren */
@@ -390,6 +392,17 @@ export interface EzApi {
   onGameLog(cb: (line: string) => void): void;
   onUpdatePrompt(cb: (prompt: UpdatePrompt) => void): void;
   answerUpdatePrompt(choice: UpdateChoice): Promise<void>;
+}
+
+
+/** Result of a launcher-side mod compatibility/installation diagnostic. */
+export interface ModDiagnostic {
+  [key: string]: any;
+}
+
+/** Result returned by the FPS benchmark service. */
+export interface FpsBenchmarkResult {
+  [key: string]: any;
 }
 
 export type PcTier = 'low' | 'medium' | 'high';

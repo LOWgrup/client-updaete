@@ -1,38 +1,35 @@
 package eu.ezclient.mixin;
 
 import eu.ezclient.compat.Mc;
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Eigenes Namensschild: immer sichtbar und mit gelbem „LC“ davor (wie bei Lunar).
- * Nur im Fabric-Build (HUD-Editor-Versionen). require = 0: findet eine Version die Methode nicht,
- * bleibt das Spiel unverändert.
+ * Eigenes Namensschild in der Außenansicht (F5) immer sichtbar.
+ * LivingEntityRenderer blendet die Kamera-Entity selbst aus, deshalb muss genau hier eingehakt werden.
  */
-@Mixin(EntityRenderer.class)
+@Mixin(LivingEntityRenderer.class)
 public abstract class NameTagMixin {
 
-	@Inject(method = "shouldShowName", at = @At("HEAD"), cancellable = true, require = 0)
-	private void ezclient$ownNameAlwaysVisible(Entity entity, CallbackInfoReturnable<Boolean> cir) {
-		if (isLocalPlayer(entity)) cir.setReturnValue(true);
+	//#if MC >= 1.21.2
+	@Inject(method = "shouldShowName(Lnet/minecraft/world/entity/LivingEntity;D)Z", at = @At("HEAD"), cancellable = true, require = 0)
+	private void ezclient$ownName(LivingEntity entity, double distanceSq, CallbackInfoReturnable<Boolean> cir) {
+		if (ezclient$isOwnInThirdPerson(entity)) cir.setReturnValue(true);
 	}
+	//#else
+	//$$ @Inject(method = "shouldShowName(Lnet/minecraft/world/entity/LivingEntity;)Z", at = @At("HEAD"), cancellable = true, require = 0)
+	//$$ private void ezclient$ownName(LivingEntity entity, CallbackInfoReturnable<Boolean> cir) {
+	//$$ 	if (ezclient$isOwnInThirdPerson(entity)) cir.setReturnValue(true);
+	//$$ }
+	//#endif
 
-	@ModifyVariable(method = "renderNameTag", at = @At("HEAD"), argsOnly = true, index = 1, require = 0)
-	private Component ezclient$lcBadge(Component text) {
-		String me = Mc.localPlayerName();
-		if (me == null || !text.getString().equals(me)) return text;
-		return Component.literal("LC ").withStyle(ChatFormatting.GOLD).append(text);
-	}
-
-	private static boolean isLocalPlayer(Entity entity) {
-		String me = Mc.localPlayerName();
-		return me != null && entity.getName().getString().equals(me);
+	private static boolean ezclient$isOwnInThirdPerson(LivingEntity entity) {
+		Minecraft mc = Minecraft.getInstance();
+		return entity == mc.player && Mc.screen() == null && !Mc.firstPerson();
 	}
 }

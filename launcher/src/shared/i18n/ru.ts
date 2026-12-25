@@ -3,6 +3,11 @@ import type { Dictionary } from './index';
 const ru: Dictionary = {
   'app.loading': 'Загрузка…',
 
+  'settings.playtime': 'Показывать время игры',
+  'settings.playtimeDesc': 'Показывает время игры и статистику в окне входа.',
+  'guide.login': 'Войдите',
+  'guide.version': 'Выберите версию',
+  'guide.play': 'Играйте',
   'nav.play': 'Играть',
   'nav.mods': 'Моды',
   'nav.cosmetics': 'Косметика',

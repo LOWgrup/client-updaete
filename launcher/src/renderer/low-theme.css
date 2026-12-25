@@ -67,28 +67,16 @@ body{background:#080808}.backdrop{opacity:.22}.backdrop-tint{background:linear-g
 .color-choice{width:28px;height:28px;padding:0;border-radius:50%;border:2px solid transparent;cursor:pointer}
 .color-choice.selected{border-color:#f6f3e9;box-shadow:0 0 0 2px rgba(0,0,0,.7)}
 
+/* Başlangıç adımları + görünür odak */
+.guide-steps{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;padding:0}
+.guide-steps li,.guide-steps button{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}
+.guide-steps li{padding:6px 10px;border:1px solid var(--border);border-radius:10px;background:var(--glass)}
+.guide-steps button{background:none;border:0;padding:0;cursor:pointer}.guide-steps button:hover{color:var(--gold-light)}
+.guide-steps b{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--gold);color:#171300;font-size:11px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
-/* ---- LOW CLIENT v37: minimal black/gold FPS Boost home ---- */
-.topbar{min-height:68px}
-.nav{display:none!important}
-.topbar-right #language-picker,.topbar-right #account-chip{display:none!important}
-.topbar-right{margin-left:auto}
-#page-home{min-height:calc(100vh - 68px);display:flex;align-items:center;justify-content:center;padding:32px 22px!important;overflow:auto}
-#page-home .home-hero,#page-home .home-bottom{display:none!important}
-#page-home .fps-home{width:min(560px,100%);min-height:390px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:48px 42px;border:1px solid rgba(245,196,0,.3);border-radius:24px;background:radial-gradient(ellipse at 50% 0%,rgba(245,196,0,.09),transparent 58%),linear-gradient(145deg,#15140f,#080808 72%);box-shadow:0 28px 90px rgba(0,0,0,.58),0 0 45px rgba(245,196,0,.055)}
-.fps-home-mark{width:64px;height:64px;display:grid;place-items:center;border:1px solid rgba(245,196,0,.4);border-radius:18px;background:rgba(245,196,0,.09);color:#f5c400;font-size:34px;box-shadow:0 0 34px rgba(245,196,0,.12)}
-.fps-home-kicker{margin:22px 0 8px;color:#a99a61;font-size:10px;font-weight:900;letter-spacing:.24em}
-.fps-home h1{margin:0;color:#f6f3e9;font-size:clamp(34px,6vw,48px);font-weight:950;letter-spacing:.08em}
-.fps-home h1 span{color:#f5c400}
-.fps-home-description{max-width:350px;margin:12px 0 28px;color:#aaa28d;font-size:13px;line-height:1.6}
-.fps-toggle-card{width:min(390px,100%);min-height:78px;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 18px;border:1px solid #3b321b;border-radius:15px;background:#0d0d0b;cursor:pointer;text-align:left;transition:border-color .2s,background .2s,box-shadow .2s}
-.fps-toggle-card:hover{border-color:rgba(245,196,0,.65);background:#15130c}
-.fps-toggle-copy{display:grid;gap:5px}.fps-toggle-copy strong{color:#f6f3e9;font-size:15px}.fps-toggle-copy small{color:#928b7b;font-size:11px}
-.fps-toggle-card input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.fps-toggle-ui{position:relative;flex:none;width:54px;height:30px;border:1px solid #51472a;border-radius:999px;background:#292720;transition:background .2s,border-color .2s}
-.fps-toggle-ui:after{content:"";position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:#aaa28d;transition:transform .2s,background .2s}
-.fps-toggle-card input:checked+.fps-toggle-ui{border-color:#f5c400;background:#5b4900;box-shadow:0 0 18px rgba(245,196,0,.18)}
-.fps-toggle-card input:checked+.fps-toggle-ui:after{transform:translateX(24px);background:#ffe36a}
-.fps-toggle-card input:focus-visible+.fps-toggle-ui{outline:2px solid #ffe36a;outline-offset:4px}
-.fps-home-note{margin:18px 0 0;color:#716b5c;font-size:10px;letter-spacing:.04em}
-@media(max-width:600px){#page-home{padding:18px!important}.fps-home{min-height:340px!important;padding:34px 20px!important}.brand-title small{display:none}}
+/* Ana ekran hızlı erişim kartları */
+.quick-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:0 0 12px}
+.quick-card{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--glass);color:var(--text);font-size:13px;font-weight:700;cursor:pointer}
+.quick-card:hover{border-color:var(--gold);background:var(--glass-hover)}
+.quick-card i{font-style:normal;color:var(--gold)}

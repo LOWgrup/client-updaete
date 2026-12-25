@@ -3,6 +3,11 @@ import type { Dictionary } from './index';
 const fr: Dictionary = {
   'app.loading': 'Chargement…',
 
+  'settings.playtime': 'Afficher le temps de jeu',
+  'settings.playtimeDesc': 'Affiche votre temps de jeu et vos statistiques dans la fenêtre de connexion.',
+  'guide.login': 'Connexion',
+  'guide.version': 'Choisir la version',
+  'guide.play': 'Jouer',
   'nav.play': 'Jouer',
   'nav.mods': 'Mods',
   'nav.cosmetics': 'Cosmétiques',

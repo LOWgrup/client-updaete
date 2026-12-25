@@ -1805,10 +1805,25 @@ async function initSettings(): Promise<void> {
 
   const fpsBoost = $<HTMLInputElement>('fps-boost');
   fpsBoost.checked = settings.fpsBoost;
+  const homeFps = $<HTMLInputElement>('home-fps');
+  homeFps.checked = settings.fpsBoost;
+  homeFps.addEventListener('change', () => {
+    fpsBoost.checked = homeFps.checked;
+    fpsBoost.dispatchEvent(new Event('change'));
+  });
+  for (const card of document.querySelectorAll<HTMLElement>('[data-go]'))
+    card.addEventListener('click', () => document.querySelector<HTMLElement>(`.nav-item[data-page="${card.dataset.go}"]`)?.click());
   fpsBoost.addEventListener('change', async () => {
+    homeFps.checked = fpsBoost.checked;
     settings = await ez.saveSettings({ fpsBoost: fpsBoost.checked });
     toast(t(fpsBoost.checked ? 'settings.fpsBoostOn' : 'settings.fpsBoostOff'));
   });
+  const showPlaytime = $<HTMLInputElement>('show-playtime');
+  showPlaytime.checked = settings.showPlaytime;
+  showPlaytime.addEventListener('change', async () => {
+    settings = await ez.saveSettings({ showPlaytime: showPlaytime.checked });
+  });
+  $('guide-login').addEventListener('click', openAccountModal);
   const autoUpdate = $<HTMLInputElement>('auto-update');
   autoUpdate.checked = settings.autoUpdate;
   autoUpdate.addEventListener('change', async () => (settings = await ez.saveSettings({ autoUpdate: autoUpdate.checked })));
@@ -2138,7 +2153,8 @@ function hoursText(ms: number): string {
 
 async function renderStats(): Promise<void> {
   const box = $('player-stats');
-  box.hidden = false;
+  box.hidden = !settings.showPlaytime;
+  if (box.hidden) return;
   box.replaceChildren(h('p', { className: 'muted', textContent: t('stats.loading') }));
   const s = await ez.stats().catch(() => null);
   if (!s || !s.sessions) {

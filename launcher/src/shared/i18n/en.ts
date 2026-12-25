@@ -2,6 +2,11 @@
 const en = {
   'app.loading': 'Loading…',
 
+  'settings.playtime': 'Show play time',
+  'settings.playtimeDesc': 'Shows your play time and stats in the sign-in window.',
+  'guide.login': 'Sign in',
+  'guide.version': 'Pick a version',
+  'guide.play': 'Play',
   'nav.play': 'Play',
   'nav.mods': 'Mods',
   'nav.cosmetics': 'Cosmetics',
@@ -220,7 +225,7 @@ const en = {
   'settings.behavior': 'Launcher while playing',
   'settings.behaviorDesc': 'What happens to the launcher while Minecraft is running.',
   'settings.fpsBoost': 'FPS Boost',
-  'settings.fpsBoostDesc': 'Lowers graphics at start, installs extra FPS mods (Entity Culling, ImmediatelyFast, Dynamic FPS, Sodium Extra, More Culling, ModernFix, Noisium, Krypton), tunes Java memory cleanup (GC) and gives the game higher CPU priority. Turning it off keeps the mods.',
+  'settings.fpsBoostDesc': 'Lowers graphics at start, installs extra FPS mods (Entity Culling, ImmediatelyFast, Dynamic FPS, Sodium Extra, More Culling, ModernFix, Noisium, Krypton, BadOptimizations, Enhanced Block Entities, Cull Leaves, ScalableLux), tunes Java memory cleanup (GC) and gives the game higher CPU priority. Turning it off keeps the mods.',
   'settings.fpsBoostOn': 'FPS Boost on: applies at the next game start.',
   'settings.fpsBoostOff': 'FPS Boost off: the mods stay installed.',
   'settings.apiInvalid': 'Invalid server address.',
