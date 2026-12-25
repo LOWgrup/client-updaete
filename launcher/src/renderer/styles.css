@@ -2379,3 +2379,12 @@ input[type='range'] {
 
 .skin-canvas { display: block; width: 100%; max-width: 360px; height: 300px; margin: 0 auto; cursor: grab; }
 .skin-card[role="button"], .skin-card { cursor: pointer; }
+
+/* LOW CLIENT special account identities */
+.low-account-founder { border-color: rgba(240, 190, 70, .55) !important; background: linear-gradient(100deg, rgba(240,190,70,.10), transparent 72%); }
+.low-account-youtuber { border-color: rgba(238, 76, 76, .55) !important; background: linear-gradient(100deg, rgba(238,76,76,.10), transparent 72%); }
+.low-founder-text { color: #f2c65d !important; text-shadow: 0 0 14px rgba(242,198,93,.32); }
+.low-youtuber-text { color: #ff7777 !important; text-shadow: 0 0 14px rgba(255,90,90,.28); }
+.low-role-pill { display: inline-flex; width: fit-content; align-items: center; gap: 4px; margin: 3px 5px 3px 0; padding: 3px 7px; border-radius: 999px; font-size: 10px !important; line-height: 1.2; font-weight: 900; letter-spacing: .06em; }
+.low-role-founder { color: #f5d47e; border: 1px solid rgba(245,196,0,.48); background: rgba(245,196,0,.13); }
+.low-role-youtuber { color: #ff9292; border: 1px solid rgba(255,90,90,.48); background: rgba(255,70,70,.13); }

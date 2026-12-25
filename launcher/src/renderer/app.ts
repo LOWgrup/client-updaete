@@ -858,14 +858,27 @@ function currentAccount() {
   return accounts?.accounts.find((a) => a.id === accounts.selectedId);
 }
 
+function lowSpecialRole(name: string): 'founder' | 'youtuber' | null {
+  if (name.localeCompare('FNC_EXCUIZI', undefined, { sensitivity: 'accent' }) === 0 || name.localeCompare('Yokedicibiler', undefined, { sensitivity: 'accent' }) === 0) return 'founder';
+  if (name.localeCompare('NotSytex', undefined, { sensitivity: 'accent' }) === 0) return 'youtuber';
+  return null;
+}
+
+function lowRoleLabel(role: 'founder' | 'youtuber'): string {
+  return role === 'founder' ? '♛ KURUCU' : '▶ YOUTUBER';
+}
+
 function renderAccounts(): void {
   if (!accounts) return;
   const current = currentAccount();
+  const currentRole = current ? lowSpecialRole(current.name) : null;
   $('account-name').textContent = current ? current.name : t('account.login');
+  $('account-name').classList.toggle('low-founder-text', currentRole === 'founder');
+  $('account-name').classList.toggle('low-youtuber-text', currentRole === 'youtuber');
   $<HTMLImageElement>('account-avatar').src = current ? avatarUrl(current.uuid) : '';
   $('welcome-line').textContent = current ? t('home.welcome', { name: '' }).replace(/[,\s]+$/, '') + ',' : t('home.welcomeGuest');
   $('welcome-name').textContent = current ? current.name : '';
-  $('nameplate').replaceChildren(h('span', { className: 'dot' }), current ? current.name : 'LOW CLIENT');
+  $('nameplate').replaceChildren(h('span', { className: 'dot' }), current ? current.name : 'LOW CLIENT', ...(currentRole ? [h('span', { className: `low-role-pill low-role-${currentRole}`, textContent: lowRoleLabel(currentRole) })] : []));
 
   $('account-list').replaceChildren(
     ...accounts.accounts.map((a) => {
@@ -876,11 +889,12 @@ function renderAccounts(): void {
         renderAccounts();
         accountChanged();
       });
+      const role = lowSpecialRole(a.name);
       const row = h(
         'div',
-        { className: `account-row${a.id === accounts.selectedId ? ' selected' : ''}` },
+        { className: `account-row${a.id === accounts.selectedId ? ' selected' : ''}${role ? ` low-account-${role}` : ''}` },
         h('img', { className: 'avatar', src: avatarUrl(a.uuid), alt: '' }),
-        h('div', { className: 'account-info' }, a.name, h('small', { textContent: t(a.type === 'microsoft' ? 'account.typeMicrosoft' : 'account.typeOffline') })),
+        h('div', { className: 'account-info' }, a.name, ...(role ? [h('small', { className: `low-role-pill low-role-${role}`, textContent: lowRoleLabel(role) })] : []), h('small', { textContent: t(a.type === 'microsoft' ? 'account.typeMicrosoft' : 'account.typeOffline') })),
         remove,
       );
       row.addEventListener('click', async () => {

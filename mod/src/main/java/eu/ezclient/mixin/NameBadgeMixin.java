@@ -16,7 +16,12 @@ public abstract class NameBadgeMixin {
 	//#if MC >= 1.21.2
 	@org.spongepowered.asm.mixin.injection.Inject(method = "extract" + "RenderState(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;F)V", at = @At("TAIL"), require = 0)
 	private void ezclient$lcBadge(Entity entity, net.minecraft.client.renderer.entity.state.EntityRenderState state, float partialTick, org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
-		if (state.nameTag != null && entity == net.minecraft.client.Minecraft.getInstance().player) state.nameTag = ezclient$badge(state.nameTag);
+		if (state.nameTag != null) {
+            String name = LowRoleBadges.entityName(entity);
+            Component roleBadge = LowRoleBadges.decorate(name, state.nameTag);
+            if (roleBadge != state.nameTag) state.nameTag = roleBadge;
+            else if (entity == net.minecraft.client.Minecraft.getInstance().player) state.nameTag = ezclient$badge(state.nameTag);
+        }
 	}
 	//#else
 	//$$ @ModifyVariable(method = "renderNameTag", at = @At("HEAD"), argsOnly = true, index = 2, require = 0)
