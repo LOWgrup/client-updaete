@@ -2036,35 +2036,29 @@ async function loadVersions(retry = false): Promise<void> {
 
 async function init(): Promise<void> {
   const started = performance.now();
-  try {
-    const info = await ez.appInfo();
-    $('app-version').textContent = `LOW CLIENT ${info.version}${info.dev ? ' · Dev' : ''}`;
-    $('data-dir').textContent = info.dataDir;
+  const info = await ez.appInfo();
+  $('app-version').textContent = `LOW CLIENT ${info.version}${info.dev ? ' · Dev' : ''}`;
+  $('data-dir').textContent = info.dataDir;
 
-    [settings, accounts, game] = await Promise.all([ez.getSettings(), ez.accounts(), ez.gameState()]);
-    lang = settings.language;
-    await initSettings();
-    void loadPanorama();
+  [settings, accounts, game] = await Promise.all([ez.getSettings(), ez.accounts(), ez.gameState()]);
+  lang = settings.language;
+  await initSettings();
+  void loadPanorama();
 
-    await loadVersions();
-    applyI18n();
+  await loadVersions();
+  applyI18n();
 
-    homePreview = new PlayerPreview($<HTMLCanvasElement>('home-canvas'), { distance: 92, lookAt: 17, yaw: -0.45 });
-    skinPreview = new PlayerPreview($<HTMLCanvasElement>('skin-canvas'), { distance: 92, lookAt: 17, yaw: -0.45 });
-    void refreshCosmetics();
-    void loadServers();
-  } catch (error) {
-    // A startup service failing must not leave the splash screen covering the launcher forever.
-    console.error('[LOW CLIENT] Startup initialization failed:', error);
-    try { toast(`Başlatma sırasında hata: ${errorText(error)}`); } catch { /* UI may still be initializing */ }
-  } finally {
-    // Keep the short branded intro, but always dismiss it even if initialization fails.
-    const wait = Math.max(0, 900 - (performance.now() - started));
-    setTimeout(() => {
-      $('splash')?.classList.add('done');
-      try { moveIndicator(); } catch (error) { console.warn('[LOW CLIENT] Navigation setup:', error); }
-    }, wait);
-  }
+  homePreview = new PlayerPreview($<HTMLCanvasElement>('home-canvas'), { distance: 92, lookAt: 17, yaw: -0.45 });
+  skinPreview = new PlayerPreview($<HTMLCanvasElement>('skin-canvas'), { distance: 92, lookAt: 17, yaw: -0.45 });
+  void refreshCosmetics();
+  void loadServers();
+
+  // Startbildschirm kurz zeigen, dann sanft ausblenden
+  const wait = Math.max(0, 900 - (performance.now() - started));
+  setTimeout(() => {
+    $('splash').classList.add('done');
+    moveIndicator();
+  }, wait);
 }
 
 void init();
