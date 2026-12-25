@@ -2212,13 +2212,24 @@ input[type='range'] {
   display: none;
 }
 .maintenance-card {
-  max-width: 420px;
-  margin: 56px auto 0;
-  padding: 32px;
+  box-sizing: border-box;
+  width: min(100%, 640px);
+  max-width: none;
+  min-height: 190px;
+  margin: 36px auto;
+  padding: clamp(24px, 5vw, 44px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   text-align: center;
+  overflow: visible;
 }
 .maintenance-card h2 {
+  max-width: 100%;
   margin: 0;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 .mods-installed-head {
   display: flex;
