@@ -19,6 +19,7 @@ import java.util.Locale;
 import java.util.function.DoubleConsumer;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -398,6 +399,7 @@ public class ModsScreen extends EzScreen {
 		if (activeDrag == null) return false;
 		activeDrag = null;
 		Modules.save();
+		minecraft.options.save();
 		return true;
 	}
 
@@ -411,6 +413,13 @@ public class ModsScreen extends EzScreen {
 	@Override
 	public void onClose() {
 		Modules.save();
+		minecraft.options.save();
 		Mc.setScreen(parent);
+	}
+
+	/** Aus dem ESC-Menü geöffnet: Einzelspielerwelt bleibt pausiert. */
+	@Override
+	public boolean isPauseScreen() {
+		return parent instanceof PauseScreen;
 	}
 }

@@ -144,5 +144,15 @@
 	"ezclient.cosmetics.cape_saved": "¡Tu capa está activa!",
 	"ezclient.cosmetics.image_error": "Solo imágenes PNG o JPG.",
 	"ezclient.cosmetics.images": "Imágenes",
-	"ezclient.rarity.custom": "PROPIA"
+	"ezclient.rarity.custom": "PROPIA",
+	"ezclient.module.client": "Ajustes de LOW CLIENT",
+	"ezclient.module.client.desc": "Vista, nombre y controles.",
+	"ezclient.setting.fov": "Campo de visión",
+	"ezclient.setting.fov_effects": "Efectos de visión",
+	"ezclient.setting.brightness": "Brillo",
+	"ezclient.setting.view_bobbing": "Balanceo de la vista",
+	"ezclient.setting.auto_jump": "Salto automático",
+	"ezclient.setting.own_name": "Mostrar mi nombre (F5)",
+	"ezclient.setting.own_badge": "Mostrar mi icono",
+	"ezclient.setting.badge_gap": "Separación del icono"
 }

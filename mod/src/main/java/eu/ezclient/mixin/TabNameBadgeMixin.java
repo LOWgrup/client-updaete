@@ -17,18 +17,10 @@ public abstract class TabNameBadgeMixin {
         if (playerInfo == null || playerInfo.getProfile() == null) return;
         String name = LowRoleBadges.profileName(playerInfo.getProfile());
         Component original = cir.getReturnValue();
-        Component decorated = LowRoleBadges.decorate(name, original);
-        if (decorated != original) {
-            cir.setReturnValue(decorated);
-            return;
-        }
-        // Retain the existing LOW CLIENT mark for the local player only.
         java.util.UUID profileId = LowRoleBadges.profileId(playerInfo.getProfile());
-        if (original != null && !original.getString().startsWith("LC ")
-                && net.minecraft.client.Minecraft.getInstance().player != null
-                && profileId != null
-                && profileId.equals(net.minecraft.client.Minecraft.getInstance().player.getUUID())) {
-            cir.setReturnValue(Component.literal("LC ").withStyle(net.minecraft.ChatFormatting.GOLD).append(original));
-        }
+        net.minecraft.client.player.LocalPlayer me = net.minecraft.client.Minecraft.getInstance().player;
+        boolean own = me != null && profileId != null && profileId.equals(me.getUUID());
+        Component decorated = LowRoleBadges.decorate(name, original, own);
+        if (decorated != original) cir.setReturnValue(decorated);
     }
 }

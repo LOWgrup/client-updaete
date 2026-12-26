@@ -34,6 +34,16 @@ const T = {
   'ezclient.mods.disabled': ['DISABLED', 'AUS', 'DÉSACTIVÉ', 'DESACTIVADO', 'KAPALI', 'ВЫКЛ'],
   'ezclient.mods.reset_position': ['Reset position & size', 'Position & Größe zurücksetzen', 'Réinitialiser position et taille', 'Restablecer posición y tamaño', 'Konumu ve boyutu sıfırla', 'Сбросить позицию и размер'],
 
+  'ezclient.module.client': ['LOW CLIENT Settings', 'LOW CLIENT-Einstellungen', 'Réglages LOW CLIENT', 'Ajustes de LOW CLIENT', 'LOW CLIENT Ayarları', 'Настройки LOW CLIENT'],
+  'ezclient.module.client.desc': ['View, name tag and controls.', 'Sicht, Namensschild und Steuerung.', 'Vue, pseudo et commandes.', 'Vista, nombre y controles.', 'Görüş, isim etiketi ve kontroller.', 'Обзор, ник и управление.'],
+  'ezclient.setting.fov': ['FOV', 'Sichtfeld', 'Champ de vision', 'Campo de visión', 'Görüş açısı (FOV)', 'Угол обзора'],
+  'ezclient.setting.fov_effects': ['FOV effects', 'Sichtfeld-Effekte', 'Effets de champ de vision', 'Efectos de visión', 'Koşarken FOV efekti', 'Эффекты обзора'],
+  'ezclient.setting.brightness': ['Brightness', 'Helligkeit', 'Luminosité', 'Brillo', 'Parlaklık', 'Яркость'],
+  'ezclient.setting.view_bobbing': ['View bobbing', 'Gehwackeln', 'Balancement de la vue', 'Balanceo de la vista', 'Yürürken ekran sallanması', 'Покачивание камеры'],
+  'ezclient.setting.auto_jump': ['Auto-jump', 'Automatisch springen', 'Saut automatique', 'Salto automático', 'Otomatik zıplama', 'Автопрыжок'],
+  'ezclient.setting.own_name': ['Show my name (F5)', 'Eigenen Namen zeigen (F5)', 'Afficher mon pseudo (F5)', 'Mostrar mi nombre (F5)', 'İsmimi göster (F5)', 'Показывать мой ник (F5)'],
+  'ezclient.setting.own_badge': ['Show my icon', 'Eigenes Logo zeigen', 'Afficher mon icône', 'Mostrar mi icono', 'İkonumu göster', 'Показывать мой значок'],
+  'ezclient.setting.badge_gap': ['Icon spacing', 'Logo-Abstand', 'Espacement de l’icône', 'Separación del icono', 'İkon ile isim arası', 'Отступ значка'],
   'ezclient.module.fps': ['FPS', 'FPS', 'FPS', 'FPS', 'FPS', 'FPS'],
   'ezclient.module.fps.desc': ['Shows your frames per second.', 'Zeigt deine Bilder pro Sekunde.', 'Affiche tes images par seconde.', 'Muestra tus fotogramas por segundo.', 'Saniyedeki kare sayını gösterir.', 'Показывает кадры в секунду.'],
   'ezclient.module.cps': ['CPS', 'CPS', 'CPS', 'CPS', 'CPS', 'CPS'],
@@ -170,9 +180,9 @@ const T = {
   'ezclient.rarity.custom': ['CUSTOM', 'EIGENES', 'PERSO', 'PROPIA', 'ÖZEL', 'СВОЁ'],
 };
 
-const out = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main', 'resources', 'assets', 'LOW CLIENT', 'lang');
+const out = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main', 'resources', 'assets', 'ezclient', 'lang');
 mkdirSync(out, { recursive: true });
-const legacyOut = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'mod-legacy', 'src', 'main', 'resources', 'assets', 'LOW CLIENT', 'lang');
+const legacyOut = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'mod-legacy', 'src', 'main', 'resources', 'assets', 'ezclient', 'lang');
 mkdirSync(legacyOut, { recursive: true });
 LANGS.forEach((lang, i) => {
   const data = {};

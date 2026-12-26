@@ -1,0 +1,5 @@
+{
+	"providers": [
+		{ "type": "bitmap", "file": "ezclient:font/badge.png", "height": 7, "ascent": 7, "chars": ["\uE000"] }
+	]
+}

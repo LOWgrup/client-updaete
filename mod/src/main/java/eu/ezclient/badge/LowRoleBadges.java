@@ -5,10 +5,24 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import java.lang.reflect.Method;
 import java.util.UUID;
+import eu.ezclient.module.Modules;
+//#if MC >= 1.16
+import eu.ezclient.EzClient;
+import net.minecraft.network.chat.TextColor;
+//#endif
+//#if MC >= 1.21.11
+import net.minecraft.network.chat.FontDescription;
+//#endif
 
-/** LOW CLIENT role styling for the three explicitly configured accounts. */
+/** LOW CLIENT logo badge: white = player, red = founder, purple = YouTuber. */
 public final class LowRoleBadges {
     private LowRoleBadges() {}
+
+    //#if MC >= 1.16
+    private static final String ICON = "\uE000";
+    //#else
+    //$$ private static final String ICON = "LC";
+    //#endif
 
     public static String role(String name) {
         if (name == null) return null;
@@ -17,13 +31,30 @@ public final class LowRoleBadges {
         return null;
     }
 
-    public static Component decorate(String name, Component original) {
+    /** Adds the logo if the player has a role or is the local LOW CLIENT user. */
+    public static Component decorate(String name, Component original, boolean own) {
         String role = role(name);
-        if (role == null || original == null) return original;
-        if (role.equals("founder")) {
-            return Component.literal("[KURUCU] ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD).append(original);
-        }
-        return Component.literal("[YOUTUBER] ").withStyle(ChatFormatting.RED, ChatFormatting.BOLD).append(original);
+        own = own && Modules.CLIENT.ownBadge();
+        if (original == null || (role == null && !own) || original.getString().startsWith(ICON)) return original;
+        // Empty parent: the name must not inherit the badge font or colour.
+        StringBuilder gap = new StringBuilder();
+        for (int i = 0; i < Modules.CLIENT.badgeGap(); i++) gap.append(' ');
+        return Component.literal("").append(icon(role)).append(gap.toString()).append(original);
+    }
+
+    private static Component icon(String role) {
+        //#if MC >= 1.16
+        int rgb = "founder".equals(role) ? 0xFF3B3B : "youtuber".equals(role) ? 0xA855F7 : 0xFFFFFF;
+        //#if MC >= 1.21.11
+        return Component.literal(ICON).withStyle(style -> style.withColor(TextColor.fromRgb(rgb))
+                .withFont(new FontDescription.Resource(EzClient.id("badge"))));
+        //#else
+        //$$ return Component.literal(ICON).withStyle(style -> style.withColor(TextColor.fromRgb(rgb)).withFont(EzClient.id("badge")));
+        //#endif
+        //#else
+        //$$ ChatFormatting color = "founder".equals(role) ? ChatFormatting.RED : "youtuber".equals(role) ? ChatFormatting.DARK_PURPLE : ChatFormatting.WHITE;
+        //$$ return Component.literal(ICON).withStyle(color);
+        //#endif
     }
 
     /**

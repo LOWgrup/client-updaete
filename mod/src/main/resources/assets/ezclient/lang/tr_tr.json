@@ -144,5 +144,15 @@
 	"ezclient.cosmetics.cape_saved": "Pelerinin yayında!",
 	"ezclient.cosmetics.image_error": "Sadece PNG veya JPG.",
 	"ezclient.cosmetics.images": "Resimler",
-	"ezclient.rarity.custom": "ÖZEL"
+	"ezclient.rarity.custom": "ÖZEL",
+	"ezclient.module.client": "LOW CLIENT Ayarları",
+	"ezclient.module.client.desc": "Görüş, isim etiketi ve kontroller.",
+	"ezclient.setting.fov": "Görüş açısı (FOV)",
+	"ezclient.setting.fov_effects": "Koşarken FOV efekti",
+	"ezclient.setting.brightness": "Parlaklık",
+	"ezclient.setting.view_bobbing": "Yürürken ekran sallanması",
+	"ezclient.setting.auto_jump": "Otomatik zıplama",
+	"ezclient.setting.own_name": "İsmimi göster (F5)",
+	"ezclient.setting.own_badge": "İkonumu göster",
+	"ezclient.setting.badge_gap": "İkon ile isim arası"
 }

@@ -144,5 +144,15 @@
 	"ezclient.cosmetics.cape_saved": "Dein Cape ist live!",
 	"ezclient.cosmetics.image_error": "Nur PNG- oder JPG-Bilder.",
 	"ezclient.cosmetics.images": "Bilder",
-	"ezclient.rarity.custom": "EIGENES"
+	"ezclient.rarity.custom": "EIGENES",
+	"ezclient.module.client": "LOW CLIENT-Einstellungen",
+	"ezclient.module.client.desc": "Sicht, Namensschild und Steuerung.",
+	"ezclient.setting.fov": "Sichtfeld",
+	"ezclient.setting.fov_effects": "Sichtfeld-Effekte",
+	"ezclient.setting.brightness": "Helligkeit",
+	"ezclient.setting.view_bobbing": "Gehwackeln",
+	"ezclient.setting.auto_jump": "Automatisch springen",
+	"ezclient.setting.own_name": "Eigenen Namen zeigen (F5)",
+	"ezclient.setting.own_badge": "Eigenes Logo zeigen",
+	"ezclient.setting.badge_gap": "Logo-Abstand"
 }

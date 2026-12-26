@@ -144,5 +144,15 @@
 	"ezclient.cosmetics.cape_saved": "Ta cape est en ligne !",
 	"ezclient.cosmetics.image_error": "Images PNG ou JPG uniquement.",
 	"ezclient.cosmetics.images": "Images",
-	"ezclient.rarity.custom": "PERSO"
+	"ezclient.rarity.custom": "PERSO",
+	"ezclient.module.client": "Réglages LOW CLIENT",
+	"ezclient.module.client.desc": "Vue, pseudo et commandes.",
+	"ezclient.setting.fov": "Champ de vision",
+	"ezclient.setting.fov_effects": "Effets de champ de vision",
+	"ezclient.setting.brightness": "Luminosité",
+	"ezclient.setting.view_bobbing": "Balancement de la vue",
+	"ezclient.setting.auto_jump": "Saut automatique",
+	"ezclient.setting.own_name": "Afficher mon pseudo (F5)",
+	"ezclient.setting.own_badge": "Afficher mon icône",
+	"ezclient.setting.badge_gap": "Espacement de l’icône"
 }

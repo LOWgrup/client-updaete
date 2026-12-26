@@ -208,13 +208,13 @@ const glyph = (L, x, y, ox, oy) => LETTERS[L][y - oy]?.[x - ox] === '1';
 const border = (x, y) => x === 0 || x === 9 || y === 0 || y === 15;
 
 const capes = [
-  ['ezclient', N('ezclient', 'ezclient', 'ezclient', 'ezclient', 'ezclient', 'ezclient'), 'legendary', (x, y, front) => {
+  ['ezclient', N('LOW CLIENT', 'LOW CLIENT', 'LOW CLIENT', 'LOW CLIENT', 'LOW CLIENT', 'LOW CLIENT'), 'legendary', (x, y, front) => {
     let c = grain(mix(C.blue, C.blueDark, y / 15), x, y);
     if (border(x, y)) c = grain(C.gold, x, y, 0.1);
     if (front && (glyph('E', x, y, 1, 5) || glyph('Z', x, y, 6, 5))) c = grain(C.gold, x, y, 0.12, 3);
     return c;
   }],
-  ['ezclient_gold', N('ezclient Gold', 'ezclient Gold', 'ezclient Or', 'ezclient Oro', 'ezclient Altın', 'ezclient Золото'), 'legendary', (x, y, front) => {
+  ['ezclient_gold', N('LOW CLIENT Gold', 'LOW CLIENT Gold', 'LOW CLIENT Or', 'LOW CLIENT Oro', 'LOW CLIENT Altın', 'LOW CLIENT Золото'), 'legendary', (x, y, front) => {
     let c = grain(mix(C.goldLight, C.goldDark, y / 15), x, y);
     if (border(x, y)) c = grain(C.blueDark, x, y, 0.1);
     if (front && (glyph('E', x, y, 1, 5) || glyph('Z', x, y, 6, 5))) c = grain(C.blue, x, y, 0.12, 3);
@@ -510,7 +510,7 @@ const hdCapes = [
     else if (f < 0.25) c = mix(c, hex('#7a0c3a'), 0.35);
     return c;
   }],
-  ['ez_neon', N('ezclient Neon', 'ezclient Neon', 'ezclient Néon', 'ezclient Neón', 'ezclient Neon', 'ezclient Неон'), 'legendary', (u, v) => {
+  ['ez_neon', N('LOW CLIENT Neon', 'LOW CLIENT Neon', 'LOW CLIENT Néon', 'LOW CLIENT Neón', 'LOW CLIENT Neon', 'LOW CLIENT Неон'), 'legendary', (u, v) => {
     let c = mix(hex('#03060d'), hex('#0a1734'), v / 16);
     if (Math.min(u % 1, v % 1) < 0.05) c = mix(c, hex('#1d3a6e'), 0.5);
     const letters = [
@@ -949,7 +949,7 @@ function backpack(main, accent) {
 }
 addModel('back', 'backpack_blue', N('Blue Backpack', 'Blauer Rucksack', 'Sac à dos bleu', 'Mochila azul', 'Mavi Sırt Çantası', 'Синий рюкзак'), 'common', 'body', backpack(C.blue, hex('#1e3a8a')));
 addModel('back', 'backpack_red', N('Red Backpack', 'Roter Rucksack', 'Sac à dos rouge', 'Mochila roja', 'Kırmızı Sırt Çantası', 'Красный рюкзак'), 'common', 'body', backpack(hex('#dc2626'), hex('#7f1d1d')));
-addModel('back', 'ez_backpack', N('ezclient Backpack', 'ezclient-Rucksack', 'Sac à dos ezclient', 'Mochila ezclient', 'ezclient Sırt Çantası', 'Рюкзак ezclient'), 'epic', 'body', backpack(C.gold, C.blue));
+addModel('back', 'ez_backpack', N('LOW CLIENT Backpack', 'LOW CLIENT-Rucksack', 'Sac à dos LOW CLIENT', 'Mochila LOW CLIENT', 'LOW CLIENT Sırt Çantası', 'Рюкзак LOW CLIENT'), 'epic', 'body', backpack(C.gold, C.blue));
 
 function sword(blade, guard, grip, angle) {
   return [{ pivot: [0, 6, 2.6], rotation: [0, 0, angle], cubes: [
@@ -975,7 +975,7 @@ addModel('back', 'jetpack', N('Jetpack', 'Jetpack', 'Jetpack', 'Jetpack', 'Jetpa
     { pivot: [0, 9, 3.9], emissive: true, animation: { type: 'bob', amplitude: 0.4, speed: 3 }, cubes: [flame, box([1.5, 0, -0.5], [1, 2, 1], null, { share: flame })] },
   ];
 })());
-addModel('back', 'ez_shield', N('ezclient Shield', 'ezclient-Schild', 'Bouclier ezclient', 'Escudo ezclient', 'ezclient Kalkanı', 'Щит ezclient'), 'epic', 'body', [{ pivot: [0, 0, 0], cubes: [
+addModel('back', 'ez_shield', N('LOW CLIENT Shield', 'LOW CLIENT-Schild', 'Bouclier LOW CLIENT', 'Escudo LOW CLIENT', 'LOW CLIENT Kalkanı', 'Щит LOW CLIENT'), 'epic', 'body', [{ pivot: [0, 0, 0], cubes: [
   box([-4, 1, 2.4], [8, 9, 1], (f, x, y, w, h) => {
     if (f !== 'south' && f !== 'north') return shade(C.gold, 0.8);
     if (x === 0 || x === w - 1 || y === 0 || y === h - 1) return C.gold;
@@ -1074,7 +1074,7 @@ function plates(metal, light) {
 
 const wingList = [
   ['angel_wings', N('Angel Wings', 'Engelsflügel', "Ailes d'ange", 'Alas de ángel', 'Melek Kanatları', 'Крылья ангела'), 'epic', feathers(hex('#ffffff'), hex('#dbe7ff'), hex('#b8cdf5'), hex('#ffffff')), { spread: 30, flap: 14 }],
-  ['ez_wings', N('ezclient Wings', 'ezclient-Flügel', 'Ailes ezclient', 'Alas ezclient', 'ezclient Kanatları', 'Крылья ezclient'), 'legendary', feathers(hex('#5cc8ff'), hex('#1f6fe0'), C.gold, hex('#bfe9ff')), {}],
+  ['ez_wings', N('LOW CLIENT Wings', 'LOW CLIENT-Flügel', 'Ailes LOW CLIENT', 'Alas LOW CLIENT', 'LOW CLIENT Kanatları', 'Крылья LOW CLIENT'), 'legendary', feathers(hex('#5cc8ff'), hex('#1f6fe0'), C.gold, hex('#bfe9ff')), {}],
   ['dragon_wings', N('Dragon Wings', 'Drachenflügel', 'Ailes de dragon', 'Alas de dragón', 'Ejderha Kanatları', 'Крылья дракона'), 'legendary', membrane(hex('#b91c1c'), hex('#4c0519'), hex('#2a1b1b')), { spread: 26, flap: 12 }],
   ['demon_wings', N('Demon Wings', 'Dämonenflügel', 'Ailes de démon', 'Alas de demonio', 'İblis Kanatları', 'Крылья демона'), 'epic', membrane(hex('#27272a'), hex('#09090b'), hex('#b91c1c')), { spread: 26, flap: 12 }],
   ['bat_wings', N('Bat Wings', 'Fledermausflügel', 'Ailes de chauve-souris', 'Alas de murciélago', 'Yarasa Kanatları', 'Крылья летучей мыши'), 'rare', membrane(hex('#44403c'), hex('#1c1917'), hex('#0c0a09')), { spread: 24, flap: 22, scale: 0.7 }],
@@ -1102,7 +1102,7 @@ const face = (base, eye = hex('#111111'), mouth = null) => (f, x, y, w, h) => {
   return base(f, x, y, w, h);
 };
 
-addModel('pet', 'ez_buddy', N('ezclient Buddy', 'ezclient-Kumpel', 'Copain ezclient', 'Compañero ezclient', 'ezclient Dostu', 'Приятель ezclient'), 'legendary', 'body', pet([
+addModel('pet', 'ez_buddy', N('LOW CLIENT Buddy', 'LOW CLIENT-Kumpel', 'Copain LOW CLIENT', 'Compañero LOW CLIENT', 'LOW CLIENT Dostu', 'Приятель LOW CLIENT'), 'legendary', 'body', pet([
   box([-2.5, -2.5, -2.5], [5, 5, 5], face((f, x, y) => {
     if (f === 'top') return grain(hex('#4ade80'), x, y, 0.15);
     if (f === 'bottom') return grain(hex('#7a4a26'), x, y, 0.15);

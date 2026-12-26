@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import eu.ezclient.EzClient;
+import eu.ezclient.module.client.ClientModule;
 import eu.ezclient.module.hud.ArmorModule;
 import eu.ezclient.module.hud.CompassModule;
 import eu.ezclient.module.hud.ItemCounterModule;
@@ -28,6 +29,7 @@ public final class Modules {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("ezclient").resolve("modules.json");
 
+	public static final ClientModule CLIENT = new ClientModule();
 	public static final ZoomModule ZOOM = new ZoomModule();
 	public static final DiscordModule DISCORD = new DiscordModule();
 	public static final CosmeticsModule COSMETICS = new CosmeticsModule();
@@ -56,7 +58,9 @@ public final class Modules {
 	public static final List<Module> ALL;
 
 	static {
-		var all = new java.util.ArrayList<Module>(HUD);
+		var all = new java.util.ArrayList<Module>();
+		all.add(CLIENT);
+		all.addAll(HUD);
 		all.add(ZOOM);
 		all.add(CROSSHAIR);
 		all.add(DISCORD);

@@ -144,5 +144,15 @@
 	"ezclient.cosmetics.cape_saved": "Your cape is live!",
 	"ezclient.cosmetics.image_error": "Only PNG or JPG images.",
 	"ezclient.cosmetics.images": "Images",
-	"ezclient.rarity.custom": "CUSTOM"
+	"ezclient.rarity.custom": "CUSTOM",
+	"ezclient.module.client": "LOW CLIENT Settings",
+	"ezclient.module.client.desc": "View, name tag and controls.",
+	"ezclient.setting.fov": "FOV",
+	"ezclient.setting.fov_effects": "FOV effects",
+	"ezclient.setting.brightness": "Brightness",
+	"ezclient.setting.view_bobbing": "View bobbing",
+	"ezclient.setting.auto_jump": "Auto-jump",
+	"ezclient.setting.own_name": "Show my name (F5)",
+	"ezclient.setting.own_badge": "Show my icon",
+	"ezclient.setting.badge_gap": "Icon spacing"
 }

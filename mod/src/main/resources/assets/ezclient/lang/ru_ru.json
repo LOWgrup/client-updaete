@@ -144,5 +144,15 @@
 	"ezclient.cosmetics.cape_saved": "Плащ готов!",
 	"ezclient.cosmetics.image_error": "Только PNG или JPG.",
 	"ezclient.cosmetics.images": "Изображения",
-	"ezclient.rarity.custom": "СВОЁ"
+	"ezclient.rarity.custom": "СВОЁ",
+	"ezclient.module.client": "Настройки LOW CLIENT",
+	"ezclient.module.client.desc": "Обзор, ник и управление.",
+	"ezclient.setting.fov": "Угол обзора",
+	"ezclient.setting.fov_effects": "Эффекты обзора",
+	"ezclient.setting.brightness": "Яркость",
+	"ezclient.setting.view_bobbing": "Покачивание камеры",
+	"ezclient.setting.auto_jump": "Автопрыжок",
+	"ezclient.setting.own_name": "Показывать мой ник (F5)",
+	"ezclient.setting.own_badge": "Показывать мой значок",
+	"ezclient.setting.badge_gap": "Отступ значка"
 }

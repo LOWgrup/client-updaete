@@ -25,15 +25,15 @@ public class SliderSetting extends Setting<Float> {
 	/** Setzt den Wert aus einer Position 0..1 auf dem Regler (gerundet auf "step"). */
 	public void setFraction(double fraction) {
 		float raw = (float) (min + Math.max(0, Math.min(1, fraction)) * (max - min));
-		value = Math.max(min, Math.min(max, Math.round(raw / step) * step));
+		set(Math.max(min, Math.min(max, Math.round(raw / step) * step)));
 	}
 
 	public double fraction() {
-		return (value - min) / (max - min);
+		return (value() - min) / (max - min);
 	}
 
 	public String display() {
-		return format.apply(value);
+		return format.apply(value());
 	}
 
 	@Override
