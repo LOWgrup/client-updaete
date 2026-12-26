@@ -1,3 +1,4 @@
+
 {
   "name": "low-client-launcher",
   "productName": "LOW CLIENT",
@@ -44,8 +45,15 @@
       }
     ],
     "icon": "assets/icon.ico",
+    "asar": true,
     "win": {
-      "target": "nsis"
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "signAndEditExecutable": false
     },
     "nsis": {
       "oneClick": false,
