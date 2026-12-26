@@ -876,8 +876,6 @@ function renderAccounts(): void {
   $('account-name').classList.toggle('low-founder-text', currentRole === 'founder');
   $('account-name').classList.toggle('low-youtuber-text', currentRole === 'youtuber');
   $<HTMLImageElement>('account-avatar').src = current ? avatarUrl(current.uuid) : '';
-  $('welcome-line').textContent = current ? t('home.welcome', { name: '' }).replace(/[,\s]+$/, '') + ',' : t('home.welcomeGuest');
-  $('welcome-name').textContent = current ? current.name : '';
   $('nameplate').replaceChildren(h('span', { className: 'dot' }), current ? current.name : 'LOW CLIENT', ...(currentRole ? [h('span', { className: `low-role-pill low-role-${currentRole}`, textContent: lowRoleLabel(currentRole) })] : []));
 
   $('account-list').replaceChildren(
@@ -1837,7 +1835,6 @@ async function initSettings(): Promise<void> {
   showPlaytime.addEventListener('change', async () => {
     settings = await ez.saveSettings({ showPlaytime: showPlaytime.checked });
   });
-  $('guide-login').addEventListener('click', openAccountModal);
   const autoUpdate = $<HTMLInputElement>('auto-update');
   autoUpdate.checked = settings.autoUpdate;
   autoUpdate.addEventListener('change', async () => (settings = await ez.saveSettings({ autoUpdate: autoUpdate.checked })));
@@ -2034,7 +2031,14 @@ async function loadVersions(retry = false): Promise<void> {
   }
 }
 
+function hideSplash(): void {
+  $('splash').classList.add('done');
+  moveIndicator();
+}
+
 async function init(): Promise<void> {
+  // Sicherheitsnetz: Startbildschirm darf nie hängen bleiben (langsames Netz, Fehler beim Start)
+  setTimeout(hideSplash, 4000);
   const started = performance.now();
   const info = await ez.appInfo();
   $('app-version').textContent = `LOW CLIENT ${info.version}${info.dev ? ' · Dev' : ''}`;
@@ -2045,6 +2049,7 @@ async function init(): Promise<void> {
   await initSettings();
   void loadPanorama();
 
+  applyI18n();
   await loadVersions();
   applyI18n();
 
@@ -2055,13 +2060,13 @@ async function init(): Promise<void> {
 
   // Startbildschirm kurz zeigen, dann sanft ausblenden
   const wait = Math.max(0, 900 - (performance.now() - started));
-  setTimeout(() => {
-    $('splash').classList.add('done');
-    moveIndicator();
-  }, wait);
+  setTimeout(hideSplash, wait);
 }
 
-void init();
+init().catch((e) => {
+  console.error('[LOW CLIENT] init', e);
+  hideSplash();
+});
 
 // ---------- Haberler ----------
 /** Text in der eingestellten Sprache, sonst Englisch. */
