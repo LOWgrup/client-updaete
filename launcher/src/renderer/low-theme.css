@@ -80,3 +80,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .quick-card{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--glass);color:var(--text);font-size:13px;font-weight:700;cursor:pointer}
 .quick-card:hover{border-color:var(--gold);background:var(--glass-hover)}
 .quick-card i{font-style:normal;color:var(--gold)}
+
+#page-home .home-welcome{margin:0 0 24px !important;padding-bottom:10px;font-size:34px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.home-welcome .gradient-text{background:linear-gradient(90deg,#ffe36a,#f5c400);-webkit-background-clip:text;background-clip:text;color:transparent}

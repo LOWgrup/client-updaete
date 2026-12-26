@@ -876,6 +876,8 @@ function renderAccounts(): void {
   $('account-name').classList.toggle('low-founder-text', currentRole === 'founder');
   $('account-name').classList.toggle('low-youtuber-text', currentRole === 'youtuber');
   $<HTMLImageElement>('account-avatar').src = current ? avatarUrl(current.uuid) : '';
+  $('welcome-line').textContent = current ? t('home.welcome', { name: '' }).replace(/[,\s]+$/, '') + ',' : t('home.welcomeGuest');
+  $('welcome-name').textContent = current ? current.name : '';
   $('nameplate').replaceChildren(h('span', { className: 'dot' }), current ? current.name : 'LOW CLIENT', ...(currentRole ? [h('span', { className: `low-role-pill low-role-${currentRole}`, textContent: lowRoleLabel(currentRole) })] : []));
 
   $('account-list').replaceChildren(
@@ -1817,16 +1819,7 @@ async function initSettings(): Promise<void> {
 
   const fpsBoost = $<HTMLInputElement>('fps-boost');
   fpsBoost.checked = settings.fpsBoost;
-  const homeFps = $<HTMLInputElement>('home-fps');
-  homeFps.checked = settings.fpsBoost;
-  homeFps.addEventListener('change', () => {
-    fpsBoost.checked = homeFps.checked;
-    fpsBoost.dispatchEvent(new Event('change'));
-  });
-  for (const card of document.querySelectorAll<HTMLElement>('[data-go]'))
-    card.addEventListener('click', () => document.querySelector<HTMLElement>(`.nav-item[data-page="${card.dataset.go}"]`)?.click());
   fpsBoost.addEventListener('change', async () => {
-    homeFps.checked = fpsBoost.checked;
     settings = await ez.saveSettings({ fpsBoost: fpsBoost.checked });
     toast(t(fpsBoost.checked ? 'settings.fpsBoostOn' : 'settings.fpsBoostOff'));
   });

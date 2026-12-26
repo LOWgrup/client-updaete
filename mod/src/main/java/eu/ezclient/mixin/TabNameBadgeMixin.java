@@ -1,5 +1,6 @@
 package eu.ezclient.mixin;
 
+import eu.ezclient.badge.LowRoleBadges;
 import net.minecraft.client.gui.components.PlayerTabOverlay;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;

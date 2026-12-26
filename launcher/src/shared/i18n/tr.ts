@@ -127,7 +127,7 @@ const tr: Dictionary = {
   'account.remove': 'Kaldır',
   'account.loggedIn': 'Giriş yapıldı!',
 
-  'home.welcome': 'Tekrar hoş geldin, {name}',
+  'home.welcome': 'Hoş geldin, {name}',
   'home.welcomeGuest': 'LOW CLIENT’e hoş geldin',
   'home.tagline': 'FPS artışı · HUD · Yakınlaştırma · Kozmetikler',
   'home.version': 'Sürüm',

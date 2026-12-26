@@ -1,5 +1,6 @@
 package eu.ezclient.mixin;
 
+import eu.ezclient.badge.LowRoleBadges;
 import eu.ezclient.compat.Mc;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.renderer.entity.EntityRenderer;
