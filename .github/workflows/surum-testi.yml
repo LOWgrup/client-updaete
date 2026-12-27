@@ -1,0 +1,28 @@
+name: Yeni surum testi
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mc: ['1.20.1', '1.20.4', '1.21.1', '1.21.4', '1.21.8']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Modu derle
+        working-directory: mod
+        run: |
+          cp "versions-test/${{ matrix.mc }}.properties" "versions-test/${{ matrix.mc }}.renames" versions/
+          bash gradlew build "-Pmc=${{ matrix.mc }}"
