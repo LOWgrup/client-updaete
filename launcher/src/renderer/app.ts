@@ -1750,7 +1750,7 @@ $('cape-save').addEventListener('click', async () => {
     renderCosmetics();
     void showCurrentCape(preview);
     void showCurrentCape(homePreview);
-    preview?.face(true);
+    homePreview?.face(true);
     toast(t('cosmetics.capeSaved'));
   } catch (e) {
     showError($('cape-error'), e);
