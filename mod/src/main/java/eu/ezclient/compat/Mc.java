@@ -142,7 +142,7 @@ public final class Mc {
 
 	/** Minecraft-Version, z. B. "1.21.11". */
 	public static String versionName() {
-		//#if MC >= 1.21.11
+		//#if MC >= 1.21.6
 		return SharedConstants.getCurrentVersion().name();
 		//#else
 		//$$ return SharedConstants.getCurrentVersion().getName();

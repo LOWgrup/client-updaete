@@ -156,10 +156,12 @@ public abstract class EzScreen extends Screen {
 	}
 	//#else
 	//#if MC >= 1.20
+	//#if MC >= 1.20.2
 	//$$ // Hintergrund zeichnet render() selbst zuerst – Minecraft würde ihn sonst über den Inhalt legen
 	//$$ @Override
 	//$$ public void renderBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
 	//$$ }
+	//#endif
 	//$$
 	//$$ @Override
 	//$$ public void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {

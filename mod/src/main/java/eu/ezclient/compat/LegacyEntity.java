@@ -50,7 +50,10 @@
 //$$ 		Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI);
 //$$ 		Quaternionf tilt = new Quaternionf().rotateX(TILT);
 //$$ 		rotation.mul(tilt);
-		//#if MC >= 1.20.5
+		//#if MC >= 1.21.6
+//$$ 		Vector3f translation = new Vector3f(0.0F, entity.getBbHeight() / 2.0F + 0.0625F, 0.0F);
+//$$ 		InventoryScreen.renderEntityInInventory(g, x0, y0, x1, y1, size, translation, rotation, tilt, entity);
+		//#elseif MC >= 1.20.5
 //$$ 		Vector3f translation = new Vector3f(0.0F, entity.getBbHeight() / 2.0F + 0.0625F, 0.0F);
 //$$ 		InventoryScreen.renderEntityInInventory(g, cx, cy, size, translation, rotation, tilt, entity);
 		//#elseif MC >= 1.20

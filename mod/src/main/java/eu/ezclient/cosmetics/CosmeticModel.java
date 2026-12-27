@@ -71,7 +71,7 @@ public final class CosmeticModel extends Model<CosmeticModel.State> {
 	public final Attach attach;
 	public final boolean hasEmissive;
 	private final List<PartInfo> parts;
-	//#if MC < 1.21.11
+	//#if MC < 1.21.2
 	//$$ private final ModelPart root;
 	//#endif
 	//#if MC < 1.19
@@ -81,7 +81,7 @@ public final class CosmeticModel extends Model<CosmeticModel.State> {
 	//#endif
 
 	private CosmeticModel(ModelPart root, Attach attach, List<PartInfo> parts) {
-		//#if MC >= 1.21.11
+		//#if MC >= 1.21.2
 		super(root, RenderTypes::entityCutout);
 		//#elseif MC >= 1.15
 		//$$ super(RenderTypes::entityCutout);
@@ -94,7 +94,14 @@ public final class CosmeticModel extends Model<CosmeticModel.State> {
 		this.hasEmissive = parts.stream().anyMatch(PartInfo::emissive);
 	}
 
-	//#if MC < 1.21.11 && MC >= 1.15
+	//#if MC >= 1.21.2
+	// hier zeichnet Model selbst
+	//#elseif MC >= 1.21
+	//$$ @Override
+	//$$ public void renderToBuffer(PoseStack pose, VertexConsumer consumer, int light, int overlay, int color) {
+	//$$ 	root.render(pose, consumer, light, overlay, color);
+	//$$ }
+	//#elseif MC >= 1.15
 	//$$ @Override
 	//$$ public void renderToBuffer(PoseStack pose, VertexConsumer consumer, int light, int overlay, float r, float g, float b, float a) {
 	//#if MC >= 1.19
@@ -103,7 +110,7 @@ public final class CosmeticModel extends Model<CosmeticModel.State> {
 	//$$ 	(glowPass ? glowRoot : root).render(pose, consumer, light, overlay, r, g, b, a);
 	//#endif
 	//$$ }
-	//#elseif MC < 1.15
+	//#else
 	//$$ /** 1.14 zeichnet direkt mit OpenGL (scale = Größe eines Modell-Pixels) */
 	//$$ public void render(float scale) {
 	//$$ 	(glowPass ? glowRoot : root).render(scale);

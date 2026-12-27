@@ -19,8 +19,3 @@ net.minecraft.client.renderer.rendertype.RenderTypes -> net.minecraft.client.ren
 RenderTypes -> RenderType
 net.minecraft.client.model.player.PlayerModel -> net.minecraft.client.model.PlayerModel
 MobEffects.SPEED -> MobEffects.MOVEMENT_SPEED
-new ResourceLocation(MOD_ID, path) -> ResourceLocation.fromNamespaceAndPath(MOD_ID, path)
-HudRenderCallback.EVENT.register(EzClient::renderHud) -> HudRenderCallback.EVENT.register((g,delta)->renderHud(g, delta.getGameTimeDeltaPartialTick(true)))
-mc.getFrameTime() -> mc.getTimer().getGameTimeDeltaPartialTick(true)
-float r, float g, float b, float a) { -> int color) {
-root.render(pose, consumer, light, overlay, r, g, b, a) -> root.render(pose, consumer, light, overlay, color)

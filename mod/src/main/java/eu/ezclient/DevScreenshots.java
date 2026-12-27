@@ -145,7 +145,7 @@ final class DevScreenshots {
 	}
 
 	private static void shot(File dir, String name) {
-		//#if MC >= 1.21.11
+		//#if MC >= 1.21.5
 		Screenshot.takeScreenshot(Mc.mainTarget(), image -> save(image, dir, name));
 		//#elseif MC >= 1.17
 		//$$ save(Screenshot.takeScreenshot(Mc.mainTarget()), dir, name);

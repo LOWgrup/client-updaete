@@ -36,6 +36,9 @@ import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 //#if MC < 1.20
 //$$ import com.mojang.blaze3d.vertex.PoseStack;
 //#endif
+//#if MC >= 1.21 && MC < 1.21.11
+//$$ import net.minecraft.client.DeltaTracker;
+//#endif
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -61,7 +64,7 @@ public class EzClient implements ClientModInitializer {
 	public static KeyMapping menuKey;
 
 	public static Identifier id(String path) {
-		//#if MC >= 1.21.11
+		//#if MC >= 1.21
 		return Identifier.fromNamespaceAndPath(MOD_ID, path);
 		//#else
 		//$$ return new Identifier(MOD_ID, path);
@@ -137,7 +140,7 @@ public class EzClient implements ClientModInitializer {
 		CombatTracker.tick(mc);
 	}
 
-	//#if MC >= 1.21.11
+	//#if MC >= 1.21
 	public static void renderHud(GuiGraphicsExtractor g, DeltaTracker delta) {
 	//#elseif MC >= 1.20
 	//$$ public static void renderHud(GuiGraphicsExtractor g, float delta) {

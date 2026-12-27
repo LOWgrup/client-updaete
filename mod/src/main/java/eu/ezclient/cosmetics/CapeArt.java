@@ -176,7 +176,7 @@ public final class CapeArt {
 	// ---------- Pixel als ARGB (ältere Versionen speichern sie als ABGR) ----------
 
 	private static int get(NativeImage image, int x, int y) {
-		//#if MC >= 1.21.11
+		//#if MC >= 1.21.2
 		return image.getPixel(x, y);
 		//#else
 		//$$ return swapRedBlue(image.getPixelRGBA(x, y));
@@ -184,7 +184,7 @@ public final class CapeArt {
 	}
 
 	private static void set(NativeImage image, int x, int y, int argb) {
-		//#if MC >= 1.21.11
+		//#if MC >= 1.21.2
 		image.setPixel(x, y, argb);
 		//#else
 		//$$ image.setPixelRGBA(x, y, swapRedBlue(argb));

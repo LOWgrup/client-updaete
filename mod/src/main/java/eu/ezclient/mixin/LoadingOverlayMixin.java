@@ -72,7 +72,7 @@ public class LoadingOverlayMixin {
 			}
 		});
 	}
-	//#else
+	//#elseif MC < 1.21.2
 	//$$ @Inject(method = "registerTextures", at = @At("TAIL"))
 	//$$ private static void ezclient$registerSplash(Minecraft minecraft, CallbackInfo ci) {
 	//$$ 	try {
@@ -123,6 +123,8 @@ public class LoadingOverlayMixin {
 	@Redirect(method = "extractRenderState", at = @At(value = "INVOKE", target = BLIT, ordinal = 1))
 	private void ezclient$skipSecondHalf(GuiGraphicsExtractor g, RenderPipeline pipeline, Identifier texture, int x, int y, float u, float v, int w, int h, int sw, int sh, int tw, int th, int color) {
 	}
+	//#elseif MC >= 1.21.2
+	// 1.21.2 bis 1.21.10: Mojang-Logo bleibt, nur Hintergrund und Ladebalken sind eigene
 	//#elseif MC >= 1.20
 	//$$ @Redirect(method = "extractRenderState", at = @At(value = "INVOKE", target = BLIT, ordinal = 0))
 	//$$ private void ezclient$logo(GuiGraphicsExtractor g, Identifier texture, int x, int y, int w, int h, float u, float v, int uw, int vh, int tw, int th) {

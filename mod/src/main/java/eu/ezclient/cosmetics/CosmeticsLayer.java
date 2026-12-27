@@ -26,6 +26,11 @@ import net.minecraft.world.entity.Entity;
 //#if MC < 1.21.11 && MC >= 1.15
 //$$ import net.minecraft.client.renderer.MultiBufferSource;
 //#endif
+//#if MC >= 1.21.2 && MC < 1.21.11
+//$$ import net.minecraft.client.Minecraft;
+//$$ import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+//$$ import net.minecraft.world.entity.Entity;
+//#endif
 
 /**
  * Zeichnet Hüte, Brillen, Rücken-Items, Flügel und Begleiter auf Spieler.
@@ -68,6 +73,38 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		//$$ collector.submitModel(loaded.model(), state, pose, RenderTypes.entityCutout(loaded.texture()), light, OverlayTexture.NO_OVERLAY, outline, null);
 		//#endif
 	}
+//#elseif MC >= 1.21.2
+//$$ public class CosmeticsLayer extends RenderLayer<PlayerRenderState, PlayerModel> {
+//$$ 	public CosmeticsLayer(RenderLayerParent<PlayerRenderState, PlayerModel> renderer) {
+//$$ 		super(renderer);
+//$$ 	}
+//$$
+//$$ 	@Override
+//$$ 	public void render(PoseStack pose, MultiBufferSource buffers, int light, PlayerRenderState state, float yRot, float xRot) {
+//$$ 		if (state.isInvisible || !CosmeticsManager.available()) return;
+//$$ 		Minecraft mc = Minecraft.getInstance();
+//$$ 		if (mc.level == null) return;
+//$$ 		Entity entity = mc.level.getEntity(state.id);
+//$$ 		if (!(entity instanceof AbstractClientPlayer player)) return;
+//$$ 		float seconds = state.ageInTicks / 20f;
+//$$ 		float movement = Math.min(1f, state.walkAnimationSpeed * 1.5f + (player.isFallFlying() ? 1f : 0f));
+//$$ 		ItemStack head = player.getItemBySlot(EquipmentSlot.HEAD);
+//$$ 		ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+//$$ 		for (String slot : CosmeticsManager.MODEL_SLOTS) {
+//$$ 			String id = CosmeticsManager.equipped(player.getUUID(), slot);
+//$$ 			if (id == null || hidden(slot, head, chest)) continue;
+//$$ 			CosmeticsManager.Loaded loaded = CosmeticsManager.model(slot, id);
+//$$ 			if (loaded == null) continue;
+//$$ 			pose.pushPose();
+//$$ 			attach(pose, loaded.model());
+//$$ 			for (CosmeticModel.State pass : passes(loaded.model(), seconds, movement)) {
+//$$ 				loaded.model().setupAnim(pass);
+//$$ 				loaded.model().renderToBuffer(pose, buffers.getBuffer(RenderTypes.entityCutout(loaded.texture())),
+//$$ 					pass.emissivePass() ? FULL_BRIGHT : light, OverlayTexture.NO_OVERLAY);
+//$$ 			}
+//$$ 			pose.popPose();
+//$$ 		}
+//$$ 	}
 //#elseif MC >= 1.15
 //$$ public class CosmeticsLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
 //$$ 	public CosmeticsLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> renderer) {
@@ -92,7 +129,11 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 //$$ 			for (CosmeticModel.State pass : passes(loaded.model(), seconds, movement)) {
 //$$ 				loaded.model().setupAnim(pass);
 //$$ 				loaded.model().renderToBuffer(pose, buffers.getBuffer(RenderTypes.entityCutout(loaded.texture())),
+//#if MC >= 1.21
+//$$ 					pass.emissivePass() ? FULL_BRIGHT : light, OverlayTexture.NO_OVERLAY);
+//#else
 //$$ 					pass.emissivePass() ? FULL_BRIGHT : light, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+//#endif
 //$$ 			}
 //$$ 			pose.popPose();
 //$$ 		}
@@ -158,7 +199,7 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		};
 	}
 
-	//#if MC >= 1.21.11
+	//#if MC >= 1.21.2
 	/** An Kopf oder Körper des Spielermodells ausrichten. */
 	private void attach(PoseStack pose, CosmeticModel model) {
 		if (model.attach == CosmeticModel.Attach.HEAD) getParentModel().head.translateAndRotate(pose);

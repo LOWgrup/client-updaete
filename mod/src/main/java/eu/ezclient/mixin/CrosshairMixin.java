@@ -3,6 +3,9 @@
 //$$
 //$$ import eu.ezclient.module.Modules;
 //$$ import net.minecraft.client.Minecraft;
+//#if MC >= 1.21
+//$$ import net.minecraft.client.DeltaTracker;
+//#endif
 //$$ import net.minecraft.client.gui.Gui;
 //$$ import net.minecraft.client.gui.GuiGraphicsExtractor;
 //$$ import org.spongepowered.asm.mixin.Mixin;
@@ -17,7 +20,9 @@
 //$$ @Mixin(Gui.class)
 //$$ public class CrosshairMixin {
 //$$ 	@Inject(method = "renderCrosshair", at = @At("HEAD"), cancellable = true)
-	//#if MC >= 1.20
+	//#if MC >= 1.21
+//$$ 	private void ezclient$crosshair(GuiGraphicsExtractor g, DeltaTracker delta, CallbackInfo ci) {
+	//#elseif MC >= 1.20
 //$$ 	private void ezclient$crosshair(GuiGraphicsExtractor g, float partialTick, CallbackInfo ci) {
 	//#elseif MC >= 1.16
 //$$ 	private void ezclient$crosshair(PoseStack pose, CallbackInfo ci) {

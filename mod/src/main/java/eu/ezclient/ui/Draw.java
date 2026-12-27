@@ -20,6 +20,9 @@ import net.minecraft.core.Holder;
 //#if MC >= 1.20 && MC < 1.21.11
 //$$ import org.joml.Vector3f;
 //#endif
+//#if MC >= 1.21.6 && MC < 1.21.11
+//$$ import net.minecraft.client.renderer.RenderPipelines;
+//#endif
 //#if MC >= 26.2
 import net.minecraft.client.gui.Hud;
 //#elseif MC >= 1.21.11
@@ -85,7 +88,7 @@ public final class Draw {
 
 	// neuere Versionen haben eine zweidimensionale GUI-Matrix, ältere einen PoseStack
 	public static void push(GuiGraphicsExtractor g) {
-		//#if MC >= 1.21.11
+		//#if MC >= 1.21.6
 		g.pose().pushMatrix();
 		//#else
 		//$$ g.pose().pushPose();
@@ -93,7 +96,7 @@ public final class Draw {
 	}
 
 	public static void pop(GuiGraphicsExtractor g) {
-		//#if MC >= 1.21.11
+		//#if MC >= 1.21.6
 		g.pose().popMatrix();
 		//#else
 		//$$ g.pose().popPose();
@@ -101,7 +104,7 @@ public final class Draw {
 	}
 
 	public static void translate(GuiGraphicsExtractor g, float x, float y) {
-		//#if MC >= 1.21.11
+		//#if MC >= 1.21.6
 		g.pose().translate(x, y);
 		//#else
 		//$$ g.pose().translate(x, y, 0);
@@ -109,7 +112,7 @@ public final class Draw {
 	}
 
 	public static void scale(GuiGraphicsExtractor g, float s) {
-		//#if MC >= 1.21.11
+		//#if MC >= 1.21.6
 		g.pose().scale(s, s);
 		//#else
 		//$$ g.pose().scale(s, s, 1);
@@ -118,7 +121,7 @@ public final class Draw {
 
 	/** Aktuelle Vergrößerung (für die Umrechnung in Bildschirm-Pixel). */
 	private static float poseScale(GuiGraphicsExtractor g) {
-		//#if MC >= 1.21.11
+		//#if MC >= 1.21.6
 		return g.pose().m00();
 		//#elseif MC >= 1.20
 		//$$ return g.pose().last().pose().m00();
@@ -140,6 +143,17 @@ public final class Draw {
 	public static void blur(GuiGraphicsExtractor g) {
 		//#if MC >= 1.21.11
 		g.blurBeforeThisStratum();
+		//#elseif MC >= 1.21.6
+		//$$ g.blurBeforeThisStratum();
+		//#elseif MC >= 1.21.2
+		//$$ g.flush();
+		//$$ Minecraft.getInstance().gameRenderer.processBlurEffect();
+		//$$ Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
+		//#elseif MC >= 1.21
+		//$$ Minecraft mc = Minecraft.getInstance();
+		//$$ g.flush();
+		//$$ mc.gameRenderer.processBlurEffect(mc.getTimer().getGameTimeDeltaPartialTick(true));
+		//$$ mc.getMainRenderTarget().bindWrite(false);
 		//#elseif MC >= 1.20.5
 		//$$ Minecraft mc = Minecraft.getInstance();
 		//$$ g.flush();
@@ -153,7 +167,7 @@ public final class Draw {
 
 	/** Zeichenbereich begrenzen (in GUI-Pixeln, Verschiebung/Skalierung zählen mit). */
 	public static void scissor(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1) {
-		//#if MC >= 1.20 && MC < 1.21.11
+		//#if MC >= 1.20 && MC < 1.21.6
 		//$$ // 1.20.x rechnet die Verschiebung nicht selbst um
 		//$$ Vector3f a = g.pose().last().pose().transformPosition(x0, y0, 0, new Vector3f());
 		//$$ Vector3f b = g.pose().last().pose().transformPosition(x1, y1, 0, new Vector3f());
@@ -195,6 +209,10 @@ public final class Draw {
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, Hud.getMobEffectSprite(effect), x, y, size, size);
 		//#elseif MC >= 1.21.11
 		//$$ g.blitSprite(RenderPipelines.GUI_TEXTURED, Gui.getMobEffectSprite(effect), x, y, size, size);
+		//#elseif MC >= 1.21.6
+		//$$ effect.unwrapKey().ifPresent(key -> g.blitSprite(RenderPipelines.GUI_TEXTURED, key.location().withPrefix("mob_effect/"), x, y, size, size));
+		//#elseif MC >= 1.21.2
+		//$$ g.blitSprite(net.minecraft.client.renderer.RenderType::guiTextured, Minecraft.getInstance().getMobEffectTextures().get(effect), x, y, size, size);
 		//#else
 		//$$ g.blit(x, y, 0, size, size, Minecraft.getInstance().getMobEffectTextures().get(effect));
 		//#endif
@@ -205,8 +223,10 @@ public final class Draw {
 	 * gezeichnet bei (x, y) mit Größe w×h.
 	 */
 	public static void region(GuiGraphicsExtractor g, Identifier texture, int x, int y, int w, int h, float u, float v, int uw, int vh, int texW, int texH) {
-		//#if MC >= 1.21.11
+		//#if MC >= 1.21.6
 		g.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, w, h, uw, vh, texW, texH, 0xFFFFFFFF);
+		//#elseif MC >= 1.21.2
+		//$$ g.blit(net.minecraft.client.renderer.RenderType::guiTextured, texture, x, y, u, v, w, h, uw, vh, texW, texH, 0xFFFFFFFF);
 		//#else
 		//$$ RenderSystem.enableBlend();
 		//$$ g.blit(texture, x, y, w, h, u, v, uw, vh, texW, texH);
@@ -216,8 +236,10 @@ public final class Draw {
 
 	/** Ganze Textur skaliert zeichnen. */
 	public static void image(GuiGraphicsExtractor g, Identifier texture, int x, int y, int w, int h, int texW, int texH, float alpha) {
-		//#if MC >= 1.21.11
+		//#if MC >= 1.21.6
 		g.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, w, h, texW, texH, texW, texH, alpha(0xFFFFFFFF, alpha));
+		//#elseif MC >= 1.21.2
+		//$$ g.blit(net.minecraft.client.renderer.RenderType::guiTextured, texture, x, y, 0, 0, w, h, texW, texH, texW, texH, alpha(0xFFFFFFFF, alpha));
 		//#else
 		//$$ RenderSystem.enableBlend();
 		//$$ g.setColor(1, 1, 1, alpha);

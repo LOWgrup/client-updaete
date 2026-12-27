@@ -356,7 +356,7 @@ public final class CosmeticsManager {
 	private static Identifier registerTexture(String kind, String id, byte[] png) throws Exception {
 		Identifier location = EzClient.id("cosmetics/" + kind + "/" + id);
 		NativeImage image = NativeImage.read(new ByteArrayInputStream(png));
-		//#if MC >= 1.21.11
+		//#if MC >= 1.21.5
 		Minecraft.getInstance().getTextureManager().register(location, new DynamicTexture(() -> "ezclient " + kind + " " + id, image));
 		//#else
 		//$$ Minecraft.getInstance().getTextureManager().register(location, new DynamicTexture(image));
@@ -422,7 +422,11 @@ public final class CosmeticsManager {
 				});
 				//#else
 				//$$ try {
+				//#if MC >= 1.21.5
+				//$$ 	DynamicTexture texture = new DynamicTexture(() -> "ezclient thumb " + c.id(), NativeImage.read(new ByteArrayInputStream(png)));
+				//#else
 				//$$ 	DynamicTexture texture = new DynamicTexture(NativeImage.read(new ByteArrayInputStream(png)));
+				//#endif
 				//$$ 	texture.setFilter(true, false);
 				//$$ 	Minecraft.getInstance().getTextureManager().register(location, texture);
 				//$$ } catch (java.io.IOException e) {

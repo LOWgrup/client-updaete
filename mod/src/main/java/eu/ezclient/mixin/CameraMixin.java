@@ -24,7 +24,7 @@ public class CameraMixin {
 //$$ public class CameraMixin {
 //$$ 	// nur das Sichtfeld der Welt (useFovSetting), nicht das der Hand
 //$$ 	@Inject(method = "getFov", at = @At("RETURN"), cancellable = true)
-	//#if MC >= 1.21.11
+	//#if MC >= 1.21.2
 //$$ 	private void ezclient$zoom(Camera camera, float partialTicks, boolean useFovSetting, CallbackInfoReturnable<Float> cir) {
 //$$ 		if (useFovSetting) cir.setReturnValue(Modules.ZOOM.apply(cir.getReturnValueF()));
 //$$ 	}
