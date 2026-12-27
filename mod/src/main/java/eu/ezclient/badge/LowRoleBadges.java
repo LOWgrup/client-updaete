@@ -5,7 +5,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import java.lang.reflect.Method;
 import java.util.UUID;
-import eu.ezclient.module.Modules;
 //#if MC >= 1.16
 import eu.ezclient.EzClient;
 import net.minecraft.network.chat.TextColor;
@@ -34,12 +33,9 @@ public final class LowRoleBadges {
     /** Adds the logo if the player has a role or is the local LOW CLIENT user. */
     public static Component decorate(String name, Component original, boolean own) {
         String role = role(name);
-        own = own && Modules.CLIENT.ownBadge();
         if (original == null || (role == null && !own) || original.getString().startsWith(ICON)) return original;
         // Empty parent: the name must not inherit the badge font or colour.
-        StringBuilder gap = new StringBuilder();
-        for (int i = 0; i < Modules.CLIENT.badgeGap(); i++) gap.append(' ');
-        return Component.literal("").append(icon(role)).append(gap.toString()).append(original);
+        return Component.literal("").append(icon(role)).append(" ").append(original);
     }
 
     private static Component icon(String role) {

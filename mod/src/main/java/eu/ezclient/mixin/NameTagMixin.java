@@ -1,7 +1,6 @@
 package eu.ezclient.mixin;
 
 import eu.ezclient.compat.Mc;
-import eu.ezclient.module.Modules;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.world.entity.LivingEntity;
@@ -31,6 +30,6 @@ public abstract class NameTagMixin {
 
 	private static boolean ezclient$isOwnInThirdPerson(LivingEntity entity) {
 		Minecraft mc = Minecraft.getInstance();
-		return Modules.CLIENT.ownName() && entity == mc.player && Mc.screen() == null && !Mc.firstPerson();
+		return entity == mc.player && Mc.screen() == null && !Mc.firstPerson();
 	}
 }
