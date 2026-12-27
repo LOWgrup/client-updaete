@@ -712,7 +712,6 @@ $('crash-close').addEventListener('click', () => ($('crash-box').hidden = true))
 // ---------- Startseite: Ortaklar + Server ----------
 /** Unsere Partner: Karte anklicken → Minecraft startet und verbindet direkt mit dem Server (wie bei den Servern). */
 const PARTNERS: { name: string; address: string; logo: string }[] = [
-  { name: 'Craft Frostia', address: 'play.craftfrostia.net', logo: 'assets/partners/craftfrostia.png' },
   { name: 'BandırmaCraft', address: 'play.bandirmacraft.com', logo: 'assets/partners/bandirmacraft.png' },
 ];
 
@@ -875,7 +874,12 @@ function renderAccounts(): void {
   $('account-name').textContent = current ? current.name : t('account.login');
   $('account-name').classList.toggle('low-founder-text', currentRole === 'founder');
   $('account-name').classList.toggle('low-youtuber-text', currentRole === 'youtuber');
-  $<HTMLImageElement>('account-avatar').src = current ? avatarUrl(current.uuid) : '';
+  const selectedAvatar = $<HTMLImageElement>('account-avatar');
+  selectedAvatar.onerror = () => {
+    if (current && !selectedAvatar.dataset.fallback) { selectedAvatar.dataset.fallback = '1'; selectedAvatar.src = `https://minotar.net/helm/${encodeURIComponent(current.name)}/64.png`; }
+  };
+  selectedAvatar.dataset.fallback = '';
+  selectedAvatar.src = current ? avatarUrl(current.uuid) : '';
   $('welcome-line').textContent = current ? t('home.welcome', { name: '' }).replace(/[,\s]+$/, '') + ',' : t('home.welcomeGuest');
   $('welcome-name').textContent = current ? current.name : '';
   $('nameplate').replaceChildren(h('span', { className: 'dot' }), current ? current.name : 'LOW CLIENT', ...(currentRole ? [h('span', { className: `low-role-pill low-role-${currentRole}`, textContent: lowRoleLabel(currentRole) })] : []));
@@ -890,10 +894,16 @@ function renderAccounts(): void {
         accountChanged();
       });
       const role = lowSpecialRole(a.name);
+      const avatar = h('img', { className: 'avatar', src: avatarUrl(a.uuid), alt: '' });
+      avatar.addEventListener('error', () => {
+        // Offline hesap UUID'leri Mojang skin CDN'inde bulunmayabilir; kullanıcı adına göre yedek ikon göster.
+        if (!avatar.dataset.fallback) { avatar.dataset.fallback = '1'; avatar.src = `https://minotar.net/helm/${encodeURIComponent(a.name)}/64.png`; }
+        else { avatar.style.display = 'none'; }
+      });
       const row = h(
         'div',
         { className: `account-row${a.id === accounts.selectedId ? ' selected' : ''}${role ? ` low-account-${role}` : ''}` },
-        h('img', { className: 'avatar', src: avatarUrl(a.uuid), alt: '' }),
+        avatar,
         h('div', { className: 'account-info' }, a.name, ...(role ? [h('small', { className: `low-role-pill low-role-${role}`, textContent: lowRoleLabel(role) })] : []), h('small', { textContent: t(a.type === 'microsoft' ? 'account.typeMicrosoft' : 'account.typeOffline') })),
         remove,
       );
@@ -1772,9 +1782,8 @@ function applyCosmeticsMaintenance(): void {
 applyCosmeticsMaintenance();
 
 async function openCosmetics(): Promise<void> {
-  preview ??= new PlayerPreview($<HTMLCanvasElement>('preview-canvas'), { distance: 96, lookAt: 17 });
-  preview.face(BACK_SLOTS.includes(slotTab));
-  await refreshCosmetics();
+  // Kozmetikler sayfası artık yalnızca skin kütüphanesi/editörüdür.
+  await renderSkinLibrary();
 }
 
 // ---------- Einstellungen ----------

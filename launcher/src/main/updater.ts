@@ -56,6 +56,8 @@ export async function runStartupUpdate(): Promise<boolean> {
       sandbox: true,
     },
   });
+  // Zorunlu güncelleme sırasında pencere kapatılamaz; güncelleme bitince destroy() ile kapanır.
+  win.on('close', (event) => event.preventDefault());
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   await win.loadFile(join(__dirname, '..', 'renderer', 'update.html'));
   win.show();
@@ -90,22 +92,22 @@ export async function runStartupUpdate(): Promise<boolean> {
   };
 
   try {
-    const auto = getSettings().autoUpdate;
-    if (!auto) {
-      send({ title: tr('update.availableTitle'), text: tr('update.availableText', { version }), notes });
-      for (;;) {
-        const choice = await ask();
-        if (choice === 'notes') {
-          void shell.openExternal(RELEASES_URL);
-          continue;
-        }
-        if (choice === 'later') {
-          finish();
-          return false;
-        }
-        break;
+    // Her açılışta güncelleme kullanıcıya sorulur; güncelleme tamamlanmadan ana launcher açılmaz.
+    send({ title: tr('update.availableTitle'), text: tr('update.availableText', { version }), notes, later: '' });
+    for (;;) {
+      const choice = await ask();
+      if (choice === 'notes') {
+        void shell.openExternal(RELEASES_URL);
+        continue;
       }
+      if (choice === 'later') {
+        // Kapatma/erteleme durumunda ana launcher'ı açma; güncelleme bir sonraki açılışta yeniden sorulur.
+        if (!win.isDestroyed()) win.show();
+        continue;
+      }
+      break;
     }
+    const auto = true;
 
     const title = auto ? tr('update.autoTitle') : tr('update.downloading');
     const text = auto ? tr('update.autoText', { version }) : tr('update.availableText', { version });

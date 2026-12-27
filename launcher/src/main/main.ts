@@ -179,26 +179,10 @@ async function checkForUpdates(): Promise<void> {
   try {
     const result = await autoUpdater.checkForUpdates();
     if (!result?.isUpdateAvailable) return;
-    // Automatische Updates: still im Hintergrund laden, installiert wird beim Beenden (nie mitten im Spiel).
-    if (getSettings().autoUpdate) {
-      autoUpdater.autoInstallOnAppQuit = true;
-      await autoUpdater.downloadUpdate();
-      return;
-    }
-    // Ohne sichtbares Fenster (geschlossen oder im Hintergrund) wird nicht gefragt.
-    // Wird das Fenster später wieder geöffnet, prüft der Launcher erneut.
-    if (!win || win.isDestroyed() || !win.isVisible()) return;
-    const version = result.updateInfo.version;
-    const notes = releaseNotesText(result.updateInfo.releaseNotes);
-    const choice = await askUpdate({ kind: 'available', version, notes });
-    if (choice === 'notes') {
-      void shell.openExternal(RELEASES_URL);
-      return;
-    }
-    if (choice !== 'update') return;
+    // Ana pencere içinde güncelleme penceresi gösterme. Arka planda indir, sonraki açılışta
+    // başlangıç güncelleyicisi zorunlu akışla kurulum yapsın.
+    autoUpdater.autoInstallOnAppQuit = true;
     await autoUpdater.downloadUpdate();
-    const install = await askUpdate({ kind: 'ready', version, notes: '' });
-    if (install === 'update') autoUpdater.quitAndInstall();
   } catch (error) {
     console.warn('[LOW updater]', error);
     // İnternet/GitHub hatası launcher'ın normal açılışını engellemez.
