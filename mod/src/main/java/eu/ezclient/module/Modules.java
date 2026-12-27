@@ -34,6 +34,9 @@ public final class Modules {
 	public static final CrosshairModule CROSSHAIR = new CrosshairModule();
 	public static final PvpModules.ToggleSprint TOGGLE_SPRINT = new PvpModules.ToggleSprint();
 
+	/** PauseScreenMixin: open the mod menu without a preselected module (null). */
+	public static final Module CLIENT = null;
+
 	public static final List<HudModule> HUD = List.of(
 		new TextModules.Fps(),
 		new TextModules.Cps(),
