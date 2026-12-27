@@ -121,7 +121,7 @@ final class DevScreenshots {
 			STEPS.add(new Step(120, () -> shot(out, "wardrobe_custom")));
 		}
 		STEPS.add(new Step(5, () -> {
-			if (Mc.screen() instanceof CosmeticsScreen screen) screen.showSlot("hat");
+			if (Mc.screen() instanceof CosmeticsScreen screen) screen.showSlot("skin");
 			CosmeticsManager.equip("hat", "crown");
 		}));
 		STEPS.add(new Step(80, () -> shot(out, "wardrobe_hats")));

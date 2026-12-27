@@ -36,6 +36,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.PlayerSkin;
 //#endif
 //#if MC >= 1.21.11
+import net.minecraft.world.entity.player.PlayerModelType;
+//#endif
+//#if MC >= 1.21.11
 import net.minecraft.client.renderer.texture.MipmapStrategy;
 import net.minecraft.client.renderer.texture.ReloadableTexture;
 import net.minecraft.client.renderer.texture.TextureContents;
@@ -71,7 +74,7 @@ public final class CosmeticsManager {
 	public record Cosmetic(String id, String type, String rarity, Map<String, String> names, @Nullable String thumbnail) {
 		/** Selbst hochgeladenes Cape des Spielers? */
 		public boolean custom() {
-			return id.startsWith("custom_");
+			return id.startsWith("custom_") || id.equals("local");
 		}
 
 		/** Name in der Spielsprache (Fallback Englisch). */
@@ -121,8 +124,15 @@ public final class CosmeticsManager {
 
 	/** Was trägt dieser Spieler in diesem Platz? (null = nichts) */
 	public static @Nullable String equipped(UUID uuid, String slot) {
-		if (!available()) return null;
+		// nur noch Capes (und Skins) – Hüte, Flügel usw. werden nicht mehr angezeigt
+		if (!slot.equals("cape") || !Modules.COSMETICS.enabled()) return null;
 		boolean own = isOwn(uuid);
+		if (own && LocalLook.OFFLINE) {
+			if (!Modules.COSMETICS.showOwn.on()) return null;
+			String local = PREVIEW.containsKey(slot) ? PREVIEW.get(slot) : LocalLook.capeId();
+			return local.isEmpty() ? null : local;
+		}
+		if (!available()) return null;
 		if (!(own ? Modules.COSMETICS.showOwn.on() : Modules.COSMETICS.showOthers.on())) return null;
 		if (own && PREVIEW.containsKey(slot)) {
 			String preview = PREVIEW.get(slot);
@@ -138,6 +148,10 @@ public final class CosmeticsManager {
 
 	/** Eigene, gespeicherte Auswahl (ohne Anprobieren). */
 	public static @Nullable String ownSaved(String slot) {
+		if (LocalLook.OFFLINE) {
+			if (slot.equals("customCape")) return LocalLook.hasCape() ? "local" : null;
+			if (slot.equals("cape")) return LocalLook.capeId().isEmpty() ? null : LocalLook.capeId();
+		}
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null) return null;
 		Map<String, String> e = PLAYERS.get(mc.player.getUUID());
@@ -158,15 +172,29 @@ public final class CosmeticsManager {
 		return cape == null ? null : capeTexture(cape);
 	}
 
+	/** Eigener Skin aus der Datei (null = normaler Skin). */
+	public static @Nullable Identifier localSkin(UUID uuid) {
+		if (!isOwn(uuid) || !Modules.COSMETICS.enabled() || !Modules.COSMETICS.showOwn.on()) return null;
+		return LocalLook.skin();
+	}
+
 	//#if MC >= 1.20.2
-	/** Cape am Skin anbringen (aus dem Skin-Mixin, jeden Frame). */
-	public static PlayerSkin applyCape(UUID uuid, PlayerSkin skin) {
+	/** Skin und Cape ersetzen (aus dem Skin-Mixin, jeden Frame). */
+	public static PlayerSkin applyLook(UUID uuid, PlayerSkin skin) {
+		Identifier body = localSkin(uuid);
 		Identifier texture = cape(uuid);
-		if (texture == null) return skin;
+		if (body == null && texture == null) return skin;
 		//#if MC >= 1.21.11
-		return new PlayerSkin(skin.body(), new ClientAsset.ResourceTexture(texture, texture), skin.elytra(), skin.model(), skin.secure());
+		return new PlayerSkin(
+			body == null ? skin.body() : new ClientAsset.ResourceTexture(body, body),
+			texture == null ? skin.cape() : new ClientAsset.ResourceTexture(texture, texture),
+			skin.elytra(),
+			body == null ? skin.model() : LocalLook.slim() ? PlayerModelType.SLIM : PlayerModelType.WIDE,
+			skin.secure());
 		//#else
-		//$$ return new PlayerSkin(skin.texture(), skin.textureUrl(), texture, skin.elytraTexture(), skin.model(), skin.secure());
+		//$$ return new PlayerSkin(body == null ? skin.texture() : body, skin.textureUrl(),
+		//$$ 	texture == null ? skin.capeTexture() : texture, skin.elytraTexture(),
+		//$$ 	body == null ? skin.model() : LocalLook.slim() ? PlayerSkin.Model.SLIM : PlayerSkin.Model.WIDE, skin.secure());
 		//#endif
 	}
 	//#endif
@@ -194,6 +222,7 @@ public final class CosmeticsManager {
 
 	/** Cape-Textur für die Vorschau im Menü (null, solange sie lädt). */
 	public static @Nullable Identifier capeTexture(String id) {
+		if (id.equals("local")) return LocalLook.cape();
 		Identifier texture = CAPES.get(id);
 		if (texture == null && LOADING.add("cape:" + id)) SCHEDULER.execute(() -> loadCape(id));
 		return texture;
@@ -204,6 +233,14 @@ public final class CosmeticsManager {
 	 * danach wie jedes andere Cape.
 	 */
 	public static CompletableFuture<Void> uploadCape(Path file) {
+		if (LocalLook.OFFLINE) {
+			try {
+				LocalLook.setCape(file);
+				return CompletableFuture.completedFuture(null);
+			} catch (java.io.IOException e) {
+				return CompletableFuture.failedFuture(new IllegalStateException("IOException", e));
+			}
+		}
 		Minecraft mc = Minecraft.getInstance();
 		String uuid = Mc.userId().toString().replace("-", "");
 		return CompletableFuture.runAsync(() -> {
@@ -264,6 +301,10 @@ public final class CosmeticsManager {
 	 * Offline-Testaccounts funktionieren nur, wenn der Server im Testmodus läuft.
 	 */
 	public static CompletableFuture<Void> equip(String slot, @Nullable String id) {
+		if (LocalLook.OFFLINE && slot.equals("cape")) {
+			LocalLook.setCapeId(id);
+			return CompletableFuture.completedFuture(null);
+		}
 		Minecraft mc = Minecraft.getInstance();
 		String uuid = Mc.userId().toString().replace("-", "");
 		JsonObject body = new JsonObject();

@@ -144,5 +144,16 @@
 	"ezclient.cosmetics.cape_saved": "Ta cape est en ligne !",
 	"ezclient.cosmetics.image_error": "Images PNG ou JPG uniquement.",
 	"ezclient.cosmetics.images": "Images",
-	"ezclient.rarity.custom": "PERSO"
+	"ezclient.rarity.custom": "PERSO",
+	"ezclient.cosmetics.category.skin": "Skin",
+	"ezclient.skin.upload": "Importer un skin",
+	"ezclient.skin.upload_hint": "PNG 64×64",
+	"ezclient.skin.wide": "Bras larges",
+	"ezclient.skin.slim": "Bras fins",
+	"ezclient.skin.model_hint": "Cliquer pour changer",
+	"ezclient.skin.remove": "Retirer le skin",
+	"ezclient.skin.remove_hint": "Revenir au défaut",
+	"ezclient.skin.saved": "Skin enregistré",
+	"ezclient.skin.error": "Choisis un PNG 64×64",
+	"ezclient.skin.local": "Pour l’instant, toi seul vois ton skin"
 }

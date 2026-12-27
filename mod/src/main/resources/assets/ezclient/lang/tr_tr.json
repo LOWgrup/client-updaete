@@ -144,5 +144,16 @@
 	"ezclient.cosmetics.cape_saved": "Pelerinin yayında!",
 	"ezclient.cosmetics.image_error": "Sadece PNG veya JPG.",
 	"ezclient.cosmetics.images": "Resimler",
-	"ezclient.rarity.custom": "ÖZEL"
+	"ezclient.rarity.custom": "ÖZEL",
+	"ezclient.cosmetics.category.skin": "Skin",
+	"ezclient.skin.upload": "Skin yükle",
+	"ezclient.skin.upload_hint": "64×64 PNG",
+	"ezclient.skin.wide": "Geniş kol",
+	"ezclient.skin.slim": "İnce kol",
+	"ezclient.skin.model_hint": "Değiştirmek için tıkla",
+	"ezclient.skin.remove": "Skini kaldır",
+	"ezclient.skin.remove_hint": "Eski skine dön",
+	"ezclient.skin.saved": "Skin kaydedildi",
+	"ezclient.skin.error": "64×64 bir PNG seç",
+	"ezclient.skin.local": "Skini şimdilik sadece sen görürsün"
 }

@@ -19,13 +19,26 @@ public class AbstractClientPlayerMixin {
 	@Inject(method = "getSkin", at = @At("RETURN"), cancellable = true)
 	private void ezclient$cape(CallbackInfoReturnable<PlayerSkin> cir) {
 		AbstractClientPlayer self = (AbstractClientPlayer) (Object) this;
-		cir.setReturnValue(CosmeticsManager.applyCape(self.getUUID(), cir.getReturnValue()));
+		cir.setReturnValue(CosmeticsManager.applyLook(self.getUUID(), cir.getReturnValue()));
 	}
 	//#else
 	//$$ @Inject(method = "getCloakTextureLocation", at = @At("RETURN"), cancellable = true)
 	//$$ private void ezclient$cape(CallbackInfoReturnable<ResourceLocation> cir) {
 	//$$ 	ResourceLocation cape = CosmeticsManager.cape(((AbstractClientPlayer) (Object) this).getUUID());
 	//$$ 	if (cape != null) cir.setReturnValue(cape);
+	//$$ }
+	//$$
+	//$$ @Inject(method = "getSkinTextureLocation", at = @At("RETURN"), cancellable = true)
+	//$$ private void ezclient$skin(CallbackInfoReturnable<ResourceLocation> cir) {
+	//$$ 	ResourceLocation skin = CosmeticsManager.localSkin(((AbstractClientPlayer) (Object) this).getUUID());
+	//$$ 	if (skin != null) cir.setReturnValue(skin);
+	//$$ }
+	//$$
+	//$$ @Inject(method = "getModelName", at = @At("RETURN"), cancellable = true)
+	//$$ private void ezclient$skinModel(CallbackInfoReturnable<String> cir) {
+	//$$ 	if (CosmeticsManager.localSkin(((AbstractClientPlayer) (Object) this).getUUID()) != null) {
+	//$$ 		cir.setReturnValue(eu.ezclient.cosmetics.LocalLook.slim() ? "slim" : "default");
+	//$$ 	}
 	//$$ }
 	//#endif
 }

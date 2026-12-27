@@ -4,6 +4,7 @@ import eu.ezclient.EzClient;
 import eu.ezclient.compat.Mc;
 import eu.ezclient.cosmetics.CosmeticsManager;
 import eu.ezclient.cosmetics.CosmeticsManager.Cosmetic;
+import eu.ezclient.cosmetics.LocalLook;
 import eu.ezclient.ui.Anim;
 import eu.ezclient.ui.Draw;
 import eu.ezclient.ui.FilePicker;
@@ -38,7 +39,8 @@ public class CosmeticsScreen extends EzScreen {
 	private static final int GAP = 6;
 
 	private final Screen parent;
-	private String slot = "cape";
+	private static final List<String> TABS = List.of("skin", "cape");
+	private String slot = "skin";
 	private String search = "";
 	private float scroll;
 	private float scrollTarget;
@@ -150,7 +152,7 @@ public class CosmeticsScreen extends EzScreen {
 	// ---------- Kategorien ----------
 
 	private void drawTabs(GuiGraphicsExtractor g, int mouseX, int mouseY, float x, float y, float w) {
-		List<String> slots = CosmeticsManager.SLOTS;
+		List<String> slots = TABS;
 		// Breite je nach Text ("Begleiter" braucht mehr Platz als "Hüte"), der Rest gleichmäßig verteilt;
 		// erst wenn das nicht reicht, wird die Schrift kleiner – abgeschnitten wird nichts
 		Component[] labels = new Component[slots.size()];
@@ -181,14 +183,14 @@ public class CosmeticsScreen extends EzScreen {
 		slot = s;
 		scrollTarget = 0;
 		// Rücken-Sachen sieht man besser von hinten
-		yaw = s.equals("cape") || s.equals("back") || s.equals("wings") ? 20 : 200;
+		yaw = s.equals("cape") ? 20 : 200;
 	}
 
 	// ---------- Karten ----------
 
 	private List<Cosmetic> items() {
 		List<Cosmetic> catalog = CosmeticsManager.catalog();
-		if (catalog == null) return List.of();
+		if (catalog == null) catalog = List.of();
 		String q = search.trim().toLowerCase(Locale.ROOT);
 		List<Cosmetic> result = new ArrayList<>();
 		Cosmetic custom = CosmeticsManager.ownCustomCape();
@@ -214,11 +216,15 @@ public class CosmeticsScreen extends EzScreen {
 	}
 
 	private void drawGrid(GuiGraphicsExtractor g, int mouseX, int mouseY, float x0, float y0, float cw, float clipY, float clipH) {
-		if (!CosmeticsManager.serverConfigured() || loadFailed) {
+		if (slot.equals("skin")) {
+			drawSkinCards(g, mouseX, mouseY, x0, y0, cw, clipY, clipH);
+			return;
+		}
+		if (!LocalLook.OFFLINE && (!CosmeticsManager.serverConfigured() || loadFailed)) {
 			Draw.centered(g, Draw.ui(Component.translatable("ezclient.cosmetics.offline")), x0 + cw / 2, y0 + 50, 1f, Theme.MUTED);
 			return;
 		}
-		if (CosmeticsManager.catalog() == null) {
+		if (!LocalLook.OFFLINE && CosmeticsManager.catalog() == null) {
 			Draw.centered(g, Draw.ui(Component.translatable("ezclient.cosmetics.loading")), x0 + cw / 2, y0 + 50, 1f, Theme.MUTED);
 			return;
 		}
@@ -273,6 +279,58 @@ public class CosmeticsScreen extends EzScreen {
 		if (!anyHover) CosmeticsManager.preview(slot, saved);
 		int rows = (list.size() + cols - 1) / cols;
 		contentHeight = rows * (CARD_H + GAP) - GAP;
+	}
+
+	// ---------- Skin ----------
+
+	private void drawSkinCards(GuiGraphicsExtractor g, int mouseX, int mouseY, float x0, float y0, float cw, float clipY, float clipH) {
+		float w = (cw - 2 * GAP) / 3;
+		boolean inside = mouseY >= clipY && mouseY < clipY + clipH;
+		action(g, mouseX, mouseY, inside, x0, y0, w, "+", "ezclient.skin.upload", "ezclient.skin.upload_hint", this::pickSkin);
+		action(g, mouseX, mouseY, inside, x0 + w + GAP, y0, w, LocalLook.slim() ? "S" : "W",
+			LocalLook.slim() ? "ezclient.skin.slim" : "ezclient.skin.wide", "ezclient.skin.model_hint", LocalLook::toggleSlim);
+		action(g, mouseX, mouseY, inside, x0 + 2 * (w + GAP), y0, w, "×", "ezclient.skin.remove", "ezclient.skin.remove_hint", this::removeSkin);
+		Draw.centeredFit(g, Draw.ui(Component.translatable("ezclient.skin.local")), x0 + cw / 2, y0 + CARD_H + 10, cw, 0.9f, Theme.MUTED);
+		contentHeight = CARD_H + 24;
+	}
+
+	private void action(GuiGraphicsExtractor g, int mouseX, int mouseY, boolean inside, float x, float y, float w, String symbol, String title, String hint, Runnable click) {
+		float hover = Anim.approach("cos.action." + x, inside && over(mouseX, mouseY, x, y, w, CARD_H) ? 1 : 0, 16);
+		Draw.rect(g, x, y, w, CARD_H, 8, Draw.mix(Theme.CARD, Theme.CARD_HOVER, hover));
+		Draw.outline(g, x, y, w, CARD_H, 8, 1, Draw.mix(Theme.BORDER, Theme.ACCENT, hover));
+		Draw.rect(g, x + w / 2 - 15, y + 11, 30, 30, 9, Draw.mix(0xFF1B4C80, Theme.ACCENT, hover));
+		Draw.centered(g, Draw.bold(symbol), x + w / 2, y + 22, 1.4f, 0xFFFFFFFF);
+		Draw.centeredFit(g, Draw.ui(Component.translatable(title)), x + w / 2, y + CARD_H - 30, w - 8, 1f, Theme.TEXT);
+		Draw.centeredFit(g, Draw.ui(Component.translatable(hint)), x + w / 2, y + CARD_H - 18, w - 6, 0.8f, Theme.MUTED);
+		if (inside) hits.add(new Hit(x, y, w, CARD_H, click));
+	}
+
+	private void pickSkin() {
+		FilePicker.openImage(I18n.get("ezclient.cosmetics.images"), path -> {
+			if (path != null) uploadSkin(path);
+		});
+	}
+
+	private void uploadSkin(Path file) {
+		try {
+			LocalLook.setSkin(file);
+			status = Component.translatable("ezclient.skin.saved");
+			statusColor = Theme.SUCCESS;
+		} catch (java.io.IOException e) {
+			status = Component.translatable("ezclient.skin.error");
+			statusColor = Theme.DANGER;
+		}
+	}
+
+	private void removeSkin() {
+		try {
+			LocalLook.removeSkin();
+			status = Component.translatable("ezclient.cosmetics.removed");
+			statusColor = Theme.SUCCESS;
+		} catch (java.io.IOException e) {
+			status = Component.translatable("ezclient.cosmetics.error");
+			statusColor = Theme.DANGER;
+		}
 	}
 
 	/** Vorderseite eines Capes direkt aus der Textur (für Capes ohne Vorschaubild, z. B. das eigene). */
@@ -331,7 +389,10 @@ public class CosmeticsScreen extends EzScreen {
 		files.stream()
 			.filter(p -> p.getFileName().toString().toLowerCase(Locale.ROOT).matches(".*\\.(png|jpe?g)$"))
 			.findFirst()
-			.ifPresentOrElse(this::uploadCape, () -> {
+			.ifPresentOrElse(path -> {
+				if (slot.equals("skin")) uploadSkin(path);
+				else uploadCape(path);
+			}, () -> {
 				status = Component.translatable("ezclient.cosmetics.image_error");
 				statusColor = Theme.DANGER;
 			});

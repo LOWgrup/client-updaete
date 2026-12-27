@@ -144,5 +144,16 @@
 	"ezclient.cosmetics.cape_saved": "Dein Cape ist live!",
 	"ezclient.cosmetics.image_error": "Nur PNG- oder JPG-Bilder.",
 	"ezclient.cosmetics.images": "Bilder",
-	"ezclient.rarity.custom": "EIGENES"
+	"ezclient.rarity.custom": "EIGENES",
+	"ezclient.cosmetics.category.skin": "Skin",
+	"ezclient.skin.upload": "Skin hochladen",
+	"ezclient.skin.upload_hint": "64×64 PNG",
+	"ezclient.skin.wide": "Breite Arme",
+	"ezclient.skin.slim": "Schmale Arme",
+	"ezclient.skin.model_hint": "Zum Wechseln klicken",
+	"ezclient.skin.remove": "Skin entfernen",
+	"ezclient.skin.remove_hint": "Zurück zum Standard",
+	"ezclient.skin.saved": "Skin gespeichert",
+	"ezclient.skin.error": "Wähle ein 64×64-PNG",
+	"ezclient.skin.local": "Deinen Skin siehst vorerst nur du"
 }

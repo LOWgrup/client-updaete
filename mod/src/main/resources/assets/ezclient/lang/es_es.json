@@ -144,5 +144,16 @@
 	"ezclient.cosmetics.cape_saved": "¡Tu capa está activa!",
 	"ezclient.cosmetics.image_error": "Solo imágenes PNG o JPG.",
 	"ezclient.cosmetics.images": "Imágenes",
-	"ezclient.rarity.custom": "PROPIA"
+	"ezclient.rarity.custom": "PROPIA",
+	"ezclient.cosmetics.category.skin": "Skin",
+	"ezclient.skin.upload": "Subir skin",
+	"ezclient.skin.upload_hint": "PNG 64×64",
+	"ezclient.skin.wide": "Brazos anchos",
+	"ezclient.skin.slim": "Brazos finos",
+	"ezclient.skin.model_hint": "Clic para cambiar",
+	"ezclient.skin.remove": "Quitar skin",
+	"ezclient.skin.remove_hint": "Volver al original",
+	"ezclient.skin.saved": "Skin guardada",
+	"ezclient.skin.error": "Elige un PNG de 64×64",
+	"ezclient.skin.local": "Por ahora solo tú ves tu skin"
 }
