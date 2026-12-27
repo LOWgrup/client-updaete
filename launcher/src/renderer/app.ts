@@ -222,6 +222,13 @@ function applyI18n(): void {
 
 // ---------- Versionen ----------
 const profilePicker = new Dropdown($('profile-picker'), { icon: icon(ICON.cube).outerHTML, up: true });
+const profilePickerFooter = h('button', { type: 'button', className: 'dropdown-footer-action', textContent: 'Tüm sürümler / Profil oluştur' });
+profilePickerFooter.addEventListener('click', () => {
+  profilePicker.toggle();
+  showPage('profiles');
+  openProfileEditor();
+});
+profilePicker.setFooter(profilePickerFooter);
 
 /** Nur Versionen, für die es die ezclient-Mod gibt – dort funktioniert alles (HUD, Menü, Cosmetics …). */
 function supportedVersions(): GameVersion[] {
@@ -688,6 +695,7 @@ async function launch(server?: string): Promise<void> {
 }
 
 $('play-button').addEventListener('click', () => void launch());
+$('welcome-profiles-button').addEventListener('click', () => showPage('profiles')); 
 
 ez.onProgress((p) => {
   $('progress').hidden = p === null;
@@ -1394,7 +1402,7 @@ function thumbnail(c: Cosmetic, img: HTMLImageElement): void {
 function renderCategoryTabs(): void {
   const tabs = $('cosmetic-tabs');
   tabs.replaceChildren(
-    ...SLOTS.map((slot) => {
+    ...SLOTS.filter((slot) => slot === 'cape').map((slot) => {
       const count = cosmetics?.catalog.filter((c) => c.type === slot).length ?? 0;
       const b = h(
         'button',
@@ -1781,8 +1789,25 @@ function applyCosmeticsMaintenance(): void {
 }
 applyCosmeticsMaintenance();
 
+function setAppearanceTab(tab: 'skins' | 'capes'): void {
+  const skins = tab === 'skins';
+  $('skin-library').hidden = !skins;
+  $('page-cosmetics').querySelector<HTMLElement>('.cosmetics-layout')!.hidden = skins;
+  $('appearance-skins-tab').classList.toggle('active', skins);
+  $('appearance-capes-tab').classList.toggle('active', !skins);
+  $('appearance-skins-tab').setAttribute('aria-selected', String(skins));
+  $('appearance-capes-tab').setAttribute('aria-selected', String(!skins));
+  if (!skins) {
+    slotTab = 'cape';
+    renderCosmetics();
+    void refreshCosmetics();
+  }
+}
+$('appearance-skins-tab').addEventListener('click', () => setAppearanceTab('skins'));
+$('appearance-capes-tab').addEventListener('click', () => setAppearanceTab('capes'));
+
 async function openCosmetics(): Promise<void> {
-  // Kozmetikler sayfası artık yalnızca skin kütüphanesi/editörüdür.
+  setAppearanceTab('skins');
   await renderSkinLibrary();
 }
 

@@ -40,7 +40,7 @@
         </button>
         <button type="button" class="nav-item" data-page="cosmetics">
           <svg viewBox="0 0 24 24"><path d="M8 3l4 3 4-3 5 4-3 4h-2v10H8V11H6L3 7z" /></svg>
-          <span data-i18n="nav.cosmetics"></span>
+          <span data-i18n="nav.cosmetics">Görünüm</span>
         </button>
         <button type="button" class="nav-item" data-page="mods">
           <svg viewBox="0 0 24 24"><path d="M10 3h4v3a2 2 0 1 0 4 0V3h3v7h-3a2 2 0 1 0 0 4h3v7h-7v-3a2 2 0 1 0-4 0v3H3v-7h3a2 2 0 1 0 0-4H3V3h7z" /></svg>
@@ -79,6 +79,10 @@
         <div class="home-hero">
           <div class="home-left">
             <h1 class="home-welcome"><span id="welcome-line"></span> <span class="gradient-text" id="welcome-name"></span></h1>
+            <div class="profile-welcome-cta">
+              <p>Oynamak için bir profil oluştur.</p>
+              <button type="button" class="secondary" id="welcome-profiles-button">Profillerime Git</button>
+            </div>
 
             <div class="launch-card glass">
               <div class="launch-row">
@@ -150,6 +154,10 @@
       <section class="page" id="page-cosmetics">
         <div class="maintenance-card glass" id="cosmetics-maintenance" hidden>
           <h2 data-i18n="cosmetics.maintenanceTitle"></h2>
+        </div>
+        <div class="appearance-tabs" role="tablist" aria-label="Görünüm kategorileri">
+          <button type="button" class="appearance-tab active" id="appearance-skins-tab" aria-selected="true">Görünüm / Skin</button>
+          <button type="button" class="appearance-tab" id="appearance-capes-tab" aria-selected="false">Pelerin</button>
         </div>
         <section class="skin-library glass" id="skin-library">
           <div class="skin-library-heading"><div><h2 data-i18n="skins.title"></h2><p class="muted">Minecraft skinlerini kullanıcı adına göre keşfet, önizle ve kütüphanene kaydet.</p></div></div>

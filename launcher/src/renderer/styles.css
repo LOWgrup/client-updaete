@@ -2414,3 +2414,22 @@ input[type='range'] {
 #page-cosmetics .skin-library-heading h2 { margin:0 0 6px; }
 #page-cosmetics .skin-library-heading p { margin:0; }
 #page-cosmetics .skin-canvas { max-width: 440px; height: 360px; }
+
+
+/* LOW CLIENT UX fixes: version menu stays above partner section */
+#page-home .home-hero { position: relative; z-index: 2; }
+#page-home .home-left { position: relative; z-index: 20; }
+#page-home .launch-card { overflow: visible; }
+#page-home .home-bottom { position: relative; z-index: 1; }
+#page-home .version-picker .dropdown-menu { z-index: 120; }
+#page-home .profile-welcome-cta { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:12px 0 16px; }
+#page-home .profile-welcome-cta p { margin:0; color:var(--muted); font-size:13px; font-weight:600; }
+.dropdown-footer-action { width:100%; margin-top:6px; padding:10px 11px; border:0; border-top:1px solid var(--border); border-radius:0 0 9px 9px; background:transparent; color:var(--gold); text-align:left; font-weight:800; cursor:pointer; }
+.dropdown-footer-action:hover { background:rgba(245,196,0,.10); }
+.appearance-tabs { display:flex; gap:8px; margin:0 0 14px; padding:5px; width:fit-content; border:1px solid var(--border); border-radius:13px; background:rgba(255,255,255,.025); }
+.appearance-tab { border:0; border-radius:9px; padding:10px 18px; background:transparent; color:var(--muted); font-weight:800; cursor:pointer; }
+.appearance-tab.active { background:rgba(245,196,0,.15); color:var(--gold); }
+#page-cosmetics .cosmetics-layout { display:grid !important; }
+#page-cosmetics .cosmetics-layout[hidden], #page-cosmetics .skin-library[hidden] { display:none !important; }
+#page-cosmetics .skin-library { width:100%; min-height:560px; }
+#page-cosmetics .category-tabs { display:none !important; }
