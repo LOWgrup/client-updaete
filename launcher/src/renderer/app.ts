@@ -20,7 +20,7 @@ import { Dropdown, type DropdownOption } from './dropdown.js';
 import { LogParser } from './log.js';
 import type { ModelJson } from './mcmodel.js';
 import { BACK_SLOTS, PlayerPreview, renderThumbnail, SLOTS } from './preview3d.js';
-import type { CapeChoice, DeviceCodeInfo, GameProfile, NewsItem, OfficialCape, OfficialCapesState, ImportWhat, LauncherSource, ProfilesState, ReleaseInfo, SkinEntry, SkinInfo, SkinLookup } from '../shared/types';
+import type { CapeChoice, NameMcCape, DeviceCodeInfo, GameProfile, NewsItem, OfficialCape, OfficialCapesState, ImportWhat, LauncherSource, ProfilesState, ReleaseInfo, SkinEntry, SkinInfo, SkinLookup } from '../shared/types';
 import { DEFAULT_PROFILE_COLOR, PROFILE_COLORS, PROFILE_ICONS } from '../shared/profile-style';
 import { CLIENTS, clientAllows, clientFor, loaderForClient, type ClientId } from '../shared/client-ranges';
 import { COSMETICS_MAINTENANCE } from '../shared/flags';
@@ -1285,6 +1285,7 @@ const SLOT_LABEL: Record<CosmeticSlot, I18nKey> = {
 };
 
 let cosmetics: CosmeticsState | null = null;
+let nameMcCapes: NameMcCape[] = [];
 let slotTab: CosmeticSlot = 'cape';
 let preview: PlayerPreview | null = null;
 let homePreview: PlayerPreview | null = null;
@@ -1473,6 +1474,18 @@ function officialCard(c: OfficialCape): HTMLElement {
   return el;
 }
 
+/** NameMC'de oyuncu profiline kaydedilmiş pelerin: görsel ve kaynak sayfası gösterilir. */
+function nameMcCapeCard(c: NameMcCape): HTMLElement {
+  const thumb = h('div', { className: 'thumb' }, h('img', { alt: c.name, src: c.textureUrl, loading: 'lazy' }));
+  const el = h('button', { type: 'button', className: 'cosmetic-card namemc-cape', title: 'NameMC profilinde görüntüle' },
+    thumb,
+    h('span', { className: 'cosmetic-name', textContent: c.name }),
+    h('span', { className: 'rarity', textContent: 'NameMC' }),
+  );
+  el.addEventListener('click', () => void ez.openExternal(c.pageUrl));
+  return el;
+}
+
 /** Eine Pelerin wählen (LOW-Pelerin, Minecraft-Pelerin oder keine) und alle Anzeigen aktualisieren. */
 async function applyCape(choice: CapeChoice, name: string): Promise<void> {
   if (choice.kind !== 'none' && !(await ensureCosmeticMod())) return;
@@ -1480,6 +1493,7 @@ async function applyCape(choice: CapeChoice, name: string): Promise<void> {
     cosmetics = await ez.chooseCape(choice);
     settings = await ez.getSettings();
     official = await ez.officialCapes().catch(() => null);
+    nameMcCapes = await ez.nameMcCapes().catch(() => []);
     renderCosmetics();
     void showCurrentCape(preview);
     void showCurrentCape(homePreview);
@@ -1579,8 +1593,9 @@ function renderCosmetics(): void {
     .sort((a, b) => rarityOrder[a.rarity] - rarityOrder[b.rarity]);
   const upload = slotTab === 'cape' && !query ? [uploadCard()] : [];
   // Pelerinen: Keine, Rastgele, eigener Upload, Minecraft-Pelerinen, dann die LOW-Pelerinen
-  const extras = slotTab === 'cape' && !query ? [randomCard(), ...(official?.capes ?? []).map(officialCard)] : [];
-  $('cosmetic-grid').replaceChildren(...(state.online ? [card(null), ...extras, ...upload, ...items.map(card)] : []));
+  const extras = slotTab === 'cape' && !query ? [randomCard(), ...(official?.capes ?? []).map(officialCard), ...nameMcCapes.map(nameMcCapeCard)] : [];
+  const visibleCards = state.online ? [card(null), ...extras, ...upload, ...items.map(card)] : (slotTab === 'cape' && !query ? nameMcCapes.map(nameMcCapeCard) : []);
+  $('cosmetic-grid').replaceChildren(...visibleCards);
 }
 
 /** Karte "Cape hochladen" – öffnet den Cape-Editor. */
@@ -1775,6 +1790,7 @@ async function refreshCosmetics(): Promise<void> {
   if (!COSMETICS_MAINTENANCE) {
     cosmetics = await ez.cosmetics();
     official = await ez.officialCapes().catch(() => null);
+    nameMcCapes = await ez.nameMcCapes().catch(() => []);
     renderCosmetics();
   }
   void syncPreview(homePreview);

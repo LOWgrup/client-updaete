@@ -9,6 +9,7 @@ import type {
   CosmeticsState,
   Equipment,
   NewsItem,
+  NameMcCape,
   OfficialCape,
   OfficialCapesState,
   Rarity,
@@ -197,6 +198,49 @@ async function textureDataUrl(url: string | undefined): Promise<string | null> {
 }
 
 /** Alle Pelerinen, die dem gewählten Minecraft-Account gehören (aus dem Mojang-Profil). */
+/**
+ * Holt die auf NameMC für den ausgewählten Spielernamen gespeicherten Cape-Einträge.
+ * NameMC stellt dafür keine stabile öffentliche API bereit; deshalb wird die öffentliche Profilseite
+ * gelesen. Die Ergebnisse sind reine Vorschau/Verweise und werden nicht als Mojang-eigene Capes ausgegeben.
+ */
+export async function nameMcCapesState(): Promise<NameMcCape[]> {
+  const account = selectedAccount();
+  if (!account?.name) return [];
+  const username = account.name.trim();
+  if (!/^[A-Za-z0-9_]{1,16}$/.test(username)) return [];
+  const headers = { 'User-Agent': 'LOW-Client/1.0 (Minecraft cape preview)', 'Accept': 'text/html' };
+  try {
+    const profileResponse = await fetch(`https://namemc.com/profile/${encodeURIComponent(username)}`, { headers, signal: AbortSignal.timeout(10000) });
+    if (!profileResponse.ok) return [];
+    const html = await profileResponse.text();
+    const ids = [...new Set([...html.matchAll(/href=["'](?:https?:\/\/namemc\.com)?\/cape\/([a-f0-9]{8,64})["']/gi)].map((m) => m[1]))].slice(0, 24);
+    const results = await Promise.all(ids.map(async (id): Promise<NameMcCape | null> => {
+      try {
+        const pageUrl = `https://namemc.com/cape/${id}`;
+        const page = await fetch(pageUrl, { headers, signal: AbortSignal.timeout(8000) });
+        if (!page.ok) return null;
+        const capeHtml = await page.text();
+        const match = capeHtml.match(/https?:\/\/texture\.namemc\.com\/[a-z0-9/._-]+\.png(?:\?[^\"'\s<>]*)?/i);
+        if (!match) return null;
+        const textureUrl = match[0].replace(/&amp;/g, '&');
+        // Only allow NameMC's texture host; never pass arbitrary page URLs to the renderer.
+        const parsed = new URL(textureUrl);
+        if (parsed.hostname !== 'texture.namemc.com') return null;
+        const image = await fetch(parsed, { headers: { 'User-Agent': headers['User-Agent'] }, signal: AbortSignal.timeout(8000) });
+        if (!image.ok) return null;
+        const data = Buffer.from(await image.arrayBuffer());
+        if (data.length > 2_000_000) return null;
+        const textureData = `data:image/png;base64,${data.toString('base64')}`;
+        const title = capeHtml.match(/<title[^>]*>(.*?)<\/title>/is)?.[1]?.replace(/\s+/g, ' ').trim();
+        return { id, name: title?.replace(/\s*[-|].*$/, '') || `NameMC Cape ${id.slice(0, 6)}`, textureUrl: textureData, pageUrl };
+      } catch { return null; }
+    }));
+    return results.filter((cape): cape is NameMcCape => cape !== null);
+  } catch {
+    return [];
+  }
+}
+
 export async function officialCapesState(): Promise<OfficialCapesState> {
   const account = selectedAccount();
   if (!account || account.type !== 'microsoft') return { available: false, capes: [], error: null };

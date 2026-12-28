@@ -61,6 +61,7 @@ const api: EzApi = {
   uploadCape: (png) => invoke('cosmetics:upload-cape', png),
   removeCustomCape: () => invoke('cosmetics:remove-cape'),
   officialCapes: () => invoke('cosmetics:official'),
+  nameMcCapes: () => invoke('cosmetics:namemc'),
   chooseCape: (choice) => invoke('cosmetics:choose-cape', choice),
   randomCape: () => invoke('cosmetics:random'),
   cosmeticModStatus: (profileId) => invoke('cosmetics:mod-status', profileId),

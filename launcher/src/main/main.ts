@@ -24,6 +24,7 @@ import {
   enableRandomCape,
   equip,
   news,
+  nameMcCapesState,
   officialCapesState,
   removeCustomCape,
   uploadCape,
@@ -294,6 +295,7 @@ function registerIpc(): void {
     slot === 'cape' ? chooseCape(id ? { kind: 'client', id } : { kind: 'none' }) : equip(slot, id),
   );
   handleCosmetics('cosmetics:official', () => officialCapesState());
+  handleCosmetics('cosmetics:namemc', () => nameMcCapesState());
   handleCosmetics('cosmetics:choose-cape', async (choice: CapeChoice) => {
     const state = await chooseCape(choice);
     saveSettings({ randomCape: false });

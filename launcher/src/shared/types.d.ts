@@ -193,6 +193,14 @@ export interface OfficialCapesState {
   error: string | null;
 }
 
+/** Von NameMC erkannte Pelerinen des ausgewählten Spielernamens (nur Anzeige/Quelle). */
+export interface NameMcCape {
+  id: string;
+  name: string;
+  textureUrl: string;
+  pageUrl: string;
+}
+
 /** Wahl der Pelerin: keine, eine LOW-Pelerin oder eine Minecraft-Pelerin */
 export type CapeChoice = { kind: 'none' } | { kind: 'client'; id: string } | { kind: 'official'; id: string };
 
@@ -375,6 +383,8 @@ export interface EzApi {
   removeCustomCape(): Promise<CosmeticsState>;
   /** Minecraft-Pelerinen des Accounts (aus dem Mojang-Profil) */
   officialCapes(): Promise<OfficialCapesState>;
+  /** Von NameMC gecachte Pelerinen des ausgewählten Spielers. */
+  nameMcCapes(): Promise<NameMcCape[]>;
   /** Eine Pelerin anziehen: LOW-Pelerin, Minecraft-Pelerin oder keine */
   chooseCape(choice: CapeChoice): Promise<CosmeticsState>;
   /** Zufällige Pelerin einschalten und sofort eine anziehen */
