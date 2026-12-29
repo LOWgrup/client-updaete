@@ -16,7 +16,7 @@ public final class PlanModule extends Module {
 	private final ChoiceSetting color = new ChoiceSetting("lc_color", "lc_off",
 		List.of("lc_off", "lc_red", "lc_gold", "lc_green", "lc_aqua", "lc_pink"));
 	private final ChoiceSetting cape = new ChoiceSetting("lc_cape", "lc_off",
-		List.of("lc_off", "lc_aurora", "lc_sunset", "lc_night"));
+		List.of("lc_off", "lc_aurora", "lc_sunset", "lc_night", "lc_royal", "lc_prism", "lc_void"));
 	private final BoolSetting animated = new BoolSetting("lc_animated", false);
 
 	public PlanModule() {

@@ -2436,5 +2436,9 @@ input[type='range'] {
 
 .skin-card .skin-img { width:180px; height:180px; object-fit:contain; image-rendering:auto; }
 .subs-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
-.sub-card { display:flex; flex-direction:column; gap:10px; padding:18px; }
+.sub-card { display:flex; flex-direction:column; gap:10px; padding:18px; overflow:hidden; }
+.sub-card .sub-art { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; object-position:center 44%; border-radius:12px; border:1px solid rgba(255,255,255,.12); background:rgba(0,0,0,.16); }
+.sub-card-plus .sub-art { box-shadow:0 0 22px rgba(120,190,255,.10); }
+.sub-card-ultra .sub-art { box-shadow:0 0 22px rgba(170,130,255,.14); }
+.sub-card-ultimate .sub-art { box-shadow:0 0 24px rgba(255,190,70,.16); }
 .sub-card ul { flex:1; margin:0; padding-left:18px; }

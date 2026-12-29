@@ -2435,7 +2435,14 @@ function renderSubs(): void {
         settings = await ez.saveSettings({ plan: p.id });
         renderSubs();
       });
-      return h('div', { className: 'glass sub-card' },
+      const artwork = h('img', {
+        className: `sub-art sub-art-${p.id}`,
+        src: `assets/subscriptions/low-${p.id}.webp`,
+        alt: p.name,
+        loading: 'lazy',
+      });
+      return h('div', { className: `glass sub-card sub-card-${p.id}` },
+        artwork,
         h('h3', { textContent: `${p.name}  ${p.badge}` }),
         h('strong', { textContent: `${localPrice(p.price)} / ${x[4]}` }),
         h('ul', {},

@@ -37,13 +37,31 @@ final class PlanCapes {
 	private static int pixel(String design, int x, int y, int frame) {
 		double phase = frame * 2 * Math.PI / FRAMES;
 		float wave = (float) (0.5 + 0.5 * Math.sin(y * 0.4 + x * 0.3 - phase));
-		if (design.equals("lc_sunset")) return mix(0xFF5B1E7A, 0xFFFF9A3C, wave);
-		if (design.equals("lc_night")) {
-			// Sterne: feste Positionen, die versetzt funkeln
-			if ((x * 7 + y * 13) % 23 == 0) return mix(0xFF6A78B0, 0xFFFFFFFF, (float) (0.5 + 0.5 * Math.cos(x + phase)));
-			return mix(0xFF070B1E, 0xFF1B2555, y / 31f);
+		if (design.equals("lc_sunset")) {
+			int base = mix(0xFF35145D, 0xFFFF8A42, wave);
+			if (y > 23 && (x + frame * 2) % 11 < 2) return 0xFFFFD27A;
+			return base;
 		}
-		return mix(0xFF0B2A3D, 0xFF3CF0A8, wave);
+		if (design.equals("lc_night") || design.equals("lc_void")) {
+			// Parallax-like star field with a slowly shifting glow.
+			int star = (x * 7 + y * 13) % (design.equals("lc_void") ? 17 : 23);
+			if (star == 0 || (x + frame * 3) % 29 == 0 && y % 5 == 0)
+				return mix(0xFF9AA8FF, 0xFFFFFFFF, (float) (0.5 + 0.5 * Math.cos(x * 0.4 + phase)));
+			return design.equals("lc_void") ? mix(0xFF100B2B, 0xFF46206D, wave) : mix(0xFF070B1E, 0xFF26366F, y / 31f);
+		}
+		if (design.equals("lc_royal")) {
+			if (y >= 10 && y <= 22 && Math.abs(x - 31.5) < 2.5) return 0xFFFFE49A;
+			if ((x + y) % 19 < 2) return 0xFFFFD45E;
+			return mix(0xFF24123F, 0xFF9A6B22, wave);
+		}
+		if (design.equals("lc_prism")) {
+			float hue = (float) ((x / 63.0 + y / 32.0 + frame / (double) FRAMES) % 1.0);
+			int r = (int) (127 + 127 * Math.sin(hue * Math.PI * 2));
+			int g = (int) (127 + 127 * Math.sin(hue * Math.PI * 2 + 2.1));
+			int b = (int) (127 + 127 * Math.sin(hue * Math.PI * 2 + 4.2));
+			return 0xFF000000 | r << 16 | g << 8 | b;
+		}
+		return mix(0xFF062D3D, 0xFF38F0C0, wave);
 	}
 
 	private static int mix(int a, int b, float t) {

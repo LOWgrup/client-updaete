@@ -1246,5 +1246,44 @@
       "tr": "Mini UFO",
       "ru": "Мини-НЛО"
     }
+  },
+  {
+    "id": "low_gift_royal",
+    "type": "cape",
+    "rarity": "legendary",
+    "names": {
+      "en": "LOW CLIENT Gift - Royal",
+      "de": "LOW CLIENT Geschenk - Royal",
+      "fr": "Cadeau LOW CLIENT - Royal",
+      "es": "Regalo LOW CLIENT - Royal",
+      "tr": "LOW CLIENT Hediyesi - Royal",
+      "ru": "Подарок LOW CLIENT - Royal"
+    }
+  },
+  {
+    "id": "low_gift_pulse",
+    "type": "cape",
+    "rarity": "epic",
+    "names": {
+      "en": "LOW CLIENT Gift - Pulse",
+      "de": "LOW CLIENT Geschenk - Pulse",
+      "fr": "Cadeau LOW CLIENT - Pulse",
+      "es": "Regalo LOW CLIENT - Pulse",
+      "tr": "LOW CLIENT Hediyesi - Pulse",
+      "ru": "Подарок LOW CLIENT - Pulse"
+    }
+  },
+  {
+    "id": "low_gift_nova",
+    "type": "cape",
+    "rarity": "legendary",
+    "names": {
+      "en": "LOW CLIENT Gift - Nova",
+      "de": "LOW CLIENT Geschenk - Nova",
+      "fr": "Cadeau LOW CLIENT - Nova",
+      "es": "Regalo LOW CLIENT - Nova",
+      "tr": "LOW CLIENT Hediyesi - Nova",
+      "ru": "Подарок LOW CLIENT - Nova"
+    }
   }
 ]
