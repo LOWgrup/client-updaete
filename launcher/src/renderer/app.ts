@@ -1572,6 +1572,10 @@ function renderCosmetics(): void {
     });
     el.addEventListener('click', async () => {
       if (slot === 'cape') {
+        if (!state.online && id?.startsWith('low_gift_')) {
+          toast(t('cosmetics.noServer'));
+          return;
+        }
         await applyCape(id ? { kind: 'client', id } : { kind: 'none' }, item ? cosmeticName(item) : t('cosmetics.none'));
         return;
       }
@@ -1596,7 +1600,9 @@ function renderCosmetics(): void {
   const upload = slotTab === 'cape' && !query ? [uploadCard()] : [];
   // Pelerinen: Keine, Rastgele, eigener Upload, Minecraft-Pelerinen, dann die LOW-Pelerinen
   const extras = slotTab === 'cape' && !query ? [randomCard(), ...(official?.capes ?? []).map(officialCard), ...nameMcCapes.map(nameMcCapeCard)] : [];
-  const visibleCards = state.online ? [card(null), ...extras, ...upload, ...items.map(card)] : (slotTab === 'cape' && !query ? nameMcCapes.map(nameMcCapeCard) : []);
+  const visibleCards = state.catalog.length
+    ? [card(null), ...(state.online ? extras : []), ...(slotTab === 'cape' && !query ? upload : []), ...items.map(card)]
+    : (slotTab === 'cape' && !query ? nameMcCapes.map(nameMcCapeCard) : []);
   $('cosmetic-grid').replaceChildren(...visibleCards);
 }
 

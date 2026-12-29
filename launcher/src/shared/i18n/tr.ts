@@ -203,7 +203,7 @@ const tr: Dictionary = {
   'cosmetics.removed': 'Çıkarıldı',
   'cosmetics.dragHint': 'Döndürmek için sürükle',
   'cosmetics.offline': 'Kozmetik sunucusuna ulaşılamıyor.',
-  'cosmetics.noServer': 'Henüz kozmetik sunucusu ayarlanmadı. Sunucu adresini Ayarlar → Kozmetik sunucusu bölümüne gir.',
+  'cosmetics.noServer': '11 LOW CLIENT hediye pelerini önizleme olarak listeleniyor. Oyunda kullanmak ve diğer oyunculara göstermek için Ayarlar → Kozmetik sunucusu bölümüne sunucu adresini gir.',
   'cosmetics.loginRequired': 'Kozmetik seçmek için giriş yap.',
   'cosmetics.microsoftOnly': 'Kozmetikler yalnızca Microsoft hesabıyla kullanılabilir.',
   'cosmetics.modTitle': 'LOW CLIENT modu kurulsun mu?',

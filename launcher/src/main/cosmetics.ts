@@ -1,6 +1,8 @@
 // Verbindung zum ezclient-Cosmetics-Server (siehe Ordner backend/).
 import { readFile } from 'node:fs/promises';
+import { app } from 'electron';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { LocalizedError, translate } from '../shared/i18n';
 import type {
   CapeChoice,
@@ -21,6 +23,25 @@ import { apiUrl as api, DEV_MODE, getAccountsFile, getSettings, type StoredAccou
 
 const t = (key: Parameters<typeof translate>[1]) => translate(getSettings().language, key);
 const NOTHING: Equipment = { cape: null, hat: null, face: null, back: null, wings: null, pet: null };
+
+// 11 LOW CLIENT gift capes are bundled with the launcher so the gallery is never empty.
+// Equipping/synchronizing them for other players still requires the configured cosmetics server.
+const GIFT_CAPES = [
+  ['low_gift_royal', 'Royal'], ['low_gift_pulse', 'Pulse'], ['low_gift_nova', 'Nova'],
+  ['low_gift_ice', 'Ice'], ['low_gift_shadow', 'Shadow'], ['low_gift_cyber', 'Cyber'],
+  ['low_gift_sunset', 'Gün Batımı'], ['low_gift_toxic', 'Toxic'], ['low_gift_galaxy', 'Galaxy'],
+  ['low_gift_cherry', 'Cherry'], ['low_gift_aqua', 'Aqua'],
+] as const;
+const GIFT_CAPE_DIR = app.isPackaged
+  ? join(process.resourcesPath, 'cape-assets')
+  : join(__dirname, '..', '..', 'assets', 'capes');
+function bundledGiftCapes(): Cosmetic[] {
+  return GIFT_CAPES.map(([id, name]) => ({
+    id, type: 'cape', rarity: 'common', names: { en: name, tr: name },
+    textureUrl: pathToFileURL(join(GIFT_CAPE_DIR, `${id}.png`)).href,
+    modelUrl: null, thumbnailUrl: null,
+  }));
+}
 
 /** Antwort des Servers je Spieler: Auswahl + ggf. eigenes Cape */
 type PlayerEntry = Equipment & { customCape?: string | null };
@@ -68,7 +89,7 @@ async function authHeaders(): Promise<Record<string, string>> {
 }
 
 export async function cosmeticsState(): Promise<CosmeticsState> {
-  if (!api()) return { online: false, catalog: [], equipped: NOTHING, customCape: null, error: t('cosmetics.noServer') };
+  if (!api()) return { online: false, catalog: bundledGiftCapes(), equipped: NOTHING, customCape: null, error: t('cosmetics.noServer') };
   let catalog: Cosmetic[];
   try {
     const list = await fetchJson<CatalogEntry[]>(`${api()}/api/cosmetics`);
@@ -82,7 +103,7 @@ export async function cosmeticsState(): Promise<CosmeticsState> {
       thumbnailUrl: c.thumbnail ? api() + c.thumbnail : null,
     }));
   } catch {
-    return { online: false, catalog: [], equipped: NOTHING, customCape: null, error: t('cosmetics.offline') };
+    return { online: false, catalog: bundledGiftCapes(), equipped: NOTHING, customCape: null, error: t('cosmetics.offline') };
   }
 
   const account = selectedAccount();

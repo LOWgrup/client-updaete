@@ -175,5 +175,18 @@
 	"ezclient.choice.lc_void": "Vacío",
 	"ezclient.setting.fov": "Ajuste de FOV",
 	"ezclient.module.client": "Ajustes del cliente",
-	"ezclient.module.client.desc": "Ajusta el FOV, el brillo y las opciones visuales de Minecraft."
+	"ezclient.module.client.desc": "Ajusta el FOV, el brillo y las opciones visuales de Minecraft.",
+	"ezclient.setting.fps_clouds": "Desactivar nubes",
+	"ezclient.setting.fps_entity_shadows": "Sombras de entidades",
+	"ezclient.setting.fps_render_distance": "Distancia de renderizado",
+	"ezclient.setting.fps_limit": "Límite de FPS",
+	"ezclient.module.fps_boost": "Aumento de FPS",
+	"ezclient.module.fps_boost.desc": "Ajustes de rendimiento de LOW CLIENT: nubes, sombras, distancia de renderizado y límite de FPS.",
+	"ezclient.setting.fov_effects": "Efectos de FOV",
+	"ezclient.setting.brightness": "Brillo",
+	"ezclient.setting.view_bobbing": "Balanceo de cámara",
+	"ezclient.setting.auto_jump": "Salto automático",
+	"ezclient.setting.own_name": "Mostrar tu nombre",
+	"ezclient.setting.own_badge": "Mostrar tu insignia",
+	"ezclient.setting.badge_gap": "Espacio de insignia"
 }

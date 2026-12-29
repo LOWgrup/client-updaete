@@ -203,7 +203,7 @@ const ru: Dictionary = {
   'cosmetics.removed': 'Снято',
   'cosmetics.dragHint': 'Перетащите, чтобы вращать',
   'cosmetics.offline': 'Сервер косметики недоступен.',
-  'cosmetics.noServer': 'Сервер косметики ещё не настроен. Укажи адрес своего сервера в разделе Настройки → Сервер косметики.',
+  'cosmetics.noServer': '11 подарочных плащей LOW CLIENT показаны в режиме предпросмотра. Укажи адрес сервера в Настройки → Сервер косметики, чтобы надевать их в игре и показывать другим.',
   'cosmetics.loginRequired': 'Войдите, чтобы выбрать косметику.',
   'cosmetics.microsoftOnly': 'Косметика доступна только с аккаунтом Microsoft.',
   'cosmetics.modTitle': 'Установить мод LOW CLIENT?',

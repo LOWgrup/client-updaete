@@ -202,7 +202,7 @@ const en = {
   'cosmetics.removed': 'Removed',
   'cosmetics.dragHint': 'Drag to rotate',
   'cosmetics.offline': 'Cosmetics server not reachable.',
-  'cosmetics.noServer': 'No cosmetics server set up yet. Enter your server address under Settings → Cosmetics server.',
+  'cosmetics.noServer': '11 LOW CLIENT gift capes are shown as previews. To equip them in-game and show them to other players, set the server address under Settings → Cosmetics server.',
   'cosmetics.loginRequired': 'Sign in to choose cosmetics.',
   'cosmetics.microsoftOnly': 'Cosmetics are only available with a Microsoft account.',
   'cosmetics.modTitle': 'Install the LOW CLIENT mod?',

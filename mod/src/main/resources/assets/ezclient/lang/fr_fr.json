@@ -175,5 +175,18 @@
 	"ezclient.choice.lc_void": "Vide",
 	"ezclient.setting.fov": "Réglage du champ de vision",
 	"ezclient.module.client": "Paramètres du client",
-	"ezclient.module.client.desc": "Régler le champ de vision, la luminosité et les options visuelles."
+	"ezclient.module.client.desc": "Régler le champ de vision, la luminosité et les options visuelles.",
+	"ezclient.setting.fps_clouds": "Désactiver les nuages",
+	"ezclient.setting.fps_entity_shadows": "Ombres des entités",
+	"ezclient.setting.fps_render_distance": "Distance de rendu",
+	"ezclient.setting.fps_limit": "Limite FPS",
+	"ezclient.module.fps_boost": "Boost FPS",
+	"ezclient.module.fps_boost.desc": "Réglages de performance LOW CLIENT : nuages, ombres, distance de rendu et limite FPS.",
+	"ezclient.setting.fov_effects": "Effets FOV",
+	"ezclient.setting.brightness": "Luminosité",
+	"ezclient.setting.view_bobbing": "Balancement de la vue",
+	"ezclient.setting.auto_jump": "Saut automatique",
+	"ezclient.setting.own_name": "Afficher son nom",
+	"ezclient.setting.own_badge": "Afficher son badge",
+	"ezclient.setting.badge_gap": "Espacement du badge"
 }

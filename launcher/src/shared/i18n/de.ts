@@ -203,7 +203,7 @@ const de: Dictionary = {
   'cosmetics.removed': 'Abgelegt',
   'cosmetics.dragHint': 'Ziehen zum Drehen',
   'cosmetics.offline': 'Cosmetics-Server nicht erreichbar.',
-  'cosmetics.noServer': 'Noch kein Cosmetics-Server eingerichtet. Trag die Adresse deines Servers unter Einstellungen → Cosmetics-Server ein.',
+  'cosmetics.noServer': '11 LOW CLIENT-Geschenkspenden werden als Vorschau angezeigt. Richte unter Einstellungen → Cosmetics-Server eine Serveradresse ein, um sie im Spiel zu tragen und anderen zu zeigen.',
   'cosmetics.loginRequired': 'Melde dich an, um Cosmetics auszuwählen.',
   'cosmetics.microsoftOnly': 'Cosmetics gibt es nur mit Microsoft-Account.',
   'cosmetics.modTitle': 'LOW-CLIENT-Mod installieren?',

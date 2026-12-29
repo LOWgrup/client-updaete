@@ -175,5 +175,18 @@
 	"ezclient.choice.lc_void": "Пустота",
 	"ezclient.setting.fov": "Настройка FOV",
 	"ezclient.module.client": "Настройки клиента",
-	"ezclient.module.client.desc": "Настройка FOV, яркости и параметров изображения Minecraft."
+	"ezclient.module.client.desc": "Настройка FOV, яркости и параметров изображения Minecraft.",
+	"ezclient.setting.fps_clouds": "Отключить облака",
+	"ezclient.setting.fps_entity_shadows": "Тени сущностей",
+	"ezclient.setting.fps_render_distance": "Дальность прорисовки",
+	"ezclient.setting.fps_limit": "Лимит FPS",
+	"ezclient.module.fps_boost": "Ускорение FPS",
+	"ezclient.module.fps_boost.desc": "Настройки производительности LOW CLIENT: облака, тени сущностей, дальность прорисовки и лимит FPS.",
+	"ezclient.setting.fov_effects": "Эффекты FOV",
+	"ezclient.setting.brightness": "Яркость",
+	"ezclient.setting.view_bobbing": "Покачивание камеры",
+	"ezclient.setting.auto_jump": "Автопрыжок",
+	"ezclient.setting.own_name": "Показывать своё имя",
+	"ezclient.setting.own_badge": "Показывать свой значок",
+	"ezclient.setting.badge_gap": "Отступ значка"
 }

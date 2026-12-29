@@ -7,6 +7,7 @@ import com.google.gson.JsonParser;
 import eu.ezclient.EzClient;
 import eu.ezclient.module.client.PlanModule;
 import eu.ezclient.module.client.ClientModule;
+import eu.ezclient.module.client.FpsBoostModule;
 import eu.ezclient.module.hud.ArmorModule;
 import eu.ezclient.module.hud.CompassModule;
 import eu.ezclient.module.hud.ItemCounterModule;
@@ -40,6 +41,7 @@ public final class Modules {
 
 	/** PauseScreenMixin: open the mod menu without a preselected module (null). */
 	public static final Module CLIENT = new ClientModule();
+	public static final Module FPS_BOOST = new FpsBoostModule();
 
 	public static final List<HudModule> HUD = List.of(
 		new TextModules.Fps(),
@@ -65,6 +67,7 @@ public final class Modules {
 	static {
 		var all = new java.util.ArrayList<Module>(HUD);
 		all.add(CLIENT);
+		all.add(FPS_BOOST);
 		all.add(ZOOM);
 		all.add(CROSSHAIR);
 		all.add(DISCORD);

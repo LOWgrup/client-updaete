@@ -203,7 +203,7 @@ const es: Dictionary = {
   'cosmetics.removed': 'Quitado',
   'cosmetics.dragHint': 'Arrastra para girar',
   'cosmetics.offline': 'No se puede conectar con el servidor de cosméticos.',
-  'cosmetics.noServer': 'Aún no hay ningún servidor de cosméticos. Escribe la dirección de tu servidor en Ajustes → Servidor de cosméticos.',
+  'cosmetics.noServer': 'Las 11 capas de regalo LOW CLIENT se muestran como vista previa. Configura el servidor en Ajustes → Servidor de cosméticos para equiparlas en el juego y mostrarlas a otros.',
   'cosmetics.loginRequired': 'Inicia sesión para elegir cosméticos.',
   'cosmetics.microsoftOnly': 'Los cosméticos solo están disponibles con una cuenta de Microsoft.',
   'cosmetics.modTitle': '¿Instalar el mod de LOW CLIENT?',

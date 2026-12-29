@@ -175,5 +175,18 @@
 	"ezclient.choice.lc_void": "Leere",
 	"ezclient.setting.fov": "Sichtfeld einstellen",
 	"ezclient.module.client": "Client-Einstellungen",
-	"ezclient.module.client.desc": "Sichtfeld, Helligkeit und Anzeigeoptionen einstellen."
+	"ezclient.module.client.desc": "Sichtfeld, Helligkeit und Anzeigeoptionen einstellen.",
+	"ezclient.setting.fps_clouds": "Wolken deaktivieren",
+	"ezclient.setting.fps_entity_shadows": "Objektschatten",
+	"ezclient.setting.fps_render_distance": "Sichtweite",
+	"ezclient.setting.fps_limit": "FPS-Limit",
+	"ezclient.module.fps_boost": "FPS-Boost",
+	"ezclient.module.fps_boost.desc": "LOW CLIENT-Leistungseinstellungen: Wolken, Entity-Schatten, Sichtweite und FPS-Limit.",
+	"ezclient.setting.fov_effects": "FOV-Effekte",
+	"ezclient.setting.brightness": "Helligkeit",
+	"ezclient.setting.view_bobbing": "Kamerawackeln",
+	"ezclient.setting.auto_jump": "Automatisches Springen",
+	"ezclient.setting.own_name": "Eigenen Namen anzeigen",
+	"ezclient.setting.own_badge": "Eigenes Abzeichen anzeigen",
+	"ezclient.setting.badge_gap": "Abstandsgröße des Abzeichens"
 }

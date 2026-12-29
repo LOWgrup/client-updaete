@@ -41,6 +41,10 @@
       {
         "from": "client-mods",
         "to": "client-mods"
+      },
+      {
+        "from": "assets/capes",
+        "to": "cape-assets"
       }
     ],
     "icon": "assets/icon.ico",

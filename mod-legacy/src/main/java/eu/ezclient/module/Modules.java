@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import eu.ezclient.EzClient;
+import eu.ezclient.module.client.FpsBoostModule;
 import eu.ezclient.module.hud.ArmorModule;
 import eu.ezclient.module.hud.CompassModule;
 import eu.ezclient.module.hud.HudModule;
@@ -64,6 +65,7 @@ public final class Modules {
 		List<Module> all = new ArrayList<Module>(HUD);
 		all.add(ZOOM);
 		all.add(FOV);
+		all.add(new FpsBoostModule());
 		all.add(CROSSHAIR);
 		all.add(DISCORD);
 		all.add(COSMETICS);
