@@ -169,5 +169,11 @@
 	"ezclient.choice.lc_pink": "Rose",
 	"ezclient.choice.lc_aurora": "Aurore",
 	"ezclient.choice.lc_sunset": "Couchant",
-	"ezclient.choice.lc_night": "Nuit"
+	"ezclient.choice.lc_night": "Nuit",
+	"ezclient.choice.lc_royal": "Royal",
+	"ezclient.choice.lc_prism": "Prisme",
+	"ezclient.choice.lc_void": "Vide",
+	"ezclient.setting.fov": "Réglage du champ de vision",
+	"ezclient.module.client": "Paramètres du client",
+	"ezclient.module.client.desc": "Régler le champ de vision, la luminosité et les options visuelles."
 }

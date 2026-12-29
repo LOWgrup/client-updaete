@@ -169,5 +169,11 @@
 	"ezclient.choice.lc_pink": "Pembe",
 	"ezclient.choice.lc_aurora": "Aurora",
 	"ezclient.choice.lc_sunset": "Gün batımı",
-	"ezclient.choice.lc_night": "Gece"
+	"ezclient.choice.lc_night": "Gece",
+	"ezclient.choice.lc_royal": "Royal",
+	"ezclient.choice.lc_prism": "Prism",
+	"ezclient.choice.lc_void": "Void",
+	"ezclient.setting.fov": "FOV Ayarlama",
+	"ezclient.module.client": "FOV Ayarlama",
+	"ezclient.module.client.desc": "FOV değerini ve diğer Minecraft görüntü ayarlarını düzenle."
 }

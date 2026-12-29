@@ -69,6 +69,7 @@ public final class ClientModule extends Module {
 		//#else
 		//$$ options().fov = Math.round(value);
 		//#endif
+		options().save();
 	}
 
 	//#if MC >= 1.16

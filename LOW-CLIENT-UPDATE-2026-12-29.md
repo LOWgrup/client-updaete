@@ -14,3 +14,11 @@
 - Catalogue checks passed for the three gift capes, their textures, and thumbnails.
 - Gradle compilation could not be run because the required Gradle distribution was not cached and network access was unavailable.
 - Launcher TypeScript build could not be run because launcher dependencies are not installed in this environment.
+
+
+## 2026-12-29 — Cosmetics, translations and FOV
+
+- Added eight LOW CLIENT Gift capes: Ice, Shadow, Cyber, Sunset, Toxic, Galaxy, Cherry and Aqua.
+- Regenerated cape textures, thumbnails and the backend cosmetics catalog.
+- Fixed missing Royal, Prism and Void subscription-cape labels in all six game languages.
+- Enabled the existing Client Settings module so its FOV slider is available in the LOW CLIENT menu; the slider writes to Minecraft's native FOV option.

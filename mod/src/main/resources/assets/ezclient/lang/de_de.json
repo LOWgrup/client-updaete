@@ -169,5 +169,11 @@
 	"ezclient.choice.lc_pink": "Pink",
 	"ezclient.choice.lc_aurora": "Aurora",
 	"ezclient.choice.lc_sunset": "Abendrot",
-	"ezclient.choice.lc_night": "Nacht"
+	"ezclient.choice.lc_night": "Nacht",
+	"ezclient.choice.lc_royal": "Royal",
+	"ezclient.choice.lc_prism": "Prisma",
+	"ezclient.choice.lc_void": "Leere",
+	"ezclient.setting.fov": "Sichtfeld einstellen",
+	"ezclient.module.client": "Client-Einstellungen",
+	"ezclient.module.client.desc": "Sichtfeld, Helligkeit und Anzeigeoptionen einstellen."
 }

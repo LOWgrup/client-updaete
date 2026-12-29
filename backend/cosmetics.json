@@ -4,12 +4,12 @@
     "type": "cape",
     "rarity": "legendary",
     "names": {
-      "en": "LOW CLIENT",
-      "de": "LOW CLIENT",
-      "fr": "LOW CLIENT",
-      "es": "LOW CLIENT",
-      "tr": "LOW CLIENT",
-      "ru": "LOW CLIENT"
+      "en": "ezclient",
+      "de": "ezclient",
+      "fr": "ezclient",
+      "es": "ezclient",
+      "tr": "ezclient",
+      "ru": "ezclient"
     }
   },
   {
@@ -17,12 +17,12 @@
     "type": "cape",
     "rarity": "legendary",
     "names": {
-      "en": "LOW CLIENT Gold",
-      "de": "LOW CLIENT Gold",
-      "fr": "LOW CLIENT Or",
-      "es": "LOW CLIENT Oro",
-      "tr": "LOW CLIENT Altın",
-      "ru": "LOW CLIENT Золото"
+      "en": "ezclient Gold",
+      "de": "ezclient Gold",
+      "fr": "ezclient Or",
+      "es": "ezclient Oro",
+      "tr": "ezclient Altın",
+      "ru": "ezclient Золото"
     }
   },
   {
@@ -446,12 +446,12 @@
     "type": "cape",
     "rarity": "legendary",
     "names": {
-      "en": "LOW CLIENT Neon",
-      "de": "LOW CLIENT Neon",
-      "fr": "LOW CLIENT Néon",
-      "es": "LOW CLIENT Neón",
-      "tr": "LOW CLIENT Neon",
-      "ru": "LOW CLIENT Неон"
+      "en": "ezclient Neon",
+      "de": "ezclient Neon",
+      "fr": "ezclient Néon",
+      "es": "ezclient Neón",
+      "tr": "ezclient Neon",
+      "ru": "ezclient Неон"
     }
   },
   {
@@ -595,6 +595,110 @@
       "es": "Regalo LOW CLIENT - Nova",
       "tr": "LOW CLIENT Hediyesi - Nova",
       "ru": "Подарок LOW CLIENT - Nova"
+    }
+  },
+  {
+    "id": "low_gift_ice",
+    "type": "cape",
+    "rarity": "common",
+    "names": {
+      "en": "LOW CLIENT Gift - Ice",
+      "de": "LOW CLIENT Geschenk - Eis",
+      "fr": "Cadeau LOW CLIENT - Glace",
+      "es": "Regalo LOW CLIENT - Hielo",
+      "tr": "LOW CLIENT Hediyesi - Ice",
+      "ru": "Подарок LOW CLIENT - Лёд"
+    }
+  },
+  {
+    "id": "low_gift_shadow",
+    "type": "cape",
+    "rarity": "common",
+    "names": {
+      "en": "LOW CLIENT Gift - Shadow",
+      "de": "LOW CLIENT Geschenk - Schatten",
+      "fr": "Cadeau LOW CLIENT - Ombre",
+      "es": "Regalo LOW CLIENT - Sombra",
+      "tr": "LOW CLIENT Hediyesi - Shadow",
+      "ru": "Подарок LOW CLIENT - Тень"
+    }
+  },
+  {
+    "id": "low_gift_cyber",
+    "type": "cape",
+    "rarity": "common",
+    "names": {
+      "en": "LOW CLIENT Gift - Cyber",
+      "de": "LOW CLIENT Geschenk - Cyber",
+      "fr": "Cadeau LOW CLIENT - Cyber",
+      "es": "Regalo LOW CLIENT - Cyber",
+      "tr": "LOW CLIENT Hediyesi - Cyber",
+      "ru": "Подарок LOW CLIENT - Кибер"
+    }
+  },
+  {
+    "id": "low_gift_sunset",
+    "type": "cape",
+    "rarity": "common",
+    "names": {
+      "en": "LOW CLIENT Gift - Sunset",
+      "de": "LOW CLIENT Geschenk - Sonnenuntergang",
+      "fr": "Cadeau LOW CLIENT - Coucher de soleil",
+      "es": "Regalo LOW CLIENT - Atardecer",
+      "tr": "LOW CLIENT Hediyesi - Sunset",
+      "ru": "Подарок LOW CLIENT - Закат"
+    }
+  },
+  {
+    "id": "low_gift_toxic",
+    "type": "cape",
+    "rarity": "common",
+    "names": {
+      "en": "LOW CLIENT Gift - Toxic",
+      "de": "LOW CLIENT Geschenk - Giftig",
+      "fr": "Cadeau LOW CLIENT - Toxique",
+      "es": "Regalo LOW CLIENT - Tóxico",
+      "tr": "LOW CLIENT Hediyesi - Toxic",
+      "ru": "Подарок LOW CLIENT - Токсичный"
+    }
+  },
+  {
+    "id": "low_gift_galaxy",
+    "type": "cape",
+    "rarity": "common",
+    "names": {
+      "en": "LOW CLIENT Gift - Galaxy",
+      "de": "LOW CLIENT Geschenk - Galaxie",
+      "fr": "Cadeau LOW CLIENT - Galaxie",
+      "es": "Regalo LOW CLIENT - Galaxia",
+      "tr": "LOW CLIENT Hediyesi - Galaxy",
+      "ru": "Подарок LOW CLIENT - Галактика"
+    }
+  },
+  {
+    "id": "low_gift_cherry",
+    "type": "cape",
+    "rarity": "common",
+    "names": {
+      "en": "LOW CLIENT Gift - Cherry",
+      "de": "LOW CLIENT Geschenk - Kirsche",
+      "fr": "Cadeau LOW CLIENT - Cerise",
+      "es": "Regalo LOW CLIENT - Cereza",
+      "tr": "LOW CLIENT Hediyesi - Cherry",
+      "ru": "Подарок LOW CLIENT - Вишня"
+    }
+  },
+  {
+    "id": "low_gift_aqua",
+    "type": "cape",
+    "rarity": "common",
+    "names": {
+      "en": "LOW CLIENT Gift - Aqua",
+      "de": "LOW CLIENT Geschenk - Aqua",
+      "fr": "Cadeau LOW CLIENT - Aqua",
+      "es": "Regalo LOW CLIENT - Aqua",
+      "tr": "LOW CLIENT Hediyesi - Aqua",
+      "ru": "Подарок LOW CLIENT - Аква"
     }
   },
   {
@@ -992,12 +1096,12 @@
     "type": "back",
     "rarity": "epic",
     "names": {
-      "en": "LOW CLIENT Backpack",
-      "de": "LOW CLIENT-Rucksack",
-      "fr": "Sac à dos LOW CLIENT",
-      "es": "Mochila LOW CLIENT",
-      "tr": "LOW CLIENT Sırt Çantası",
-      "ru": "Рюкзак LOW CLIENT"
+      "en": "ezclient Backpack",
+      "de": "ezclient-Rucksack",
+      "fr": "Sac à dos ezclient",
+      "es": "Mochila ezclient",
+      "tr": "ezclient Sırt Çantası",
+      "ru": "Рюкзак ezclient"
     }
   },
   {
@@ -1057,12 +1161,12 @@
     "type": "back",
     "rarity": "epic",
     "names": {
-      "en": "LOW CLIENT Shield",
-      "de": "LOW CLIENT-Schild",
-      "fr": "Bouclier LOW CLIENT",
-      "es": "Escudo LOW CLIENT",
-      "tr": "LOW CLIENT Kalkanı",
-      "ru": "Щит LOW CLIENT"
+      "en": "ezclient Shield",
+      "de": "ezclient-Schild",
+      "fr": "Bouclier ezclient",
+      "es": "Escudo ezclient",
+      "tr": "ezclient Kalkanı",
+      "ru": "Щит ezclient"
     }
   },
   {
@@ -1083,12 +1187,12 @@
     "type": "wings",
     "rarity": "legendary",
     "names": {
-      "en": "LOW CLIENT Wings",
-      "de": "LOW CLIENT-Flügel",
-      "fr": "Ailes LOW CLIENT",
-      "es": "Alas LOW CLIENT",
-      "tr": "LOW CLIENT Kanatları",
-      "ru": "Крылья LOW CLIENT"
+      "en": "ezclient Wings",
+      "de": "ezclient-Flügel",
+      "fr": "Ailes ezclient",
+      "es": "Alas ezclient",
+      "tr": "ezclient Kanatları",
+      "ru": "Крылья ezclient"
     }
   },
   {
@@ -1200,12 +1304,12 @@
     "type": "pet",
     "rarity": "legendary",
     "names": {
-      "en": "LOW CLIENT Buddy",
-      "de": "LOW CLIENT-Kumpel",
-      "fr": "Copain LOW CLIENT",
-      "es": "Compañero LOW CLIENT",
-      "tr": "LOW CLIENT Dostu",
-      "ru": "Приятель LOW CLIENT"
+      "en": "ezclient Buddy",
+      "de": "ezclient-Kumpel",
+      "fr": "Copain ezclient",
+      "es": "Compañero ezclient",
+      "tr": "ezclient Dostu",
+      "ru": "Приятель ezclient"
     }
   },
   {

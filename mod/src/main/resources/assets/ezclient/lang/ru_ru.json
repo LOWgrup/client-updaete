@@ -169,5 +169,11 @@
 	"ezclient.choice.lc_pink": "Розовый",
 	"ezclient.choice.lc_aurora": "Аврора",
 	"ezclient.choice.lc_sunset": "Закат",
-	"ezclient.choice.lc_night": "Ночь"
+	"ezclient.choice.lc_night": "Ночь",
+	"ezclient.choice.lc_royal": "Королевский",
+	"ezclient.choice.lc_prism": "Призма",
+	"ezclient.choice.lc_void": "Пустота",
+	"ezclient.setting.fov": "Настройка FOV",
+	"ezclient.module.client": "Настройки клиента",
+	"ezclient.module.client.desc": "Настройка FOV, яркости и параметров изображения Minecraft."
 }
