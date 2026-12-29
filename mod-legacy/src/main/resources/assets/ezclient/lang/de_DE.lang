@@ -144,3 +144,7 @@ ezclient.cosmetics.cape_saved=Dein Cape ist live!
 ezclient.cosmetics.image_error=Nur PNG- oder JPG-Bilder.
 ezclient.cosmetics.images=Bilder
 ezclient.rarity.custom=EIGENES
+
+ezclient.module.fov=FOV-Einstellung
+ezclient.module.fov.desc=Stellt das Sichtfeld zwischen 30° und 110° ein.
+ezclient.setting.field_of_view=Sichtfeld

@@ -144,3 +144,7 @@ ezclient.cosmetics.cape_saved=¡Tu capa está activa!
 ezclient.cosmetics.image_error=Solo imágenes PNG o JPG.
 ezclient.cosmetics.images=Imágenes
 ezclient.rarity.custom=PROPIA
+
+ezclient.module.fov=Ajuste de FOV
+ezclient.module.fov.desc=Ajusta el campo de visión entre 30° y 110°.
+ezclient.setting.field_of_view=Campo de visión

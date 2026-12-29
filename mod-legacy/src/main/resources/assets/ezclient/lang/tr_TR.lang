@@ -144,3 +144,7 @@ ezclient.cosmetics.cape_saved=Pelerinin yayında!
 ezclient.cosmetics.image_error=Sadece PNG veya JPG.
 ezclient.cosmetics.images=Resimler
 ezclient.rarity.custom=ÖZEL
+
+ezclient.module.fov=FOV Ayarı
+ezclient.module.fov.desc=Görüş açısını 30° ile 110° arasında ayarlar.
+ezclient.setting.field_of_view=Görüş Açısı

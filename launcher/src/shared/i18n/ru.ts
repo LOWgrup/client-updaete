@@ -358,6 +358,7 @@ const ru: Dictionary = {
   'error.server': 'Сервер: {details}',
   'cosmetics.customCape': 'Свой плащ',
   'cosmetics.custom': 'Своё',
+  'cosmetics.giftTag': 'ПОДАРОК LOW CLIENT',
   'cosmetics.upload': 'Загрузить плащ',
   'cosmetics.uploadHint': 'Любая картинка',
   'cosmetics.capeEditor': 'Твой собственный плащ',

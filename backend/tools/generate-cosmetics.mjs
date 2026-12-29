@@ -639,6 +639,35 @@ const hdCapes = [
     const noisy = noise(Math.floor(u * 6), Math.floor(v * 6), 133) > 0.97;
     return noisy ? hex('#ffffff') : shade(c, (v * 3) % 1 < 0.15 ? 0.75 : 1);
   }],
+  ['low_gift_royal', N('LOW CLIENT Gift - Royal', 'LOW CLIENT Geschenk - Royal', 'Cadeau LOW CLIENT - Royal', 'Regalo LOW CLIENT - Royal', 'LOW CLIENT Hediyesi - Royal', 'Подарок LOW CLIENT - Royal'), 'common', (u, v) => {
+    const edge = Math.min(u, 10 - u, v, 16 - v);
+    let c = mix(hex('#17130b'), hex('#3a2a0a'), v / 16);
+    if (edge < 0.24) c = hex('#f6c453');
+    const dx = Math.abs(u - 5);
+    const diamond = dx / 1.55 + Math.abs(v - 7.4) / 2.1;
+    if (diamond < 1) c = mix(hex('#fff1b8'), hex('#d58b16'), diamond);
+    if (Math.abs(v - 7.4) < 0.13 && dx < 3.2) c = hex('#fff4ce');
+    return c;
+  }],
+  ['low_gift_pulse', N('LOW CLIENT Gift - Pulse', 'LOW CLIENT Geschenk - Pulse', 'Cadeau LOW CLIENT - Pulse', 'Regalo LOW CLIENT - Pulse', 'LOW CLIENT Hediyesi - Pulse', 'Подарок LOW CLIENT - Pulse'), 'common', (u, v) => {
+    let c = mix(hex('#07111d'), hex('#102f42'), v / 16);
+    const wave = 7.8 + Math.sin(u * 1.45) * 2.0 + Math.sin(u * 0.55) * 1.0;
+    const d = Math.abs(v - wave);
+    if (d < 0.42) c = hex('#8df7ff');
+    else if (d < 0.95) c = mix(c, hex('#18c8d8'), 0.72);
+    if (Math.abs(u - 5) < 0.5 && Math.abs(v - 7.8) < 3.1) c = hex('#e7fdff');
+    return c;
+  }],
+  ['low_gift_nova', N('LOW CLIENT Gift - Nova', 'LOW CLIENT Geschenk - Nova', 'Cadeau LOW CLIENT - Nova', 'Regalo LOW CLIENT - Nova', 'LOW CLIENT Hediyesi - Nova', 'Подарок LOW CLIENT - Nova'), 'common', (u, v) => {
+    const r = Math.hypot(u - 5, v - 8);
+    let c = mix(hex('#090d24'), hex('#25205a'), v / 16);
+    const ray = Math.abs(Math.atan2(v - 8, u - 5) * 5.5 % 1 - 0.5);
+    if (ray < 0.12 && r < 6.4) c = mix(c, hex('#8d7cff'), 0.8);
+    if (r < 1.0) c = hex('#fff5c4');
+    else if (r < 1.8) c = mix(c, hex('#ffcf67'), 0.85);
+    if ((Math.floor(u * 2) * 17 + Math.floor(v * 2) * 31) % 43 === 0) c = hex('#ffffff');
+    return c;
+  }],
 ];
 for (const [id, names, rarity, design] of hdCapes) add('cape', id, names, rarity, capeTextureHD(design));
 

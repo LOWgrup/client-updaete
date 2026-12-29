@@ -357,6 +357,7 @@ const en = {
   'error.server': 'Server: {details}',
   'cosmetics.customCape': 'Custom Cape',
   'cosmetics.custom': 'Custom',
+  'cosmetics.giftTag': 'LOW CLIENT GIFT',
   'cosmetics.upload': 'Upload cape',
   'cosmetics.uploadHint': 'Any image',
   'cosmetics.capeEditor': 'Your own cape',

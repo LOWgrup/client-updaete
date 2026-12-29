@@ -358,6 +358,7 @@ const tr: Dictionary = {
   'error.server': 'Sunucu: {details}',
   'cosmetics.customCape': 'Özel Pelerin',
   'cosmetics.custom': 'Özel',
+  'cosmetics.giftTag': 'LOW CLIENT HEDİYESİ',
   'cosmetics.upload': 'Pelerin yükle',
   'cosmetics.uploadHint': 'Herhangi bir resim',
   'cosmetics.capeEditor': 'Kendi pelerinin',

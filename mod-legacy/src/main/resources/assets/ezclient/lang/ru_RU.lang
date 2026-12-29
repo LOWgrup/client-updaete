@@ -144,3 +144,7 @@ ezclient.cosmetics.cape_saved=Плащ готов!
 ezclient.cosmetics.image_error=Только PNG или JPG.
 ezclient.cosmetics.images=Изображения
 ezclient.rarity.custom=СВОЁ
+
+ezclient.module.fov=Настройка FOV
+ezclient.module.fov.desc=Настраивает поле зрения от 30° до 110°.
+ezclient.setting.field_of_view=Поле зрения

@@ -22,12 +22,18 @@ public class GameRendererMixin {
 	//#if MC >= 1.13
 	//$$ @Inject(method = "method_19062", at = @At("RETURN"), cancellable = true) // getFov
 	//$$ private void ezclient$zoom(float tickDelta, boolean changingFov, CallbackInfoReturnable<Double> cir) {
-	//$$ 	if (changingFov) cir.setReturnValue((double) Modules.ZOOM.apply((float) cir.getReturnValueD()));
+	//$$ 	if (changingFov) {
+//$$ 		float fov = Modules.FOV.apply((float) cir.getReturnValueD());
+//$$ 		cir.setReturnValue((double) Modules.ZOOM.apply(fov));
+//$$ 	}
 	//$$ }
 	//#else
 	@Inject(method = "getFov", at = @At("RETURN"), cancellable = true)
 	private void ezclient$zoom(float tickDelta, boolean changingFov, CallbackInfoReturnable<Float> cir) {
-		if (changingFov) cir.setReturnValue(Modules.ZOOM.apply(cir.getReturnValueF()));
+		if (changingFov) {
+			float fov = Modules.FOV.apply(cir.getReturnValueF());
+			cir.setReturnValue(Modules.ZOOM.apply(fov));
+		}
 	}
 	//#endif
 }

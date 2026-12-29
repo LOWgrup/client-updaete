@@ -1552,7 +1552,7 @@ function renderCosmetics(): void {
     } else {
       thumb.append(h('div', { className: 'none' }));
     }
-    const rarityLabel = item?.custom ? t('cosmetics.custom') : item ? t(`rarity.${item.rarity}` as I18nKey) : null;
+    const rarityLabel = item?.custom ? t('cosmetics.custom') : item?.id.startsWith('low_gift_') ? t('cosmetics.giftTag') : item ? t(`rarity.${item.rarity}` as I18nKey) : null;
     const el = h(
       'button',
       {

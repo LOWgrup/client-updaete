@@ -16,6 +16,7 @@ import eu.ezclient.module.hud.TextModules;
 import eu.ezclient.module.mechanic.CosmeticsModule;
 import eu.ezclient.module.mechanic.CrosshairModule;
 import eu.ezclient.module.mechanic.DiscordModule;
+import eu.ezclient.module.mechanic.FovModule;
 import eu.ezclient.module.mechanic.ZoomModule;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
@@ -32,6 +33,7 @@ public final class Modules {
 	private static final File FILE = new File(FabricLoader.getInstance().getConfigDir().toFile(), "ezclient/modules.json");
 
 	public static final ZoomModule ZOOM = new ZoomModule();
+	public static final FovModule FOV = new FovModule();
 	public static final DiscordModule DISCORD = new DiscordModule();
 	public static final CosmeticsModule COSMETICS = new CosmeticsModule();
 	public static final CrosshairModule CROSSHAIR = new CrosshairModule();
@@ -61,6 +63,7 @@ public final class Modules {
 	static {
 		List<Module> all = new ArrayList<Module>(HUD);
 		all.add(ZOOM);
+		all.add(FOV);
 		all.add(CROSSHAIR);
 		all.add(DISCORD);
 		all.add(COSMETICS);

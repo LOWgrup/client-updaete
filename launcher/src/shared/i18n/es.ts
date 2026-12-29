@@ -358,6 +358,7 @@ const es: Dictionary = {
   'error.server': 'Servidor: {details}',
   'cosmetics.customCape': 'Capa propia',
   'cosmetics.custom': 'Propia',
+  'cosmetics.giftTag': 'REGALO LOW CLIENT',
   'cosmetics.upload': 'Subir capa',
   'cosmetics.uploadHint': 'Cualquier imagen',
   'cosmetics.capeEditor': 'Tu propia capa',

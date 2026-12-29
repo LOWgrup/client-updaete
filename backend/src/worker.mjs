@@ -1,4 +1,4 @@
-// ezclient Cosmetics-Server (Cloudflare Worker)
+// LOW CLIENT Cosmetics-Server (Cloudflare Worker)
 // Speichert, welcher Spieler welche Cosmetics trägt, nimmt eigene Capes an und liefert Katalog und News aus.
 // Modelle, Texturen und Vorschaubilder liegen als Dateien in public/ – die liefert Cloudflare direkt aus.
 //
@@ -102,7 +102,7 @@ async function removeUnused(env, hash) {
 // ---------- Anmeldung ----------
 // Der Minecraft-Token verlässt nie den PC des Spielers. Wie ein Minecraft-Server prüfen wir über Mojangs
 // Session-Server, wem der Account gehört: Der Launcher meldet sich mit einer Zufallskennung bei Mojang an ("join"),
-// wir fragen Mojang, wer das war ("hasJoined"), und geben dafür eine eigene ezclient-Sitzung aus.
+// wir fragen Mojang, wer das war ("hasJoined"), und geben dafür eine eigene LOW CLIENT-Sitzung aus.
 
 /** Zufallskennung für Mojangs "join" (gilt 2 Minuten, nur einmal nutzbar). */
 async function createChallenge(env) {
@@ -236,7 +236,7 @@ async function handle(request, env) {
 
   if (method === 'GET' && url.pathname === '/') {
     const { players } = await env.DB.prepare('SELECT COUNT(*) AS players FROM players').first();
-    return json(200, { name: 'ezclient cosmetics', cosmetics: CATALOG.length, players });
+    return json(200, { name: 'LOW CLIENT cosmetics', cosmetics: CATALOG.length, players });
   }
   return json(404, { error: 'Not found' });
 }
