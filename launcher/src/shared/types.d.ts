@@ -38,6 +38,7 @@ export interface Settings {
   perfWidget: boolean;
   /** Launcher-Updates ohne Nachfrage beim Start installieren */
   autoUpdate: boolean;
+  plan?: string;
 }
 
 export interface AccountInfo {

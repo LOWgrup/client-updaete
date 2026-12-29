@@ -168,6 +168,12 @@ public final class CosmeticsManager {
 
 	/** Cape-Textur eines Spielers (null = keins oder noch nicht geladen). */
 	public static @Nullable Identifier cape(UUID uuid) {
+		// Cape aus dem Abo hat Vorrang (nur beim eigenen Spieler, nicht beim Anprobieren)
+		String plan = Modules.PLAN.cape();
+		if (plan != null && isOwn(uuid) && !PREVIEW.containsKey("cape")
+				&& Modules.COSMETICS.enabled() && Modules.COSMETICS.showOwn.on()) {
+			return PlanCapes.get(plan, Modules.PLAN.animated());
+		}
 		String cape = equipped(uuid, "cape");
 		return cape == null ? null : capeTexture(cape);
 	}

@@ -155,5 +155,19 @@
 	"ezclient.skin.remove_hint": "Back to default",
 	"ezclient.skin.saved": "Skin saved",
 	"ezclient.skin.error": "Choose a 64×64 PNG",
-	"ezclient.skin.local": "For now only you can see your skin"
+	"ezclient.skin.local": "For now only you can see your skin",
+	"ezclient.module.lc_plan": "Low Client",
+	"ezclient.module.lc_plan.desc": "Subscription extras",
+	"ezclient.setting.lc_color": "Name colour",
+	"ezclient.setting.lc_cape": "Cape pack",
+	"ezclient.setting.lc_animated": "Animated cape",
+	"ezclient.choice.lc_off": "Off",
+	"ezclient.choice.lc_red": "Red",
+	"ezclient.choice.lc_gold": "Gold",
+	"ezclient.choice.lc_green": "Green",
+	"ezclient.choice.lc_aqua": "Aqua",
+	"ezclient.choice.lc_pink": "Pink",
+	"ezclient.choice.lc_aurora": "Aurora",
+	"ezclient.choice.lc_sunset": "Sunset",
+	"ezclient.choice.lc_night": "Night"
 }

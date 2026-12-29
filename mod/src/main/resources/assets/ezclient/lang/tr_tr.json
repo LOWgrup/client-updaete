@@ -155,5 +155,19 @@
 	"ezclient.skin.remove_hint": "Eski skine dön",
 	"ezclient.skin.saved": "Skin kaydedildi",
 	"ezclient.skin.error": "64×64 bir PNG seç",
-	"ezclient.skin.local": "Skini şimdilik sadece sen görürsün"
+	"ezclient.skin.local": "Skini şimdilik sadece sen görürsün",
+	"ezclient.module.lc_plan": "Low Client",
+	"ezclient.module.lc_plan.desc": "Abonelik özellikleri",
+	"ezclient.setting.lc_color": "İsim rengi",
+	"ezclient.setting.lc_cape": "Pelerin paketi",
+	"ezclient.setting.lc_animated": "Hareketli pelerin",
+	"ezclient.choice.lc_off": "Kapalı",
+	"ezclient.choice.lc_red": "Kırmızı",
+	"ezclient.choice.lc_gold": "Altın",
+	"ezclient.choice.lc_green": "Yeşil",
+	"ezclient.choice.lc_aqua": "Mavi",
+	"ezclient.choice.lc_pink": "Pembe",
+	"ezclient.choice.lc_aurora": "Aurora",
+	"ezclient.choice.lc_sunset": "Gün batımı",
+	"ezclient.choice.lc_night": "Gece"
 }

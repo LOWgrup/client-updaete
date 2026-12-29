@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import eu.ezclient.EzClient;
+import eu.ezclient.module.client.PlanModule;
 import eu.ezclient.module.hud.ArmorModule;
 import eu.ezclient.module.hud.CompassModule;
 import eu.ezclient.module.hud.ItemCounterModule;
@@ -33,6 +34,8 @@ public final class Modules {
 	public static final CosmeticsModule COSMETICS = new CosmeticsModule();
 	public static final CrosshairModule CROSSHAIR = new CrosshairModule();
 	public static final PvpModules.ToggleSprint TOGGLE_SPRINT = new PvpModules.ToggleSprint();
+
+	public static final PlanModule PLAN = new PlanModule();
 
 	/** PauseScreenMixin: open the mod menu without a preselected module (null). */
 	public static final Module CLIENT = null;
@@ -64,6 +67,7 @@ public final class Modules {
 		all.add(CROSSHAIR);
 		all.add(DISCORD);
 		all.add(COSMETICS);
+		if (PlanModule.RANK > 0) all.add(PLAN);
 		ALL = List.copyOf(all);
 	}
 

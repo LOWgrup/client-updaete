@@ -2433,3 +2433,8 @@ input[type='range'] {
 #page-cosmetics .cosmetics-layout[hidden], #page-cosmetics .skin-library[hidden] { display:none !important; }
 #page-cosmetics .skin-library { width:100%; min-height:560px; }
 #page-cosmetics .category-tabs { display:none !important; }
+
+.skin-card .skin-img { width:180px; height:180px; object-fit:contain; image-rendering:auto; }
+.subs-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+.sub-card { display:flex; flex-direction:column; gap:10px; padding:18px; }
+.sub-card ul { flex:1; margin:0; padding-left:18px; }

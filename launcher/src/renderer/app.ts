@@ -19,11 +19,12 @@ import { averageColor, buildCapeTexture, canUseAsTemplate, canvasToPng, hasTrans
 import { Dropdown, type DropdownOption } from './dropdown.js';
 import { LogParser } from './log.js';
 import type { ModelJson } from './mcmodel.js';
-import { BACK_SLOTS, PlayerPreview, renderThumbnail, SLOTS } from './preview3d.js';
+import { BACK_SLOTS, PlayerPreview, renderThumbnail, renderSkin, SLOTS } from './preview3d.js';
 import type { CapeChoice, NameMcCape, DeviceCodeInfo, GameProfile, NewsItem, OfficialCape, OfficialCapesState, ImportWhat, LauncherSource, ProfilesState, ReleaseInfo, SkinEntry, SkinInfo, SkinLookup } from '../shared/types';
 import { DEFAULT_PROFILE_COLOR, PROFILE_COLORS, PROFILE_ICONS } from '../shared/profile-style';
 import { CLIENTS, clientAllows, clientFor, loaderForClient, type ClientId } from '../shared/client-ranges';
 import { COSMETICS_MAINTENANCE } from '../shared/flags';
+import { FREE_UNTIL, PLANS, localPrice, subsText } from './subs.js';
 
 declare global {
   interface Window {
@@ -166,7 +167,7 @@ function showPage(page: string): void {
   if (page === 'mods') void refreshMods();
   if (page === 'cosmetics' && !COSMETICS_MAINTENANCE) void openCosmetics();
   if (page === 'servers') void loadServers();
-  if (page === 'news') void renderNewsPage();
+  if (page === 'subs') renderSubs();
   if (page === 'cosmetics') void renderSkinLibrary();
   if (page === 'profiles') renderProfilesPage();
 }
@@ -194,6 +195,7 @@ languagePicker.change(setLanguage);
 settingsLanguage.change(setLanguage);
 
 function applyI18n(): void {
+  renderSubs();
   document.documentElement.lang = lang;
   document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => (el.textContent = t(el.dataset.i18n as I18nKey)));
   document.querySelectorAll<HTMLInputElement>('[data-i18n-placeholder]').forEach((el) => (el.placeholder = t(el.dataset.i18nPlaceholder as I18nKey)));
@@ -2330,8 +2332,10 @@ function applyPerfWidget(): void {
 }
 
 // ---------- Skins: suchen, speichern, verwenden ----------
-function skinImage(png: string | null, alt: string): HTMLElement {
-  return h('img', { className: 'skin-img', src: png ? `data:image/png;base64,${png}` : '', alt });
+function skinImage(png: string | null, alt: string, slim: boolean): HTMLElement {
+  const img = h('img', { className: 'skin-img', alt });
+  if (png) void renderSkin({ dataUrl: `data:image/png;base64,${png}`, slim }).then((url) => (img.src = url)).catch(() => undefined);
+  return img;
 }
 
 async function renderSkinLibrary(): Promise<void> {
@@ -2367,7 +2371,7 @@ function skinCard(s: SkinEntry): HTMLElement {
   return h(
     'div',
     { className: 'skin-card glass' },
-    skinImage(s.png, s.name),
+    skinImage(s.png, s.name, s.model === 'slim'),
     h('strong', { textContent: s.name }),
     h('span', { className: 'muted', textContent: s.model }),
     h('div', { className: 'skin-actions' }, use, del),
@@ -2397,7 +2401,7 @@ async function searchSkin(): Promise<void> {
       h(
         'div',
         { className: 'skin-card glass' },
-        skinImage(found.png, found.name),
+        skinImage(found.png, found.name, found.model === 'slim'),
         h('strong', { textContent: found.name }),
         h('span', { className: 'muted', textContent: found.model }),
         save,
@@ -2413,3 +2417,35 @@ $('skin-reset').addEventListener('click', () => showSkinOnPreview(null));
 $<HTMLInputElement>('skin-name').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') void searchSkin();
 });
+
+// ---------- Abonelikler ----------
+function renderSubs(): void {
+  const x = subsText(lang);
+  $('nav-subs').textContent = x[0];
+  $('subs-title').textContent = x[0];
+  $('welcome-hint').textContent = x[1];
+  $('welcome-profiles-button').textContent = x[2];
+  const free = Date.now() < FREE_UNTIL;
+  $('subs-free').textContent = free ? x[3] : '';
+  $('subs-grid').replaceChildren(
+    ...PLANS.map((p, i) => {
+      const active = free && settings.plan === p.id;
+      const button = h('button', { type: 'button', className: 'primary-small', textContent: active ? x[6] : free ? x[5] : x[9], disabled: !free });
+      button.addEventListener('click', async () => {
+        settings = await ez.saveSettings({ plan: p.id });
+        renderSubs();
+      });
+      return h('div', { className: 'glass sub-card' },
+        h('h3', { textContent: `${p.name}  ${p.badge}` }),
+        h('strong', { textContent: `${localPrice(p.price)} / ${x[4]}` }),
+        h('ul', {},
+          h('li', { textContent: `${x[7]} (${p.badge})` }),
+          h('li', { textContent: x[8] }),
+          ...x.slice(10, 11 + i).map((b) => h('li', { textContent: b })),
+        ),
+        button,
+      );
+    }),
+  );
+}
+$('discord-join').addEventListener('click', () => void ez.openExternal('https://discord.gg/5MAW4Emfp'));

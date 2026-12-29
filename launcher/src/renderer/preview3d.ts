@@ -253,3 +253,23 @@ export async function renderThumbnail(slot: CosmeticSlot, textureUrl: string, mo
   texture.dispose();
   return url;
 }
+
+/** Renders a whole skin as a 3D figure (data: URL). */
+export async function renderSkin(skin: SkinInfo, size = 256): Promise<string> {
+  const scene = new THREE.Scene();
+  lights(scene);
+  const holder = new THREE.Group();
+  holder.add(buildPlayer(await skinTexture(skin), skin.slim).root);
+  holder.rotation.y = -0.5;
+  scene.add(holder);
+  const box = new THREE.Box3().setFromObject(holder);
+  const center = box.getCenter(new THREE.Vector3());
+  const distance = (box.getSize(new THREE.Vector3()).length() / 2 / Math.sin((28 * Math.PI) / 360)) * 1.02;
+  const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 500);
+  camera.position.set(center.x, center.y + distance * 0.15, center.z - distance);
+  camera.lookAt(center);
+  const renderer = thumbnailRenderer(size);
+  renderer.setClearColor(0x000000, 0);
+  renderer.render(scene, camera);
+  return renderer.domElement.toDataURL('image/png');
+}

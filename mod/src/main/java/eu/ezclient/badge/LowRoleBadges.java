@@ -1,5 +1,6 @@
 package eu.ezclient.badge;
 
+import eu.ezclient.module.Modules;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
@@ -35,7 +36,11 @@ public final class LowRoleBadges {
         String role = role(name);
         if (original == null || (role == null && !own) || original.getString().startsWith(ICON)) return original;
         // Empty parent: the name must not inherit the badge font or colour.
-        return Component.literal("").append(icon(role)).append(" ").append(original);
+        String plan = own ? System.getProperty("lowclient.plan", "") : "";
+        String mark = plan.equals("plus") ? "+" : plan.equals("ultra") ? "++" : plan.equals("ultimate") ? "\u2726" : "";
+        ChatFormatting color = own ? Modules.PLAN.nameColor() : null;
+        Component shown = color == null ? original : Component.literal("").withStyle(color).append(original);
+        return Component.literal("").append(icon(role)).append(mark).append(" ").append(shown);
     }
 
     private static Component icon(String role) {

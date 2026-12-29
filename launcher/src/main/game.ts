@@ -141,7 +141,7 @@ export async function play(profileId: string, win: BrowserWindow, server: string
       account,
       clientId: getAccountsFile().clientId,
       memoryMb: profile.memoryMb ?? settings.memoryMb,
-      systemProperties: { 'ezclient.api': apiUrl(), ...(cosmetics ? { 'ezclient.session': cosmetics } : {}) },
+      systemProperties: { 'ezclient.api': apiUrl(), ...(settings.plan && Date.now() < Date.parse('2027-01-21T00:00:00+03:00') ? { 'lowclient.plan': settings.plan } : {}), ...(cosmetics ? { 'ezclient.session': cosmetics } : {}) },
       joinServer: server,
       jvmArgs: settings.fpsBoost ? FPS_BOOST_JVM : undefined,
       fixedHeap: settings.fpsBoost,

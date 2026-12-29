@@ -155,5 +155,19 @@
 	"ezclient.skin.remove_hint": "Вернуть обычный",
 	"ezclient.skin.saved": "Скин сохранён",
 	"ezclient.skin.error": "Выберите PNG 64×64",
-	"ezclient.skin.local": "Пока скин видите только вы"
+	"ezclient.skin.local": "Пока скин видите только вы",
+	"ezclient.module.lc_plan": "Low Client",
+	"ezclient.module.lc_plan.desc": "Бонусы подписки",
+	"ezclient.setting.lc_color": "Цвет ника",
+	"ezclient.setting.lc_cape": "Набор плащей",
+	"ezclient.setting.lc_animated": "Анимированный плащ",
+	"ezclient.choice.lc_off": "Выкл",
+	"ezclient.choice.lc_red": "Красный",
+	"ezclient.choice.lc_gold": "Золотой",
+	"ezclient.choice.lc_green": "Зелёный",
+	"ezclient.choice.lc_aqua": "Голубой",
+	"ezclient.choice.lc_pink": "Розовый",
+	"ezclient.choice.lc_aurora": "Аврора",
+	"ezclient.choice.lc_sunset": "Закат",
+	"ezclient.choice.lc_night": "Ночь"
 }
