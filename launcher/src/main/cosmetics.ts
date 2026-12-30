@@ -120,7 +120,8 @@ export async function cosmeticsState(): Promise<CosmeticsState> {
   );
   const { customCape = null, ...slots } = players[account.uuid] ?? NOTHING;
   // A locally selected gift cape takes precedence over server/premium cosmetics.
-  if (getSettings().localCape) slots.cape = getSettings().localCape;
+  const localCape = getSettings().localCape;
+  if (localCape) slots.cape = localCape;
   if (customCape) {
     // eigenes Cape erscheint als erstes Cape im Katalog (Name übersetzt die Oberfläche)
     catalog.unshift({
