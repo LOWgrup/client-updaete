@@ -56,7 +56,7 @@ export async function runStartupUpdate(): Promise<boolean> {
       sandbox: true,
     },
   });
-  // Zorunlu güncelleme sırasında pencere kapatılamaz; güncelleme bitince destroy() ile kapanır.
+  // Update window is controlled by its buttons; the app continues if the user chooses Later.
   win.on('close', (event) => event.preventDefault());
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   await win.loadFile(join(__dirname, '..', 'renderer', 'update.html'));
@@ -81,8 +81,11 @@ export async function runStartupUpdate(): Promise<boolean> {
 
   const ask = () =>
     new Promise<'update' | 'notes' | 'later'>((resolve) => {
-      const onAnswer = (_e: unknown, choice: 'update' | 'notes' | 'later') => resolve(choice);
-      ipcMain.on('upd:answer', onAnswer);
+      const onAnswer = (_e: unknown, choice: 'update' | 'notes' | 'later') => {
+        ipcMain.removeListener('upd:answer', onAnswer);
+        resolve(choice);
+      };
+      ipcMain.once('upd:answer', onAnswer);
       win.once('closed', () => resolve('later'));
     });
 
@@ -92,22 +95,24 @@ export async function runStartupUpdate(): Promise<boolean> {
   };
 
   try {
-    // Her açılışta güncelleme kullanıcıya sorulur; güncelleme tamamlanmadan ana launcher açılmaz.
-    send({ title: tr('update.availableTitle'), text: tr('update.availableText', { version }), notes, later: '' });
-    for (;;) {
-      const choice = await ask();
-      if (choice === 'notes') {
-        void shell.openExternal(RELEASES_URL);
-        continue;
+    // A current installer already contains the latest release, so first-time users see no update prompt.
+    // Existing installs can choose to update now or continue with their current version.
+    const auto = getSettings().autoUpdate;
+    if (!auto) {
+      send({ title: tr('update.availableTitle'), text: tr('update.availableText', { version }), notes, later: tr('update.later') });
+      for (;;) {
+        const choice = await ask();
+        if (choice === 'notes') {
+          void shell.openExternal(RELEASES_URL);
+          continue;
+        }
+        if (choice === 'later') {
+          finish();
+          return false;
+        }
+        break;
       }
-      if (choice === 'later') {
-        // Kapatma/erteleme durumunda ana launcher'ı açma; güncelleme bir sonraki açılışta yeniden sorulur.
-        if (!win.isDestroyed()) win.show();
-        continue;
-      }
-      break;
     }
-    const auto = true;
 
     const title = auto ? tr('update.autoTitle') : tr('update.downloading');
     const text = auto ? tr('update.autoText', { version }) : tr('update.availableText', { version });

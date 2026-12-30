@@ -127,6 +127,11 @@ public final class CosmeticsManager {
 		// nur noch Capes (und Skins) – Hüte, Flügel usw. werden nicht mehr angezeigt
 		if (!slot.equals("cape") || !Modules.COSMETICS.enabled()) return null;
 		boolean own = isOwn(uuid);
+		// Bundled LOW CLIENT gift capes are installed into config/ezclient and work without a cosmetics server.
+		if (own && LocalLook.hasCape() && LocalLook.capeId().equals("local")) {
+			if (!Modules.COSMETICS.showOwn.on()) return null;
+			return "local";
+		}
 		if (own && LocalLook.OFFLINE) {
 			if (!Modules.COSMETICS.showOwn.on()) return null;
 			String local = PREVIEW.containsKey(slot) ? PREVIEW.get(slot) : LocalLook.capeId();
@@ -148,6 +153,7 @@ public final class CosmeticsManager {
 
 	/** Eigene, gespeicherte Auswahl (ohne Anprobieren). */
 	public static @Nullable String ownSaved(String slot) {
+		if (slot.equals("cape") && LocalLook.hasCape() && LocalLook.capeId().equals("local")) return "local";
 		if (LocalLook.OFFLINE) {
 			if (slot.equals("customCape")) return LocalLook.hasCape() ? "local" : null;
 			if (slot.equals("cape")) return LocalLook.capeId().isEmpty() ? null : LocalLook.capeId();

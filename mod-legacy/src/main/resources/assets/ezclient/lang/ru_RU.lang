@@ -155,3 +155,13 @@ ezclient.setting.auto_jump=Автопрыжок
 ezclient.setting.own_name=Показывать своё имя
 ezclient.setting.own_badge=Показывать свой значок
 ezclient.setting.badge_gap=Отступ значка
+
+ezclient.setting.fps_minimal_particles=Минимум частиц
+ezclient.setting.fps_entity_distance=Дальность прорисовки сущностей
+ezclient.setting.fps_biome_blend=Сглаживание биомов
+ezclient.module.fps_boost=FPS Boost
+ezclient.module.fps_boost.desc=Настройки производительности LOW CLIENT: облака, тени, частицы и дальность прорисовки.
+ezclient.setting.fps_clouds=Отключить облака
+ezclient.setting.fps_entity_shadows=Показывать тени сущностей
+ezclient.setting.fps_render_distance=Дальность прорисовки
+ezclient.setting.fps_limit=Лимит FPS

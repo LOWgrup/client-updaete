@@ -1572,10 +1572,6 @@ function renderCosmetics(): void {
     });
     el.addEventListener('click', async () => {
       if (slot === 'cape') {
-        if (!state.online && id?.startsWith('low_gift_')) {
-          toast(t('cosmetics.noServer'));
-          return;
-        }
         await applyCape(id ? { kind: 'client', id } : { kind: 'none' }, item ? cosmeticName(item) : t('cosmetics.none'));
         return;
       }
@@ -1880,6 +1876,12 @@ async function initSettings(): Promise<void> {
   fpsBoost.addEventListener('change', async () => {
     settings = await ez.saveSettings({ fpsBoost: fpsBoost.checked });
     toast(t(fpsBoost.checked ? 'settings.fpsBoostOn' : 'settings.fpsBoostOff'));
+  });
+  const fpsPreset = $<HTMLSelectElement>('fps-preset');
+  fpsPreset.value = settings.fpsPreset ?? 'competitive';
+  fpsPreset.addEventListener('change', async () => {
+    settings = await ez.saveSettings({ fpsPreset: fpsPreset.value as Settings['fpsPreset'] });
+    toast(t('settings.fpsPresetSaved'));
   });
   const showPlaytime = $<HTMLInputElement>('show-playtime');
   showPlaytime.checked = settings.showPlaytime;

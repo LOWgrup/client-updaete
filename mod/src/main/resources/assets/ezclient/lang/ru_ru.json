@@ -188,5 +188,8 @@
 	"ezclient.setting.auto_jump": "Автопрыжок",
 	"ezclient.setting.own_name": "Показывать своё имя",
 	"ezclient.setting.own_badge": "Показывать свой значок",
-	"ezclient.setting.badge_gap": "Отступ значка"
+	"ezclient.setting.badge_gap": "Отступ значка",
+	"ezclient.setting.fps_minimal_particles": "Минимум частиц",
+	"ezclient.setting.fps_entity_distance": "Дальность прорисовки сущностей",
+	"ezclient.setting.fps_biome_blend": "Сглаживание биомов"
 }

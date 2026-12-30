@@ -188,5 +188,8 @@
 	"ezclient.setting.auto_jump": "Auto Jump",
 	"ezclient.setting.own_name": "Show Own Name",
 	"ezclient.setting.own_badge": "Show Own Badge",
-	"ezclient.setting.badge_gap": "Badge Gap"
+	"ezclient.setting.badge_gap": "Badge Gap",
+	"ezclient.setting.fps_minimal_particles": "Minimize particles",
+	"ezclient.setting.fps_entity_distance": "Entity render distance",
+	"ezclient.setting.fps_biome_blend": "Biome blend quality"
 }

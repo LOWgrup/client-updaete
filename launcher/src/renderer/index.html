@@ -288,6 +288,15 @@
             <input type="checkbox" id="fps-boost" />
           </div>
           <div class="setting glass">
+            <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-7" /></svg></div>
+            <div class="setting-text"><h3 data-i18n="settings.fpsPreset"></h3><p class="muted" data-i18n="settings.fpsPresetDesc"></p></div>
+            <select id="fps-preset" class="wide">
+              <option value="competitive" data-i18n="settings.fpsPresetCompetitive">Competitive</option>
+              <option value="balanced" data-i18n="settings.fpsPresetBalanced">Balanced</option>
+              <option value="low-end" data-i18n="settings.fpsPresetLowEnd">Low-end</option>
+            </select>
+          </div>
+          <div class="setting glass">
             <div class="setting-icon"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z" /></svg></div>
             <div class="setting-text"><h3 data-i18n="settings.playtime"></h3><p class="muted" data-i18n="settings.playtimeDesc"></p></div>
             <input type="checkbox" id="show-playtime" />

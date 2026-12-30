@@ -177,7 +177,7 @@
 	"ezclient.module.client": "FOV Ayarlama",
 	"ezclient.module.client.desc": "FOV değerini ve diğer Minecraft görüntü ayarlarını düzenle.",
 	"ezclient.setting.fps_clouds": "Bulutları kapat",
-	"ezclient.setting.fps_entity_shadows": "Varlık gölgeleri",
+	"ezclient.setting.fps_entity_shadows": "Varlık gölgelerini göster",
 	"ezclient.setting.fps_render_distance": "Görüş mesafesi",
 	"ezclient.setting.fps_limit": "FPS sınırı",
 	"ezclient.module.fps_boost": "FPS Güçlendirme",
@@ -188,5 +188,8 @@
 	"ezclient.setting.auto_jump": "Otomatik zıplama",
 	"ezclient.setting.own_name": "Kendi adını göster",
 	"ezclient.setting.own_badge": "Kendi rozetini göster",
-	"ezclient.setting.badge_gap": "Rozet aralığı"
+	"ezclient.setting.badge_gap": "Rozet aralığı",
+	"ezclient.setting.fps_minimal_particles": "Parçacıkları en aza indir",
+	"ezclient.setting.fps_entity_distance": "Varlık çizim mesafesi",
+	"ezclient.setting.fps_biome_blend": "Biyom geçiş kalitesi"
 }

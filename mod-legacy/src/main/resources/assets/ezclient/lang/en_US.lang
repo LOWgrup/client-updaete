@@ -155,3 +155,13 @@ ezclient.setting.auto_jump=Auto Jump
 ezclient.setting.own_name=Show Own Name
 ezclient.setting.own_badge=Show Own Badge
 ezclient.setting.badge_gap=Badge Gap
+
+ezclient.setting.fps_minimal_particles=Minimize particles
+ezclient.setting.fps_entity_distance=Entity render distance
+ezclient.setting.fps_biome_blend=Biome blend quality
+ezclient.module.fps_boost=FPS Boost
+ezclient.module.fps_boost.desc=LOW CLIENT performance controls for clouds, shadows, particles and render distance.
+ezclient.setting.fps_clouds=Disable clouds
+ezclient.setting.fps_entity_shadows=Show entity shadows
+ezclient.setting.fps_render_distance=Render distance
+ezclient.setting.fps_limit=FPS limit

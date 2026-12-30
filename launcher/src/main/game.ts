@@ -6,14 +6,14 @@ import { createInterface } from 'node:readline';
 import { LocalizedError, minecraftLang, translate } from '../shared/i18n';
 import type { CosmeticModStatus, GameState, GameVersion, Progress } from '../shared/types';
 import { installVersion } from '../core/install';
-import { applyFpsBoost, ezclientJava, ezclientVersions, instanceDir, openInstance, ownModCurrent, writeDefaultOptions } from '../core/instances';
+import { applyFpsBoost, ezclientJava, ezclientVersions, instanceDir, openInstance, ownModCurrent, restoreFpsBoost, writeDefaultOptions } from '../core/instances';
 import { launchGame } from '../core/launch';
 import { listGameVersions } from '../core/versions';
 import { recordSession, systemSample } from './sessions';
 import type { GameProfile, Loader } from '../shared/types';
 import { presenceLauncher, presencePlaying } from './discord';
 import { launchAccount, selectedAccount } from './accounts';
-import { applyRandomCape, cosmeticsSession } from './cosmetics';
+import { applyRandomCape, cosmeticsSession, syncLocalCape } from './cosmetics';
 import { findProfile } from './profiles';
 import { apiUrl, CLIENT_MODS_DIR, DATA_DIR, getAccountsFile, getSettings } from './store';
 
@@ -128,8 +128,13 @@ export async function play(profileId: string, win: BrowserWindow, server: string
     progress({ stage: 'stage.starting', done: 1, total: 1 });
     const settings = getSettings();
     const gameDir = instanceDir(DATA_DIR, profile.id);
+    await syncLocalCape(gameDir);
     await writeDefaultOptions(gameDir, minecraftLang(settings.language, info.releaseTime));
-    if (settings.fpsBoost) await applyFpsBoost(gameDir).catch((e) => log(`[LOW CLIENT] FPS boost not applied: ${(e as Error).message}`));
+    if (settings.fpsBoost) {
+      await applyFpsBoost(gameDir, settings.fpsPreset).catch((e) => log(`[LOW CLIENT] FPS boost not applied: ${(e as Error).message}`));
+    } else {
+      await restoreFpsBoost(gameDir).catch((e) => log(`[LOW CLIENT] Original video settings could not be restored: ${(e as Error).message}`));
+    }
     // Damit man auch im Spiel Cosmetics anziehen kann – ohne dass die Mod den Minecraft-Token weitergeben muss.
     // Ist der Cosmetics-Server gerade nicht erreichbar, startet das Spiel trotzdem.
     const selected = selectedAccount();

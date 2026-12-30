@@ -14,7 +14,7 @@ public final class FpsBoostModule extends Module {
 	public FpsBoostModule() {
 		super("fps_boost", Category.CLIENT, Items.REDSTONE, true);
 		add(new VanillaToggle("fps_clouds", false,
-			() -> readBooleanOption("cloudStatus", true), value -> writeOption("cloudStatus", value)));
+			() -> !readBooleanOption("cloudStatus", true), value -> writeOption("cloudStatus", !value)));
 		add(new VanillaToggle("fps_entity_shadows", false,
 			() -> readBooleanOption("entityShadows", true), value -> writeOption("entityShadows", value)));
 		add(new VanillaSlider("fps_render_distance", 8, 2, 32, 1,
@@ -23,6 +23,15 @@ public final class FpsBoostModule extends Module {
 		add(new VanillaSlider("fps_limit", 120, 30, 260, 5,
 			v -> Math.round(v) + " FPS", () -> readNumberOption("framerateLimit", 120),
 			value -> writeOption("framerateLimit", Math.round(value))));
+		add(new VanillaToggle("fps_minimal_particles", false,
+			() -> "MINIMAL".equals(readEnumOption("particles", "ALL")),
+			value -> writeEnumOption("particles", value ? "MINIMAL" : "ALL")));
+		add(new VanillaSlider("fps_entity_distance", 0.75f, 0.5f, 1.0f, 0.05f,
+			v -> Math.round(v * 100) + "%", () -> readNumberOption("entityDistanceScaling", 0.75f),
+			value -> writeOption("entityDistanceScaling", value)));
+		add(new VanillaSlider("fps_biome_blend", 0, 0, 7, 1,
+			v -> Math.round(v) + " px", () -> readNumberOption("biomeBlendRadius", 0),
+			value -> writeOption("biomeBlendRadius", Math.round(value))));
 	}
 
 	private static Options options() { return Minecraft.getInstance().options; }
@@ -66,6 +75,58 @@ public final class FpsBoostModule extends Module {
 				if (((Enum<?>) constant).name().equalsIgnoreCase((Boolean) value ? "FAST" : "OFF")) return constant;
 		}
 		if (value instanceof Number && (type == int.class || type == Integer.class)) return ((Number) value).intValue();
+		if (value instanceof Number && (type == float.class || type == Float.class)) return ((Number) value).floatValue();
+		if (value instanceof Number && (type == double.class || type == Double.class)) return ((Number) value).doubleValue();
+		return value;
+	}
+
+	private static String readEnumOption(String name, String fallback) {
+		Object value = optionValue(name);
+		return value instanceof Enum<?> ? ((Enum<?>) value).name() : fallback;
+	}
+
+	private static void writeEnumOption(String name, String wanted) {
+		Object opts = options();
+		try {
+			Object option = opts.getClass().getMethod(name).invoke(opts);
+			Object current = option.getClass().getMethod("get").invoke(option);
+			if (current instanceof Enum<?>) {
+				Class<?> enumType = current.getClass();
+				for (Object constant : enumType.getEnumConstants()) {
+					if (!((Enum<?>) constant).name().equalsIgnoreCase(wanted)) continue;
+					for (Method method : option.getClass().getMethods()) {
+						if (method.getName().equals("set") && method.getParameterCount() == 1
+							&& method.getParameterTypes()[0].isAssignableFrom(enumType)) {
+							method.invoke(option, constant);
+							options().save();
+							return;
+						}
+					}
+				}
+			}
+		} catch (Exception ignored) { }
+		try {
+			Field field = opts.getClass().getField(name);
+			if (field.getType().isEnum()) {
+				for (Object constant : field.getType().getEnumConstants()) {
+					if (((Enum<?>) constant).name().equalsIgnoreCase(wanted)) {
+						field.set(opts, constant);
+						options().save();
+						return;
+					}
+				}
+			}
+		} catch (Exception ignored) {
+			// Particle option is not present in this Minecraft version.
+		}
+	}
+
+	/** OptionInstance erases its generic setter to Object; infer the real type from its current value. */
+	private static Object adaptOptionValue(Object option, Object value) {
+		try {
+			Object current = option.getClass().getMethod("get").invoke(option);
+			if (current != null) return convert(current.getClass(), value);
+		} catch (Exception ignored) { }
 		return value;
 	}
 
@@ -75,7 +136,7 @@ public final class FpsBoostModule extends Module {
 			Object option = opts.getClass().getMethod(name).invoke(opts);
 			for (Method method : option.getClass().getMethods()) {
 				if (method.getName().equals("set") && method.getParameterCount() == 1) {
-					method.invoke(option, convert(method.getParameterTypes()[0], value));
+					method.invoke(option, adaptOptionValue(option, convert(method.getParameterTypes()[0], value)));
 					options().save();
 					return;
 				}

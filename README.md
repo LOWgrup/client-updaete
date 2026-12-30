@@ -15,19 +15,22 @@
 
 ## How to use LOW CLIENT
 
-LOW CLIENT is **self-hosted**: there is no central LOW CLIENT server, no account and no official download.
-You build it yourself and decide who uses it, for example you and your friends.
+LOW CLIENT launcher installers are published through GitHub Releases. The cosmetics backend is optional and can be
+configured separately; without it, the 11 bundled LOW CLIENT gift capes can still be selected and used locally.
+The latest Windows installer is available at [Download LOW CLIENT](https://github.com/LOWgrup/client-updaete/releases/latest/download/LOW-CLIENT-Setup.exe).
 
 | What you want | What to do | Time |
 |---|---|---|
 | **Just try it** (singleplayer, test accounts) | [Quick start](#quick-start-test-on-your-pc) | ~10 min |
 | **Your own LOW CLIENT** with real Minecraft accounts and cosmetics your friends can see | [Tutorial 1](#tutorial-1-set-up-microsoft-login) (Microsoft app), [Tutorial 2](#tutorial-2-run-your-own-cosmetics-server-cloudflare-free) (cosmetics server), [Tutorial 3](#tutorial-3-build-the-installer) (installer) | ~1 h plus waiting for Mojang |
 
-Cosmetics are shared between everyone who uses the **same** cosmetics server. Without a server, the launcher and the
-client mod work normally, just without cosmetics.
+The 11 bundled gift capes are free and do not require a Premium plan. A configured cosmetics server is only needed
+for other LOW CLIENT players to see each other's selected capes. Without a server, local cape selection still works.
 
 **Requirements:** Windows 10 or 11 · [Node.js](https://nodejs.org) 22 or newer (LTS) · internet access.
 Java and Minecraft are downloaded automatically.
+
+**FPS Boost safety:** LOW CLIENT backs up each profile’s original `options.txt` before applying a performance preset and restores it when FPS Boost is disabled.
 
 ---
 
@@ -286,10 +289,10 @@ After changing cosmetics, `backend/news.json` or the server code, run `npm run d
    npm install
    npm run dist
    ```
-   The installer is created in `launcher/release/` (for example `ezclient Setup 0.2.0.exe`).
-4. Give the `.exe` to your players. If your copy of the project is on GitHub, you can publish it there:
-   **Releases → Draft a new release**, create a tag (for example `v0.2.0`), attach the `.exe` and click
-   **Publish release**.
+   The installer is created in `launcher/release/` as `LOW-CLIENT-Setup-<version>.exe`.
+4. The GitHub Actions release workflow builds the installer and publishes both the versioned setup and a stable
+   `LOW-CLIENT-Setup.exe` asset. The stable download URL always points to the latest published release:
+   `https://github.com/LOWgrup/client-updaete/releases/latest/download/LOW-CLIENT-Setup.exe`.
 
 > Windows SmartScreen warns about unsigned programs ("Windows protected your PC" → "More info" → "Run anyway").
 > A code-signing certificate removes that warning.

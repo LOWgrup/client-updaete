@@ -155,3 +155,13 @@ ezclient.setting.auto_jump=Automatisches Springen
 ezclient.setting.own_name=Eigenen Namen anzeigen
 ezclient.setting.own_badge=Eigenes Abzeichen anzeigen
 ezclient.setting.badge_gap=Abstandsgröße des Abzeichens
+
+ezclient.setting.fps_minimal_particles=Partikel minimieren
+ezclient.setting.fps_entity_distance=Objektsichtweite
+ezclient.setting.fps_biome_blend=Biome-Übergangsqualität
+ezclient.module.fps_boost=FPS-Boost
+ezclient.module.fps_boost.desc=LOW-CLIENT-Leistungsoptionen für Wolken, Schatten, Partikel und Sichtweite.
+ezclient.setting.fps_clouds=Wolken deaktivieren
+ezclient.setting.fps_entity_shadows=Objektschatten anzeigen
+ezclient.setting.fps_render_distance=Sichtweite
+ezclient.setting.fps_limit=FPS-Limit

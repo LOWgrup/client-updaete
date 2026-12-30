@@ -51,8 +51,11 @@ jobs:
           $exe = "release/LOW-CLIENT-Setup-$v.exe"
           $blockmap = "$exe.blockmap"
           $latest = "release/latest.yml"
+          # Stable asset name: website download links always resolve to the newest setup.
+          Copy-Item $exe "release/LOW-CLIENT-Setup.exe" -Force
+          $stable = "release/LOW-CLIENT-Setup.exe"
 
-          foreach ($file in @($exe, $blockmap, $latest)) {
+          foreach ($file in @($exe, $blockmap, $latest, $stable)) {
             if (!(Test-Path $file)) {
               throw "Dosya bulunamadi: $file"
             }
@@ -78,6 +81,7 @@ jobs:
 
           gh release create "v$v" `
             $exe `
+            "release/LOW-CLIENT-Setup.exe" `
             "$exe.blockmap" `
             release/latest.yml `
             release/SHA256SUMS.txt `

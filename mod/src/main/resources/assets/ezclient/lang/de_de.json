@@ -188,5 +188,8 @@
 	"ezclient.setting.auto_jump": "Automatisches Springen",
 	"ezclient.setting.own_name": "Eigenen Namen anzeigen",
 	"ezclient.setting.own_badge": "Eigenes Abzeichen anzeigen",
-	"ezclient.setting.badge_gap": "Abstandsgröße des Abzeichens"
+	"ezclient.setting.badge_gap": "Abstandsgröße des Abzeichens",
+	"ezclient.setting.fps_minimal_particles": "Partikel minimieren",
+	"ezclient.setting.fps_entity_distance": "Objektsichtweite",
+	"ezclient.setting.fps_biome_blend": "Biome-Übergangsqualität"
 }

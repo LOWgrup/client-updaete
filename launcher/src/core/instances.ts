@@ -65,40 +65,61 @@ export async function writeDefaultOptions(dir: string, minecraftLang: string): P
   await writeFile(file, `lang:${minecraftLang}\ntutorialStep:none\nonboardAccessibility:false\n`);
 }
 
-/** FPS Boost: schreibt niedrige Grafikwerte in die options.txt. Alle anderen Einstellungen bleiben unverändert. */
-const FPS_BOOST_OPTIONS: Record<string, string> = {
-  graphicsMode: '0',
-  renderDistance: '8',
-  particles: '2',
-  entityShadows: 'false',
-  biomeBlendRadius: '0',
-  mipmapLevels: '0',
-  ao: 'false',
-  enableVsync: 'false',
-  maxFps: '260',
-  simulationDistance: '6',
-  entityDistanceScaling: '0.75',
-  useVbo: 'true',
-  fboEnable: 'true',
-  showAutosaveIndicator: 'false',
-  reducedDebugInfo: 'false',
+/** LOW CLIENT FPS profiles. Only graphics values in this profile's options.txt are changed. */
+const FPS_BOOST_PROFILES: Record<'competitive' | 'balanced' | 'low-end', Record<string, string>> = {
+  competitive: {
+    graphicsMode: '0', fancyGraphics: 'false', clouds: 'false', renderDistance: '6', particles: '2', entityShadows: 'false',
+    biomeBlendRadius: '0', mipmapLevels: '0', ao: 'false', enableVsync: 'false',
+    maxFps: '260', simulationDistance: '5', entityDistanceScaling: '0.5',
+    useVbo: 'true', fboEnable: 'true', showAutosaveIndicator: 'false', reducedDebugInfo: 'false',
+  },
+  balanced: {
+    graphicsMode: '0', fancyGraphics: 'false', clouds: 'false', renderDistance: '10', particles: '1', entityShadows: 'false',
+    biomeBlendRadius: '2', mipmapLevels: '2', ao: 'false', enableVsync: 'false',
+    maxFps: '240', simulationDistance: '8', entityDistanceScaling: '0.75',
+    useVbo: 'true', fboEnable: 'true', showAutosaveIndicator: 'false', reducedDebugInfo: 'false',
+  },
+  'low-end': {
+    graphicsMode: '0', fancyGraphics: 'false', clouds: 'false', renderDistance: '4', particles: '2', entityShadows: 'false',
+    biomeBlendRadius: '0', mipmapLevels: '0', ao: 'false', enableVsync: 'false',
+    maxFps: '180', simulationDistance: '4', entityDistanceScaling: '0.5',
+    useVbo: 'true', fboEnable: 'true', showAutosaveIndicator: 'false', reducedDebugInfo: 'false',
+  },
 };
 
-export async function applyFpsBoost(dir: string): Promise<void> {
+/** FPS Boost: writes the selected LOW CLIENT profile while preserving every unrelated options.txt line. */
+const FPS_BOOST_BACKUP = 'options.lowclient-fps-backup.txt';
+
+export async function applyFpsBoost(dir: string, preset: 'competitive' | 'balanced' | 'low-end' = 'competitive'): Promise<void> {
+  const options = FPS_BOOST_PROFILES[preset] ?? FPS_BOOST_PROFILES.competitive;
   const file = join(dir, 'options.txt');
+  const backup = join(dir, FPS_BOOST_BACKUP);
+  // Keep the player's original graphics settings exactly once. Repeated launches must
+  // never replace the backup with already-optimized values.
+  if (existsSync(file) && !existsSync(backup)) await copyFile(file, backup);
   const lines = existsSync(file) ? (await readFile(file, 'utf8')).split(/\r?\n/).filter((line) => line !== '') : [];
   const done = new Set<string>();
   const out = lines.map((line) => {
     const key = line.split(':')[0];
-    if (!Object.hasOwn(FPS_BOOST_OPTIONS, key)) return line;
+    if (!Object.hasOwn(options, key)) return line;
     done.add(key);
-    return `${key}:${FPS_BOOST_OPTIONS[key]}`;
+    return `${key}:${options[key]}`;
   });
-  for (const [key, value] of Object.entries(FPS_BOOST_OPTIONS)) {
+  for (const [key, value] of Object.entries(options)) {
     if (!done.has(key)) out.push(`${key}:${value}`);
   }
   await mkdir(dir, { recursive: true });
   await writeFile(file, out.join('\n') + '\n');
+}
+
+/** Restore the player's pre-boost options when FPS Boost is disabled. */
+export async function restoreFpsBoost(dir: string): Promise<boolean> {
+  const file = join(dir, 'options.txt');
+  const backup = join(dir, FPS_BOOST_BACKUP);
+  if (!existsSync(backup)) return false;
+  await copyFile(backup, file);
+  await rm(backup, { force: true });
+  return true;
 }
 
 const baseName = (file: string) => file.replace(/\.disabled$/, '');

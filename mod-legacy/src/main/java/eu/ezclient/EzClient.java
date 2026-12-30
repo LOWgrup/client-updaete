@@ -30,11 +30,8 @@ public class EzClient implements ClientModInitializer {
 		.orElse("dev");
 
 	public static final String CATEGORY = "key.category.ezclient.main";
-	/**
-	 * HUD-Editor (rechte Shift-Taste und Knopf im Mods-Menü). Nur ab 1.14.4 (Fabric-Build) gewünscht,
-	 * daher hier aus: Legacy-Versionen (1.8.9–1.13.2) sind spielbar, ohne HUD-Editor.
-	 */
-	public static final boolean HUD_EDITOR = false;
+	/** HUD-Editor und Mod-Menü über rechte Shift-Taste – auch in Legacy-Versionen verfügbar. */
+	public static final boolean HUD_EDITOR = true;
 	public static KeyBinding zoomKey;
 	public static KeyBinding menuKey;
 

@@ -30,8 +30,12 @@ export interface Settings {
   gameHeight: number | null;
   /** Bei jedem Spielstart eine zufällige Pelerin anziehen */
   randomCape: boolean;
+  /** Locally selected bundled LOW CLIENT cape (works without a cosmetics server). */
+  localCape?: string | null;
   /** Beim Spielstart niedrigere Grafikwerte für mehr FPS (nur options.txt des Spielordners) */
   fpsBoost: boolean;
+  /** LOW CLIENT FPS-Profil für die Grafikoptionen des Spielordners. */
+  fpsPreset: 'competitive' | 'balanced' | 'low-end';
   /** Spielzeit im Konto-Fenster anzeigen */
   showPlaytime: boolean;
   /** Performance-Widget auf der Startseite */

@@ -1,5 +1,8 @@
-LOW CLIENT - OTOMATIK GUNCELLEME (GitHub)
+LOW CLIENT - GUNCEL KURULUM DOSYASI
 
-main dalina gonderilen her kod degisikligi GitHub Actions ile yeni surum (0.3.N) derler ve Releases bolumune koyar.
-Launcher acilista ve 30 dakikada bir kontrol eder, kullaniciya sorar.
-Durum: https://github.com/LOWgrup/client-updaete/actions
+Web sitendeki ilk indirme butonunu su adrese yonlendir:
+https://github.com/LOWgrup/client-updaete/releases/latest/download/LOW-CLIENT-Setup.exe
+
+GitHub Actions her basarili yayinlamada surumlu Setup dosyasinin yanina ayni surumun LOW-CLIENT-Setup.exe kopyasini ekler. Bu sabit adres her zaman en son yayinlanan kurulum dosyasini indirir.
+
+Ilk kez kurulan launcher zaten en son Setup surumundeyse acilista ekstra guncelleme istemez. Eski bir Setup dosyasi kullanilirsa launcher yeni surumu kontrol edebilir.

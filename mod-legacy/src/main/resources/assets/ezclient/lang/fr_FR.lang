@@ -155,3 +155,13 @@ ezclient.setting.auto_jump=Saut automatique
 ezclient.setting.own_name=Afficher son nom
 ezclient.setting.own_badge=Afficher son badge
 ezclient.setting.badge_gap=Espacement du badge
+
+ezclient.setting.fps_minimal_particles=Réduire les particules
+ezclient.setting.fps_entity_distance=Distance des entités
+ezclient.setting.fps_biome_blend=Qualité de fusion des biomes
+ezclient.module.fps_boost=FPS Boost
+ezclient.module.fps_boost.desc=Options de performance LOW CLIENT pour les nuages, ombres, particules et la distance.
+ezclient.setting.fps_clouds=Désactiver les nuages
+ezclient.setting.fps_entity_shadows=Afficher les ombres des entités
+ezclient.setting.fps_render_distance=Distance de rendu
+ezclient.setting.fps_limit=Limite FPS

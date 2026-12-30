@@ -1,5 +1,5 @@
 // Verbindung zum ezclient-Cosmetics-Server (siehe Ordner backend/).
-import { readFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { app } from 'electron';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -19,7 +19,7 @@ import type {
 import { fetchJson, HttpError, postJson } from '../core/http';
 import { joinSession } from '../core/microsoft';
 import { selectedAccount, validMinecraftToken } from './accounts';
-import { apiUrl as api, DEV_MODE, getAccountsFile, getSettings, type StoredAccount } from './store';
+import { apiUrl as api, DEV_MODE, getAccountsFile, getSettings, saveSettings, type StoredAccount } from './store';
 
 const t = (key: Parameters<typeof translate>[1]) => translate(getSettings().language, key);
 const NOTHING: Equipment = { cape: null, hat: null, face: null, back: null, wings: null, pet: null };
@@ -89,7 +89,7 @@ async function authHeaders(): Promise<Record<string, string>> {
 }
 
 export async function cosmeticsState(): Promise<CosmeticsState> {
-  if (!api()) return { online: false, catalog: bundledGiftCapes(), equipped: NOTHING, customCape: null, error: t('cosmetics.noServer') };
+  if (!api()) return { online: false, catalog: bundledGiftCapes(), equipped: { ...NOTHING, cape: getSettings().localCape ?? null }, customCape: null, error: null };
   let catalog: Cosmetic[];
   try {
     const list = await fetchJson<CatalogEntry[]>(`${api()}/api/cosmetics`);
@@ -103,16 +103,24 @@ export async function cosmeticsState(): Promise<CosmeticsState> {
       thumbnailUrl: c.thumbnail ? api() + c.thumbnail : null,
     }));
   } catch {
-    return { online: false, catalog: bundledGiftCapes(), equipped: NOTHING, customCape: null, error: t('cosmetics.offline') };
+    // The free LOW CLIENT gift capes are independent from the cosmetics service.
+    // Keep the gallery and the locally selected cape available if the service is down.
+    return { online: false, catalog: bundledGiftCapes(), equipped: { ...NOTHING, cape: getSettings().localCape ?? null }, customCape: null, error: null };
   }
 
   const account = selectedAccount();
-  if (!account) return { online: true, catalog, equipped: NOTHING, customCape: null, error: t('cosmetics.loginRequired') };
+  // Gift capes are always available, including to users without a premium subscription
+  // and even before they sign in to a cosmetics account.
+  const giftCapes = bundledGiftCapes();
+  catalog = [...giftCapes, ...catalog.filter((item) => !giftCapes.some((gift) => gift.id === item.id))];
+  if (!account) return { online: true, catalog, equipped: { ...NOTHING, cape: getSettings().localCape ?? null }, customCape: null, error: null };
 
   const players = await fetchJson<Record<string, PlayerEntry>>(`${api()}/api/players?uuids=${account.uuid}`).catch(
     () => ({}) as Record<string, PlayerEntry>,
   );
   const { customCape = null, ...slots } = players[account.uuid] ?? NOTHING;
+  // A locally selected gift cape takes precedence over server/premium cosmetics.
+  if (getSettings().localCape) slots.cape = getSettings().localCape;
   if (customCape) {
     // eigenes Cape erscheint als erstes Cape im Katalog (Name übersetzt die Oberfläche)
     catalog.unshift({
@@ -172,6 +180,33 @@ function serverMessage(e: HttpError): string {
     return (JSON.parse(e.body) as { error?: string }).error ?? String(e.status);
   } catch {
     return e.body || String(e.status);
+  }
+}
+
+/** Copy the selected bundled cape into the active Minecraft instance for local rendering. */
+export async function syncLocalCape(gameDir: string): Promise<void> {
+  const id = getSettings().localCape;
+  if (id === undefined) return; // preserve a locally uploaded cape unless the launcher explicitly manages this slot
+  const targetDir = join(gameDir, 'config', 'ezclient');
+  const targetCape = join(targetDir, 'cape.png');
+  await mkdir(targetDir, { recursive: true });
+  if (id && GIFT_CAPES.some(([giftId]) => giftId === id)) {
+    await copyFile(join(GIFT_CAPE_DIR, `${id}.png`), targetCape);
+    const props = join(targetDir, 'look.properties');
+    let content = '';
+    try { content = await readFile(props, 'utf8'); } catch { /* first run */ }
+    const lines = content.split(/\r?\n/).filter((line) => line && !line.startsWith('cape='));
+    lines.push('cape=local');
+    await writeFile(props, `${lines.join('\n')}\n`, 'utf8');
+  } else {
+    // Remove only the local cape selection; keep any other local-look properties.
+    const props = join(targetDir, 'look.properties');
+    let content = '';
+    try { content = await readFile(props, 'utf8'); } catch { /* no file yet */ }
+    const lines = content.split(/\r?\n/).filter((line) => line && !line.startsWith('cape='));
+    if (lines.length) await writeFile(props, `${lines.join('\n')}\n`, 'utf8');
+    else await writeFile(props, '', 'utf8');
+    try { await rm(targetCape, { force: true }); } catch { /* ignore */ }
   }
 }
 
@@ -302,6 +337,33 @@ async function setOfficialActive(capeId: string | null): Promise<void> {
  * Eine Minecraft-Pelerin wird als aktive Pelerin des Mojang-Profils gesetzt (dann sehen sie alle Spieler).
  */
 export async function chooseCape(choice: CapeChoice): Promise<CosmeticsState> {
+  // LOW CLIENT gift capes are free local cosmetics. They never require a premium
+  // entitlement, a cosmetics-server address, or an authenticated cosmetics session.
+  if (choice.kind === 'client' && GIFT_CAPES.some(([id]) => id === choice.id)) {
+    // Save locally first: selecting a free gift never depends on Premium, login, or server availability.
+    saveSettings({ localCape: choice.id, randomCape: false });
+    // If a cosmetics server and account are configured, also publish the free selection so other
+    // LOW CLIENT players can see it. A failed sync must never undo the local selection.
+    const account = selectedAccount();
+    if (api() && account && (account.type === 'microsoft' || DEV_MODE)) {
+      try {
+        await send('/api/me', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cape: choice.id }),
+        });
+      } catch (error) {
+        console.warn('[LOW CLIENT] Free cape saved locally; multiplayer sync unavailable:', error);
+      }
+    }
+    return cosmeticsState();
+  }
+  if (choice.kind === 'none' && !api()) {
+    saveSettings({ localCape: null, randomCape: false });
+    return cosmeticsState();
+  }
+  if (choice.kind === 'official') saveSettings({ localCape: null, randomCape: false });
+  if (choice.kind === 'none') saveSettings({ localCape: null, randomCape: false });
   const official = await officialCapesState();
   const active = official.capes.find((c) => c.active);
   const json = { 'Content-Type': 'application/json' };

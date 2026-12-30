@@ -188,5 +188,8 @@
 	"ezclient.setting.auto_jump": "Saut automatique",
 	"ezclient.setting.own_name": "Afficher son nom",
 	"ezclient.setting.own_badge": "Afficher son badge",
-	"ezclient.setting.badge_gap": "Espacement du badge"
+	"ezclient.setting.badge_gap": "Espacement du badge",
+	"ezclient.setting.fps_minimal_particles": "Réduire les particules",
+	"ezclient.setting.fps_entity_distance": "Distance des entités",
+	"ezclient.setting.fps_biome_blend": "Qualité de fusion des biomes"
 }
