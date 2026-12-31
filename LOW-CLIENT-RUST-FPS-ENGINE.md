@@ -23,3 +23,15 @@ Rust is used for native Windows process control, not as a claim of guaranteed FP
 increase. Actual frame-rate gains depend on the PC, Java version, Minecraft
 version, mods, and bottlenecks. The existing Java flags and Minecraft settings
 remain responsible for the other FPS Boost behavior.
+
+## v42 reliability fixes
+
+- The Cargo build now uses the Windows host target so the executable is emitted at
+  `native/low-fps-engine/target/release/low-fps-engine.exe`, matching the path that
+  electron-builder packages. The previous explicit target argument could put the
+  executable in a triple-specific subfolder and make packaging fail.
+- Before changing priority, the native helper verifies that the target executable is
+  `java.exe` or `javaw.exe`; it refuses unrelated process IDs.
+- The launcher starts the helper asynchronously with a five-second timeout, so a
+  slow or missing native helper does not block the launcher's main thread. It falls
+  back to Node's per-process priority API if native tuning fails.

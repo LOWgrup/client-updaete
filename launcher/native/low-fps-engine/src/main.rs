@@ -1,5 +1,5 @@
 //! LOW CLIENT native performance helper.
-//! Applies only a modest process-priority adjustment; it does not alter system-wide settings.
+//! Applies modest tuning only to a verified Java game process; no global settings are changed.
 use std::env;
 
 #[cfg(windows)]
@@ -22,6 +22,7 @@ mod win {
     #[link(name = "kernel32")]
     extern "system" {
         fn OpenProcess(access: u32, inherit: i32, process_id: u32) -> Handle;
+        fn QueryFullProcessImageNameW(process: Handle, flags: u32, exe_name: *mut u16, size: *mut u32) -> i32;
         fn SetPriorityClass(process: Handle, priority_class: u32) -> i32;
         fn SetProcessInformation(process: Handle, info_class: i32, info: *const c_void, size: u32) -> i32;
         fn CloseHandle(handle: Handle) -> i32;
@@ -32,13 +33,29 @@ mod win {
         unsafe {
             let handle = OpenProcess(PROCESS_SET_INFORMATION | PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
             if handle.is_null() { return Err(format!("OpenProcess failed ({})", std::io::Error::last_os_error())); }
-            let ok = SetPriorityClass(handle, ABOVE_NORMAL_PRIORITY_CLASS);
-            if ok == 0 {
+
+            // Guard against accidentally tuning a non-game process if a bad PID is passed.
+            let mut path = [0u16; 32_768];
+            let mut length = path.len() as u32;
+            let queried = QueryFullProcessImageNameW(handle, 0, path.as_mut_ptr(), &mut length);
+            if queried == 0 {
+                let error = std::io::Error::last_os_error();
+                CloseHandle(handle);
+                return Err(format!("Could not verify target process ({error})"));
+            }
+            let image = String::from_utf16_lossy(&path[..length as usize]);
+            let executable = image.rsplit(['\\', '/']).next().unwrap_or("").to_ascii_lowercase();
+            if executable != "java.exe" && executable != "javaw.exe" {
+                CloseHandle(handle);
+                return Err(format!("Refusing to tune non-Java process: {executable}"));
+            }
+
+            if SetPriorityClass(handle, ABOVE_NORMAL_PRIORITY_CLASS) == 0 {
                 let error = std::io::Error::last_os_error();
                 CloseHandle(handle);
                 return Err(format!("SetPriorityClass failed ({error})"));
             }
-            // Disable Windows EcoQoS execution-speed throttling for Minecraft only.
+            // Disable Windows EcoQoS execution-speed throttling for this Java process only.
             // Older Windows versions may not support this information class; priority still applies.
             let power = PowerThrottlingState {
                 version: 1,
@@ -77,5 +94,5 @@ fn main() {
         std::process::exit(3);
     }
     #[cfg(windows)]
-    println!("LOW FPS Engine: ABOVE_NORMAL priority; EcoQoS throttle disabled when supported");
+    println!("LOW FPS Engine: Java process priority set to ABOVE_NORMAL; EcoQoS throttle disabled when supported");
 }

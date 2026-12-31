@@ -151,9 +151,9 @@ export async function play(profileId: string, win: BrowserWindow, server: string
       jvmArgs: settings.fpsBoost ? FPS_BOOST_JVM : undefined,
       fixedHeap: settings.fpsBoost,
     });
-    // LOW FPS Engine (Rust): only raises this Minecraft process to ABOVE_NORMAL.
+    // LOW FPS Engine (Rust): tunes only the newly launched Minecraft process.
     // It never changes global Windows power, registry, or service settings.
-    if (settings.fpsBoost && child.pid) tuneMinecraftProcess(child.pid);
+    if (settings.fpsBoost && child.pid) void tuneMinecraftProcess(child.pid);
   } finally {
     starting = false;
     progress(null);

@@ -1,25 +1,49 @@
-// Rust sidecar for safe, per-game process tuning. The existing Node fallback keeps dev builds usable.
+// Rust sidecar for safe, per-game process tuning. The Node fallback keeps dev builds usable.
 import { existsSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import os from 'node:os';
 import { join } from 'node:path';
 
-export function tuneMinecraftProcess(pid: number): void {
-  if (!Number.isInteger(pid) || pid <= 0) return;
-  const binary = process.resourcesPath
-    ? join(process.resourcesPath, 'low-fps-engine.exe')
-    : join(__dirname, '..', '..', 'native', 'low-fps-engine', 'target', 'release', 'low-fps-engine.exe');
-
-  if (process.platform === 'win32' && existsSync(binary)) {
-    const result = spawnSync(binary, ['tune', String(pid)], { windowsHide: true, encoding: 'utf8', timeout: 5000 });
-    if (result.status === 0) return;
-    console.warn('[LOW FPS Rust Engine]', result.stderr?.trim() || result.error?.message || `exit ${result.status}`);
-  }
-
-  // Safe fallback for development or when the optional native helper is unavailable.
+function fallbackPriority(pid: number): void {
   try {
     os.setPriority(pid, os.constants.priority.PRIORITY_ABOVE_NORMAL);
   } catch (error) {
     console.warn('[LOW FPS] Process priority could not be changed:', error);
   }
+}
+
+export async function tuneMinecraftProcess(pid: number): Promise<void> {
+  if (!Number.isInteger(pid) || pid <= 0) return;
+  const binary = process.resourcesPath
+    ? join(process.resourcesPath, 'low-fps-engine.exe')
+    : join(__dirname, '..', '..', 'native', 'low-fps-engine', 'target', 'release', 'low-fps-engine.exe');
+
+  if (process.platform !== 'win32' || !existsSync(binary)) {
+    fallbackPriority(pid);
+    return;
+  }
+
+  await new Promise<void>((resolve) => {
+    let settled = false;
+    let stderr = '';
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    const finish = (success: boolean, reason?: string) => {
+      if (settled) return;
+      settled = true;
+      if (timeout) clearTimeout(timeout);
+      if (!success) {
+        console.warn('[LOW FPS Rust Engine]', reason || 'Native tuning failed; using Node fallback.');
+        fallbackPriority(pid);
+      }
+      resolve();
+    };
+    const helper = spawn(binary, ['tune', String(pid)], { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });
+    helper.stderr?.on('data', (chunk: Buffer) => { stderr += chunk.toString().slice(0, 2000); });
+    helper.once('error', (error) => finish(false, error.message));
+    helper.once('close', (code) => finish(code === 0, stderr.trim() || `exit ${code}`));
+    timeout = setTimeout(() => {
+      helper.kill();
+      finish(false, 'helper timed out after 5 seconds');
+    }, 5000);
+  });
 }
