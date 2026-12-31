@@ -23,6 +23,14 @@ public final class FpsBoostModule extends Module {
 		add(new VanillaSlider("fps_limit", 120, 30, 260, 5,
 			v -> Math.round(v) + " FPS", () -> readNumberOption("framerateLimit", 120),
 			value -> writeOption("framerateLimit", Math.round(value))));
+		add(new VanillaToggle("fps_competitive_profile", false,
+			FpsBoostModule::isCompetitiveProfile,
+			FpsBoostModule::applyCompetitiveProfile));
+		add(new VanillaToggle("fps_disable_vsync", true,
+			() -> !readBooleanOption("enableVsync", false), value -> writeOption("enableVsync", !value)));
+		add(new VanillaSlider("fps_simulation_distance", 6, 2, 12, 1,
+			v -> Math.round(v) + " chunks", () -> readNumberOption("simulationDistance", 6),
+			value -> writeOption("simulationDistance", Math.round(value))));
 		add(new VanillaToggle("fps_minimal_particles", false,
 			() -> "MINIMAL".equals(readEnumOption("particles", "ALL")),
 			value -> writeEnumOption("particles", value ? "MINIMAL" : "ALL")));
@@ -39,6 +47,40 @@ public final class FpsBoostModule extends Module {
 	private static void saveOptions() {
 		try { Ez.mc().options.getClass().getMethod("save").invoke(Ez.mc().options); }
 		catch (Exception ignored) { }
+	}
+
+
+	/**
+	 * Applies a conservative PvP profile using Minecraft's own options.
+	 * This avoids invasive renderer hooks and works across preprocessed source sets.
+	 */
+	private static boolean isCompetitiveProfile() {
+		return !readBooleanOption("cloudStatus", true)
+			&& !readBooleanOption("entityShadows", true)
+			&& !readBooleanOption("enableVsync", true)
+			&& "MINIMAL".equals(readEnumOption("particles", "ALL"))
+			&& readNumberOption("simulationDistance", 6) <= 6
+			&& readNumberOption("biomeBlendRadius", 0) <= 1;
+	}
+
+	private static void applyCompetitiveProfile(boolean enabled) {
+		if (enabled) {
+			writeOption("cloudStatus", false);
+			writeOption("entityShadows", false);
+			writeOption("enableVsync", false);
+			writeEnumOption("particles", "MINIMAL");
+			writeOption("simulationDistance", 4);
+			writeOption("biomeBlendRadius", 0);
+			writeOption("entityDistanceScaling", 0.5f);
+		} else {
+			writeOption("cloudStatus", true);
+			writeOption("entityShadows", true);
+			writeOption("enableVsync", true);
+			writeEnumOption("particles", "ALL");
+			writeOption("simulationDistance", 6);
+			writeOption("biomeBlendRadius", 0);
+			writeOption("entityDistanceScaling", 1.0f);
+		}
 	}
 
 	private static Object optionValue(String name) {
