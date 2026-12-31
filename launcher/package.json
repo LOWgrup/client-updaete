@@ -11,7 +11,9 @@
     "build": "tsc -p tsconfig.main.json && tsc -p tsconfig.renderer.json && node scripts/build-renderer.mjs",
     "start": "npm run build && node scripts/start.mjs",
     "dist": "tsc -p tsconfig.main.json && tsc -p tsconfig.renderer.json && node scripts/build-renderer.mjs --minify && electron-builder --win",
-    "thumbnails": "npm run build && node scripts/start.mjs scripts/thumbnails.cjs"
+    "thumbnails": "npm run build && node scripts/start.mjs scripts/thumbnails.cjs",
+    "build:rust": "node scripts/build-rust.mjs",
+    "pre-dist": "npm run build:rust"
   },
   "dependencies": {
     "adm-zip": "^0.6.1",
@@ -45,6 +47,10 @@
       {
         "from": "assets/capes",
         "to": "cape-assets"
+      },
+      {
+        "from": "native/low-fps-engine/target/release/low-fps-engine.exe",
+        "to": "low-fps-engine.exe"
       }
     ],
     "icon": "assets/icon.ico",
@@ -53,7 +59,9 @@
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ]
     },

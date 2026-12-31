@@ -1,7 +1,6 @@
 // "Spielen"-Knopf: installieren, ezclient-Mods aktualisieren, Minecraft starten und überwachen.
 import { app, dialog, type BrowserWindow } from 'electron';
 import type { ChildProcess } from 'node:child_process';
-import os from 'node:os';
 import { createInterface } from 'node:readline';
 import { LocalizedError, minecraftLang, translate } from '../shared/i18n';
 import type { CosmeticModStatus, GameState, GameVersion, Progress } from '../shared/types';
@@ -15,6 +14,7 @@ import { presenceLauncher, presencePlaying } from './discord';
 import { launchAccount, selectedAccount } from './accounts';
 import { applyRandomCape, cosmeticsSession, syncLocalCape } from './cosmetics';
 import { findProfile } from './profiles';
+import { tuneMinecraftProcess } from './fpsEngine';
 import { apiUrl, CLIENT_MODS_DIR, DATA_DIR, getAccountsFile, getSettings } from './store';
 
 /** Wie lange der Launcher nach dem Start von Minecraft sichtbar bleibt, bevor er sich schließt (Modus „hide“). */
@@ -151,14 +151,9 @@ export async function play(profileId: string, win: BrowserWindow, server: string
       jvmArgs: settings.fpsBoost ? FPS_BOOST_JVM : undefined,
       fixedHeap: settings.fpsBoost,
     });
-    // FPS Boost: das Spiel bekommt etwas mehr CPU-Vorrang als andere Programme
-    if (settings.fpsBoost && child.pid) {
-      try {
-        os.setPriority(child.pid, os.constants.priority.PRIORITY_ABOVE_NORMAL);
-      } catch {
-        // ohne Rechte egal
-      }
-    }
+    // LOW FPS Engine (Rust): only raises this Minecraft process to ABOVE_NORMAL.
+    // It never changes global Windows power, registry, or service settings.
+    if (settings.fpsBoost && child.pid) tuneMinecraftProcess(child.pid);
   } finally {
     starting = false;
     progress(null);

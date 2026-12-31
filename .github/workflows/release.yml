@@ -23,6 +23,11 @@ jobs:
         with:
           node-version: 24
 
+      - name: Rust araclarini kur
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
       - name: Surum numarasini ayarla
         shell: pwsh
         working-directory: launcher
@@ -41,6 +46,7 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           if ($LASTEXITCODE -ne 0) { exit 1 }
+          $env:LOW_FPS_ENGINE_REQUIRED = '1'
           npm run dist -- --publish never
 
       - name: Setup ve dosyalari kontrol et

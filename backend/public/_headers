@@ -1,0 +1,9 @@
+/*
+  Access-Control-Allow-Origin: *
+  X-Content-Type-Options: nosniff
+/textures/*
+  Cache-Control: public, max-age=3600
+/thumbnails/*
+  Cache-Control: public, max-age=3600
+/models/*
+  Cache-Control: public, max-age=600
