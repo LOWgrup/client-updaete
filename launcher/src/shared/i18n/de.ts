@@ -270,6 +270,8 @@ const de: Dictionary = {
   'import.none': 'Kein anderer Launcher gefunden. Wähle stattdessen einen Ordner.',
   'import.pick': 'Ordner wählen…',
   'import.what': 'Was übernehmen',
+  'import.configs': 'Mod-Konfigurationen',
+  'import.screenshots': 'Screenshots',
   'import.warn': 'Es werden nur Fabric-Mods kopiert (Forge-Mods werden übersprungen). Vorhandene Dateien werden nie überschrieben; options.txt und servers.dat werden als .bak gesichert.',
   'import.run': 'Übernehmen',
   'import.running': 'Wird übernommen…',

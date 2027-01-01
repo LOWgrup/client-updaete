@@ -270,6 +270,8 @@ const fr: Dictionary = {
   'import.none': 'Aucun autre launcher trouvé. Choisis plutôt un dossier.',
   'import.pick': 'Choisir un dossier…',
   'import.what': 'Que faut-il importer',
+  'import.configs': 'Configurations des mods',
+  'import.screenshots': 'Captures d’écran',
   'import.warn': 'Seuls les mods Fabric sont copiés (les mods Forge sont ignorés). Les fichiers existants ne sont jamais écrasés ; options.txt et servers.dat sont sauvegardés en .bak.',
   'import.run': 'Importer',
   'import.running': 'Importation…',

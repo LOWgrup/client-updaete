@@ -270,6 +270,8 @@ const ru: Dictionary = {
   'import.none': 'Другие лаунчеры не найдены. Выберите папку.',
   'import.pick': 'Выбрать папку…',
   'import.what': 'Что импортировать',
+  'import.configs': 'Настройки модов',
+  'import.screenshots': 'Скриншоты',
   'import.warn': 'Копируются только моды Fabric (моды Forge пропускаются). Существующие файлы не перезаписываются; options.txt и servers.dat сохраняются как .bak.',
   'import.run': 'Импортировать',
   'import.running': 'Импорт…',
