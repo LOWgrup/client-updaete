@@ -140,7 +140,7 @@ public class EzClient implements ClientModInitializer {
 		Modules.TOGGLE_SPRINT.apply(mc);
 		CombatTracker.tick(mc);
 		// Optional real FPS sampling; inactive unless lowclient.benchmark.file is supplied.
-		FpsBenchmark.tick(mc.getFps());
+		FpsBenchmark.tick(Mc.fps());
 	}
 
 	//#if MC >= 1.21
