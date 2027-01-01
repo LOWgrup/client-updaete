@@ -23,27 +23,17 @@ const LAUNCHER_CLOSE_DELAY_MS = 3000;
 let versionsCache: GameVersion[] | null = null;
 let child: ChildProcess | null = null;
 /**
- * FPS Boost (launcherseitig): G1-GC mit kurzen Pausen, weniger Ruckler durch Speicher-Aufräumen.
- * Nur Flags, die in Java 8 bis 21 gleich funktionieren.
+ * LOW CLIENT JVM stability profile.
+ * Keep the collector configuration conservative across the Java 8-21 runtimes
+ * used by supported Minecraft versions. Avoid forcing G1 region/tenuring values:
+ * those settings can increase collection work on small heaps and older CPUs.
+ * These flags target GC-related frame-time spikes, not GPU/render throughput.
  */
 const FPS_BOOST_JVM = [
-  '-XX:+UnlockExperimentalVMOptions',
   '-XX:+UseG1GC',
   '-XX:+ParallelRefProcEnabled',
-  '-XX:MaxGCPauseMillis=50',
+  '-XX:MaxGCPauseMillis=100',
   '-XX:+DisableExplicitGC',
-  '-XX:+PerfDisableSharedMem',
-  '-XX:G1NewSizePercent=30',
-  '-XX:G1MaxNewSizePercent=40',
-  '-XX:G1HeapRegionSize=8M',
-  '-XX:G1ReservePercent=20',
-  '-XX:G1HeapWastePercent=5',
-  '-XX:G1MixedGCCountTarget=4',
-  '-XX:InitiatingHeapOccupancyPercent=15',
-  '-XX:G1MixedGCLiveThresholdPercent=90',
-  '-XX:G1RSetUpdatingPauseTimePercent=5',
-  '-XX:SurvivorRatio=32',
-  '-XX:MaxTenuringThreshold=1',
   '-Dfile.encoding=UTF-8',
 ];
 
@@ -146,7 +136,7 @@ export async function play(profileId: string, win: BrowserWindow, server: string
       account,
       clientId: getAccountsFile().clientId,
       memoryMb: profile.memoryMb ?? settings.memoryMb,
-      systemProperties: { 'ezclient.api': apiUrl(), ...(settings.plan && Date.now() < Date.parse('2027-01-21T00:00:00+03:00') ? { 'lowclient.plan': settings.plan } : {}), ...(cosmetics ? { 'ezclient.session': cosmetics } : {}) },
+      systemProperties: { 'ezclient.api': apiUrl(), ...(process.env.LOWCLIENT_BENCHMARK_FILE ? { 'lowclient.benchmark.file': process.env.LOWCLIENT_BENCHMARK_FILE, 'lowclient.benchmark.durationMs': process.env.LOWCLIENT_BENCHMARK_DURATION_MS || '60000' } : {}), ...(settings.plan && Date.now() < Date.parse('2027-01-21T00:00:00+03:00') ? { 'lowclient.plan': settings.plan } : {}), ...(cosmetics ? { 'ezclient.session': cosmetics } : {}) },
       joinServer: server,
       jvmArgs: settings.fpsBoost ? FPS_BOOST_JVM : undefined,
       fixedHeap: settings.fpsBoost,
