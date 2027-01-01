@@ -2442,16 +2442,16 @@ $<HTMLInputElement>('skin-name').addEventListener('keydown', (e) => {
 // ---------- Abonelikler ----------
 function renderSubs(): void {
   const x = subsText(lang);
-  $('nav-subs').textContent = x[0];
-  $('subs-title').textContent = x[0];
-  $('welcome-hint').textContent = x[1];
-  $('welcome-profiles-button').textContent = x[2];
+  $('nav-subs').textContent = x.nav;
+  $('subs-title').textContent = x.nav;
+  $('welcome-hint').textContent = x.hint;
+  $('welcome-profiles-button').textContent = x.profiles;
   const free = Date.now() < FREE_UNTIL;
-  $('subs-free').textContent = free ? x[3] : '';
+  $('subs-free').textContent = free ? x.free : '';
   $('subs-grid').replaceChildren(
-    ...PLANS.map((p, i) => {
+    ...PLANS.map((p) => {
       const active = free && settings.plan === p.id;
-      const button = h('button', { type: 'button', className: 'primary-small', textContent: active ? x[6] : free ? x[5] : x[9], disabled: !free });
+      const button = h('button', { type: 'button', className: 'primary-small', textContent: active ? x.active : free ? x.choose : x.soon, disabled: !free });
       button.addEventListener('click', async () => {
         settings = await ez.saveSettings({ plan: p.id });
         renderSubs();
@@ -2462,14 +2462,13 @@ function renderSubs(): void {
         alt: p.name,
         loading: 'lazy',
       });
+      const benefits = x.benefits[p.id] ?? [];
       return h('div', { className: `glass sub-card sub-card-${p.id}` },
         artwork,
         h('h3', { textContent: `${p.name}  ${p.badge}` }),
-        h('strong', { textContent: `${localPrice(p.price)} / ${x[4]}` }),
-        h('ul', {},
-          h('li', { textContent: `${x[7]} (${p.badge})` }),
-          h('li', { textContent: x[8] }),
-          ...x.slice(10, 11 + i).map((b) => h('li', { textContent: b })),
+        h('strong', { textContent: `${localPrice(p.price)} / ${x.month}` }),
+        h('ul', { className: 'sub-benefits' },
+          ...benefits.map((benefit) => h('li', { textContent: benefit })),
         ),
         button,
       );
