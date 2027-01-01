@@ -1906,12 +1906,14 @@ async function initSettings(): Promise<void> {
 let importSource: LauncherSource | null = null;
 
 const IMPORT_PARTS: { key: ImportWhat; label: I18nKey; count: (s: LauncherSource) => number }[] = [
+  { key: 'saves', label: 'import.saves', count: (s) => s.saves },
+  { key: 'mods', label: 'import.mods', count: (s) => s.mods },
+  { key: 'configs', label: 'import.configs', count: (s) => s.configs },
   { key: 'options', label: 'import.options', count: (s) => (s.options ? 1 : 0) },
   { key: 'servers', label: 'import.servers', count: (s) => (s.servers ? 1 : 0) },
-  { key: 'mods', label: 'import.mods', count: (s) => s.mods },
   { key: 'resourcepacks', label: 'import.resourcepacks', count: (s) => s.resourcepacks },
   { key: 'shaders', label: 'import.shaders', count: (s) => s.shaders },
-  { key: 'saves', label: 'import.saves', count: (s) => s.saves },
+  { key: 'screenshots', label: 'import.screenshots', count: (s) => s.screenshots },
 ];
 
 function selectImportSource(src: LauncherSource): void {
@@ -1943,7 +1945,7 @@ function renderImportSources(list: LauncherSource[]): void {
         'button',
         { type: 'button', className: 'import-source' },
         h('strong', { textContent: src.name }),
-        h('span', { className: 'muted', textContent: `${src.mods} mod · ${src.resourcepacks} pack · ${src.saves} ${t('import.saves').toLowerCase()}` }),
+        h('span', { className: 'muted', textContent: `${src.mods} mod · ${src.resourcepacks} pack · ${src.saves} dünya · ${src.configs} config · ${src.screenshots} ekran görüntüsü` }),
       );
       btn.dataset.dir = src.dir;
       btn.addEventListener('click', () => selectImportSource(src));
@@ -1955,7 +1957,15 @@ function renderImportSources(list: LauncherSource[]): void {
 async function openImport(): Promise<void> {
   const profile = activeProfile();
   if (!profile) return toast(t('pc.noProfile'));
-  $('import-target').textContent = t('import.target', { name: profile.name, version: profile.versionId });
+  const targetPicker = $<HTMLSelectElement>('import-target-profile');
+  targetPicker.replaceChildren(...profilesCache.profiles.map((p) => {
+    const option = document.createElement('option');
+    option.value = p.id;
+    option.textContent = `${p.name} · ${p.versionId}`;
+    option.selected = p.id === profile.id;
+    return option;
+  }));
+  $('import-target').textContent = 'Seçilen LOW CLIENT profiline aktarılacak.';
   importSource = null;
   $('import-what').hidden = true;
   $('import-result').textContent = '';
@@ -1988,7 +1998,7 @@ $('import-pick').addEventListener('click', async () => {
   }
 });
 $('import-run').addEventListener('click', async () => {
-  const profile = activeProfile();
+  const profile = profilesCache.profiles.find(p => p.id === $<HTMLSelectElement>('import-target-profile').value);
   if (!profile || !importSource) return;
   const what = [...document.querySelectorAll<HTMLInputElement>('#import-checks input:checked')].map((el) => el.dataset.what as ImportWhat);
   if (!what.length) return toast(t('import.nothingSelected'));
@@ -2004,6 +2014,9 @@ $('import-run').addEventListener('click', async () => {
     if (r.resourcepacks) parts.push(`${t('import.resourcepacks')} ${r.resourcepacks}`);
     if (r.shaders) parts.push(`${t('import.shaders')} ${r.shaders}`);
     if (r.saves) parts.push(`${t('import.saves')} ${r.saves}`);
+    if (r.configs) parts.push(`${t('import.configs')} ${r.configs}`);
+    if (r.screenshots) parts.push(`${t('import.screenshots')} ${r.screenshots}`);
+    if (r.conflicts.length) parts.push(`Çakışma: ${r.conflicts.length} dosya atlandı (mevcut veriler korundu).`);
     let text = parts.length ? t('import.done', { items: parts.join(', ') }) : t('import.nothingNew');
     if (r.modsSkipped) text += ` ${t('import.skipped', { count: r.modsSkipped })}`;
     $('import-result').textContent = text;

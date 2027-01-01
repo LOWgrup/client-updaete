@@ -422,7 +422,7 @@ export interface FpsBenchmarkResult {
 
 export type PcTier = 'low' | 'medium' | 'high';
 
-export type ImportWhat = 'options' | 'servers' | 'mods' | 'resourcepacks' | 'shaders' | 'saves';
+export type ImportWhat = 'saves' | 'mods' | 'configs' | 'options' | 'servers' | 'resourcepacks' | 'shaders' | 'screenshots';
 
 /** Ein gefundener Spielordner eines anderen Launchers, mit dem, was sich übernehmen lässt. */
 export interface LauncherSource {
@@ -435,6 +435,8 @@ export interface LauncherSource {
   resourcepacks: number;
   shaders: number;
   saves: number;
+  configs: number;
+  screenshots: number;
 }
 
 export interface ImportResult {
@@ -445,6 +447,9 @@ export interface ImportResult {
   resourcepacks: number;
   shaders: number;
   saves: number;
+  configs: number;
+  screenshots: number;
+  conflicts: string[];
 }
 
 export interface PcScan {
