@@ -72,7 +72,7 @@ public final class Modules {
 		all.add(CROSSHAIR);
 		all.add(DISCORD);
 		all.add(COSMETICS);
-		if (PlanModule.RANK > 0) all.add(PLAN);
+		if (PlanModule.RANK > 0 || !System.getProperty("lowclient.perks", "").isEmpty()) all.add(PLAN);
 		ALL = List.copyOf(all);
 	}
 

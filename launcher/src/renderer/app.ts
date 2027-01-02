@@ -25,6 +25,7 @@ import { DEFAULT_PROFILE_COLOR, PROFILE_COLORS, PROFILE_ICONS } from '../shared/
 import { CLIENTS, clientAllows, clientFor, loaderForClient, type ClientId } from '../shared/client-ranges';
 import { COSMETICS_MAINTENANCE } from '../shared/flags';
 import { FREE_UNTIL, PLANS, localPrice, subsText } from './subs.js';
+import { PLAN_DISCOUNT, PLAN_PERKS, SHOP_ITEMS } from '../shared/shop.js';
 
 declare global {
   interface Window {
@@ -2448,6 +2449,7 @@ function renderSubs(): void {
   $('welcome-profiles-button').textContent = x.profiles;
   const free = Date.now() < FREE_UNTIL;
   $('subs-free').textContent = free ? x.free : '';
+  renderShopItems(free);
   $('subs-grid').replaceChildren(
     ...PLANS.map((p) => {
       const active = free && settings.plan === p.id;
@@ -2475,4 +2477,31 @@ function renderSubs(): void {
     }),
   );
 }
+function renderShopItems(free: boolean): void {
+  const tr = lang === 'tr';
+  const owned = settings.owned ?? [];
+  const plan = free ? settings.plan ?? '' : '';
+  const off = PLAN_DISCOUNT[plan] ?? 0;
+  $('shop-title').textContent = tr ? 'Tek tek al' : 'Buy individually';
+  $('shop-note').textContent = off ? (tr ? `Paket indirimin: %${off}` : `Your plan discount: ${off}%`) : '';
+  $('shop-grid').replaceChildren(
+    ...SHOP_ITEMS.map((item) => {
+      const inPlan = (PLAN_PERKS[plan] ?? []).includes(item.id);
+      const has = inPlan || owned.includes(item.id);
+      const label = has
+        ? inPlan ? (tr ? 'Pakette var' : 'In your plan') : tr ? 'Sende var' : 'Owned'
+        : free ? (tr ? 'Ücretsiz al' : 'Get free') : tr ? 'Ödeme henüz bağlı değil' : 'Payments not available yet';
+      const button = h('button', { type: 'button', className: 'primary-small', textContent: label, disabled: has || !free });
+      button.addEventListener('click', async () => {
+        settings = await ez.saveSettings({ owned: [...owned, item.id] });
+        renderSubs();
+      });
+      const art = h('div', { className: item.id.startsWith('lc_') ? 'shop-cape' : 'shop-icon', textContent: item.id === 'color' ? 'Aa' : item.id === 'anim' ? '✨' : '' });
+      if (item.id.startsWith('lc_')) art.style.backgroundImage = `url(assets/subscriptions/${item.id}.png)`;
+      const price = localPrice(item.price.map((p) => Math.round(p * (100 - off)) / 100));
+      return h('div', { className: 'glass shop-card' }, art, h('strong', { textContent: tr ? item.tr : item.en }), h('span', { className: 'muted', textContent: price }), button);
+    }),
+  );
+}
+
 $('discord-join').addEventListener('click', () => void ez.openExternal('https://discord.gg/5MAW4Emfp'));

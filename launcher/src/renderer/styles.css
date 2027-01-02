@@ -2447,3 +2447,9 @@ input[type='range'] {
 .sub-card .sub-benefits li::marker { color:#d5a638; }
 .sub-card .primary-small { align-self:stretch; margin-top:4px; }
 
+
+.shop-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+.shop-card { display:flex; flex-direction:column; align-items:center; gap:8px; padding:14px; text-align:center; }
+.shop-card .primary-small { align-self:stretch; margin-top:auto; }
+.shop-cape { width:60px; height:96px; background-size:384px 192px; background-position:-6px -6px; image-rendering:pixelated; }
+.shop-icon { display:grid; place-items:center; width:60px; height:96px; font-size:28px; }

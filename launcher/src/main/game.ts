@@ -1,4 +1,5 @@
 // "Spielen"-Knopf: installieren, ezclient-Mods aktualisieren, Minecraft starten und überwachen.
+import { perksOf } from '../shared/shop';
 import { app, dialog, type BrowserWindow } from 'electron';
 import type { ChildProcess } from 'node:child_process';
 import { createInterface } from 'node:readline';
@@ -136,7 +137,7 @@ export async function play(profileId: string, win: BrowserWindow, server: string
       account,
       clientId: getAccountsFile().clientId,
       memoryMb: profile.memoryMb ?? settings.memoryMb,
-      systemProperties: { 'ezclient.api': apiUrl(), ...(process.env.LOWCLIENT_BENCHMARK_FILE ? { 'lowclient.benchmark.file': process.env.LOWCLIENT_BENCHMARK_FILE, 'lowclient.benchmark.durationMs': process.env.LOWCLIENT_BENCHMARK_DURATION_MS || '60000' } : {}), ...(settings.plan && Date.now() < Date.parse('2027-01-21T00:00:00+03:00') ? { 'lowclient.plan': settings.plan } : {}), ...(cosmetics ? { 'ezclient.session': cosmetics } : {}) },
+      systemProperties: { 'ezclient.api': apiUrl(), ...(process.env.LOWCLIENT_BENCHMARK_FILE ? { 'lowclient.benchmark.file': process.env.LOWCLIENT_BENCHMARK_FILE, 'lowclient.benchmark.durationMs': process.env.LOWCLIENT_BENCHMARK_DURATION_MS || '60000' } : {}), ...(Date.now() < Date.parse('2027-01-21T00:00:00+03:00') ? { 'lowclient.plan': settings.plan ?? '', 'lowclient.perks': perksOf(settings.plan, settings.owned).join(',') } : {}), ...(cosmetics ? { 'ezclient.session': cosmetics } : {}) },
       joinServer: server,
       jvmArgs: settings.fpsBoost ? FPS_BOOST_JVM : undefined,
       fixedHeap: settings.fpsBoost,

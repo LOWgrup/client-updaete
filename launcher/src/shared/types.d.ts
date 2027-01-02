@@ -43,6 +43,8 @@ export interface Settings {
   /** Launcher-Updates ohne Nachfrage beim Start installieren */
   autoUpdate: boolean;
   plan?: string;
+  /** Mağazadan tek tek alınanlar */
+  owned?: string[];
 }
 
 export interface AccountInfo {
