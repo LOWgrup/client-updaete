@@ -5,6 +5,7 @@ import eu.ezclient.module.setting.BoolSetting;
 import eu.ezclient.module.setting.ChoiceSetting;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import net.minecraft.ChatFormatting;
 import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
@@ -47,6 +48,15 @@ public final class PlanModule extends Module {
 		return !enabled() || emote.is("lc_off") ? null : emote.get();
 	}
 
+	/** Emote seçimleri artık ayarlarda değil, B tuşuyla açılan hızlı menüde yapılır. */
+	public List<String> emoteChoices() {
+		return owned("emote_").stream().filter(id -> !id.equals("lc_off")).collect(Collectors.toList());
+	}
+
+	public void selectEmote(String id) {
+		if (emote.choices.contains(id)) emote.set(id);
+	}
+
 	public @Nullable String effect() {
 		return !enabled() || effect.is("lc_off") ? null : effect.get();
 	}
@@ -59,7 +69,6 @@ public final class PlanModule extends Module {
 	public PlanModule() {
 		super("lc_plan", Category.CLIENT, Items.NETHER_STAR, true);
 		if (colors().size() > 1) add(color);
-		if (owned("emote_").size() > 1) add(emote);
 		if (owned("fx_").size() > 1) add(effect);
 		if (owned("pet_").size() > 1) add(pet);
 		if (capes().size() > 1) add(cape);

@@ -2448,10 +2448,15 @@ input[type='range'] {
 .sub-card .primary-small { align-self:stretch; margin-top:4px; }
 
 
-.shop-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
-.shop-card { display:flex; flex-direction:column; align-items:center; gap:8px; padding:14px; text-align:center; }
-.shop-card .primary-small { align-self:stretch; margin-top:auto; }
-.shop-cape { width:60px; height:96px; background-size:384px 192px; background-position:-6px -6px; image-rendering:pixelated; }
-.shop-icon { display:grid; place-items:center; width:60px; height:96px; font-size:28px; }
-.shop-heading { grid-column:1/-1; margin:10px 0 0; }
-div.shop-icon { background-size:contain; background-repeat:no-repeat; background-position:center; }
+/* Mağaza: daha geniş kartlar, daha ferah aralıklar ve tutarlı kozmetik ikonları. */
+#page-subs { width:100%; max-width:1560px; margin-inline:auto; }
+.shop-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(184px,1fr)); gap:18px; align-items:stretch; width:100%; }
+.shop-card { display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:10px; min-height:232px; padding:18px 16px 16px; text-align:center; border:1px solid rgba(255,255,255,.11); border-radius:16px; background:linear-gradient(155deg,rgba(255,255,255,.045),rgba(255,255,255,.012)); transition:transform .18s ease,border-color .18s ease,background .18s ease; }
+.shop-card:hover { transform:translateY(-3px); border-color:rgba(92,164,255,.42); background:linear-gradient(155deg,rgba(70,130,220,.10),rgba(255,255,255,.025)); }
+.shop-card strong { min-height:38px; display:flex; align-items:center; justify-content:center; line-height:1.3; }
+.shop-card .primary-small { align-self:stretch; margin-top:auto; min-height:38px; }
+.shop-cape { width:78px; height:112px; background-size:384px 192px; background-position:-6px -6px; image-rendering:pixelated; }
+.shop-icon { display:grid; place-items:center; width:100px; height:112px; font-size:34px; border-radius:14px; background:radial-gradient(circle at 50% 42%,rgba(80,140,255,.18),rgba(20,28,44,.06) 68%); }
+.shop-icon-emote,.shop-icon-effect,.shop-icon-pet { background-size:contain; background-repeat:no-repeat; background-position:center; filter:drop-shadow(0 8px 12px rgba(0,0,0,.24)); }
+.shop-heading { grid-column:1/-1; margin:18px 0 2px; font-size:1.08rem; }
+@media (max-width:700px) { .shop-grid { grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; } .shop-card { min-height:210px; padding:14px 12px; } }

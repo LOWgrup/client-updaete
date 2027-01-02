@@ -16,6 +16,13 @@ public final class Emotes {
 		if (Modules.PLAN.emote() != null) until = System.currentTimeMillis() + 4000;
 	}
 
+	public static void play(String id) {
+		Modules.PLAN.setEnabled(true);
+		Modules.PLAN.selectEmote(id);
+		Modules.save();
+		play();
+	}
+
 	public static boolean playing() {
 		return System.currentTimeMillis() < until && Modules.PLAN.emote() != null;
 	}

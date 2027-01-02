@@ -138,7 +138,9 @@ public class EzClient implements ClientModInitializer {
 		while (menuKey.consumeClick()) {
 			if (HUD_EDITOR && Mc.screen() == null) Mc.setScreen(new EzMenuScreen());
 		}
-		while (emoteKey.consumeClick()) eu.ezclient.cosmetics.Emotes.play();
+		while (emoteKey.consumeClick()) {
+			if (Mc.screen() == null && !Modules.PLAN.emoteChoices().isEmpty()) Mc.setScreen(new eu.ezclient.ui.screen.EmoteWheelScreen());
+		}
 		eu.ezclient.cosmetics.Emotes.tick(mc);
 		Modules.ZOOM.tick(mc);
 		Modules.TOGGLE_SPRINT.apply(mc);

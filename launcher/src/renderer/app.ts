@@ -2498,9 +2498,12 @@ function renderShopItems(free: boolean): void {
         settings = await ez.saveSettings({ owned: [...owned, item.id] });
         renderSubs();
       });
-      const image = item.kind === 'cape' || item.kind === 'pet';
-      const art = h('div', { className: item.kind === 'cape' ? 'shop-cape' : 'shop-icon', textContent: item.kind === 'pet' ? '' : item.icon });
-      if (image) art.style.backgroundImage = `url(assets/subscriptions/${item.id}.png)`;
+      const image = item.kind === 'cape' || item.kind === 'pet' || item.kind === 'emote' || item.kind === 'effect';
+      const art = h('div', { className: item.kind === 'cape' ? 'shop-cape' : `shop-icon shop-icon-${item.kind}`, textContent: image ? '' : item.icon });
+      if (image) {
+        const iconPath = item.kind === 'cape' ? `assets/subscriptions/${item.id}.png` : `assets/subscriptions/icons/${item.id}.png`;
+        art.style.backgroundImage = `url(${iconPath})`;
+      }
       const price = localPrice(item.price.map((p) => Math.round(p * (100 - off)) / 100));
       const card = h('div', { className: 'glass shop-card' }, art, h('strong', { textContent: tr ? item.tr : item.en }), h('span', { className: 'muted', textContent: price }), button);
       if (list[index - 1]?.kind === item.kind) return [card];
