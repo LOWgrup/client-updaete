@@ -32,7 +32,12 @@ public final class Emotes {
 			default -> ParticleTypes.ENCHANT;
 		};
 		double angle = ticks * 0.3;
+		//#if MC >= 1.15
 		mc.level.addParticle(type, mc.player.getX() + Math.cos(angle) * 0.7, mc.player.getY() + 1.2,
 			mc.player.getZ() + Math.sin(angle) * 0.7, 0, 0.02, 0);
+		//#else
+		//$$ mc.level.addParticle(type, mc.player.x + Math.cos(angle) * 0.7, mc.player.y + 1.2,
+		//$$ mc.player.z + Math.sin(angle) * 0.7, 0, 0.02, 0);
+		//#endif
 	}
 }
