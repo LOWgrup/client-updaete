@@ -8,21 +8,26 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
-/** Abo-Extras: Namensfarbe (Low+), Capes (Ultra), bewegtes Cape (Ultimate). */
+/** Abo-Extras: Namensfarbe und 3 Capes (Low+), 4 Capes (Ultra), 6 Capes, und bewegtes Cape (Ultimate). */
 public final class PlanModule extends Module {
 	/** 0 = kein Abo, 1 = plus, 2 = ultra, 3 = ultimate (vom Launcher) */
 	public static final int RANK = List.of("plus", "ultra", "ultimate").indexOf(System.getProperty("lowclient.plan", "")) + 1;
 
 	private final ChoiceSetting color = new ChoiceSetting("lc_color", "lc_off",
 		List.of("lc_off", "lc_red", "lc_gold", "lc_green", "lc_aqua", "lc_pink"));
-	private final ChoiceSetting cape = new ChoiceSetting("lc_cape", "lc_off",
-		List.of("lc_off", "lc_aurora", "lc_sunset", "lc_night", "lc_royal", "lc_prism", "lc_void"));
+	private final ChoiceSetting cape = new ChoiceSetting("lc_cape", "lc_off", capes(RANK));
 	private final BoolSetting animated = new BoolSetting("lc_animated", false);
+
+	/** Low+ = die ersten 3, Ultra = die ersten 4, Ultimate = alle 6 */
+	private static List<String> capes(int rank) {
+		List<String> all = List.of("lc_off", "lc_ice", "lc_moon", "lc_flame", "lc_cross", "lc_ghast", "lc_crewmate");
+		return all.subList(0, 1 + new int[] {0, 3, 4, 6}[rank]);
+	}
 
 	public PlanModule() {
 		super("lc_plan", Category.CLIENT, Items.NETHER_STAR, true);
 		if (RANK >= 1) add(color);
-		if (RANK >= 2) add(cape);
+		if (RANK >= 1) add(cape);
 		if (RANK >= 3) add(animated);
 	}
 
@@ -40,7 +45,7 @@ public final class PlanModule extends Module {
 
 	/** Gewähltes Cape aus dem Paket (null = keins). */
 	public @Nullable String cape() {
-		return !enabled() || RANK < 2 || cape.is("lc_off") ? null : cape.get();
+		return !enabled() || RANK < 1 || cape.is("lc_off") ? null : cape.get();
 	}
 
 	public boolean animated() {

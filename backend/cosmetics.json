@@ -559,146 +559,250 @@
     }
   },
   {
-    "id": "low_gift_royal",
+    "id": "low_gift_wave",
     "type": "cape",
     "rarity": "common",
     "names": {
-      "en": "LOW CLIENT Gift - Royal",
-      "de": "LOW CLIENT Geschenk - Royal",
-      "fr": "Cadeau LOW CLIENT - Royal",
-      "es": "Regalo LOW CLIENT - Royal",
-      "tr": "LOW CLIENT Hediyesi - Royal",
-      "ru": "Подарок LOW CLIENT - Royal"
+      "en": "LOW CLIENT Gift - Wave",
+      "de": "LOW CLIENT Gift - Wave",
+      "fr": "LOW CLIENT Gift - Wave",
+      "es": "LOW CLIENT Gift - Wave",
+      "tr": "LOW CLIENT Hediyesi - Dalga",
+      "ru": "LOW CLIENT Gift - Wave"
     }
   },
   {
-    "id": "low_gift_pulse",
+    "id": "low_gift_tree",
     "type": "cape",
     "rarity": "common",
     "names": {
-      "en": "LOW CLIENT Gift - Pulse",
-      "de": "LOW CLIENT Geschenk - Pulse",
-      "fr": "Cadeau LOW CLIENT - Pulse",
-      "es": "Regalo LOW CLIENT - Pulse",
-      "tr": "LOW CLIENT Hediyesi - Pulse",
-      "ru": "Подарок LOW CLIENT - Pulse"
+      "en": "LOW CLIENT Gift - Holiday Tree",
+      "de": "LOW CLIENT Gift - Holiday Tree",
+      "fr": "LOW CLIENT Gift - Holiday Tree",
+      "es": "LOW CLIENT Gift - Holiday Tree",
+      "tr": "LOW CLIENT Hediyesi - Yılbaşı Ağacı",
+      "ru": "LOW CLIENT Gift - Holiday Tree"
     }
   },
   {
-    "id": "low_gift_nova",
+    "id": "low_gift_goose",
     "type": "cape",
     "rarity": "common",
     "names": {
-      "en": "LOW CLIENT Gift - Nova",
-      "de": "LOW CLIENT Geschenk - Nova",
-      "fr": "Cadeau LOW CLIENT - Nova",
-      "es": "Regalo LOW CLIENT - Nova",
-      "tr": "LOW CLIENT Hediyesi - Nova",
-      "ru": "Подарок LOW CLIENT - Nova"
+      "en": "LOW CLIENT Gift - Goose",
+      "de": "LOW CLIENT Gift - Goose",
+      "fr": "LOW CLIENT Gift - Goose",
+      "es": "LOW CLIENT Gift - Goose",
+      "tr": "LOW CLIENT Hediyesi - Kaz",
+      "ru": "LOW CLIENT Gift - Goose"
     }
   },
   {
-    "id": "low_gift_ice",
+    "id": "low_gift_redeyes",
     "type": "cape",
     "rarity": "common",
     "names": {
-      "en": "LOW CLIENT Gift - Ice",
-      "de": "LOW CLIENT Geschenk - Eis",
-      "fr": "Cadeau LOW CLIENT - Glace",
-      "es": "Regalo LOW CLIENT - Hielo",
-      "tr": "LOW CLIENT Hediyesi - Buz",
-      "ru": "Подарок LOW CLIENT - Лёд"
+      "en": "LOW CLIENT Gift - Red Gaze",
+      "de": "LOW CLIENT Gift - Red Gaze",
+      "fr": "LOW CLIENT Gift - Red Gaze",
+      "es": "LOW CLIENT Gift - Red Gaze",
+      "tr": "LOW CLIENT Hediyesi - Kızıl Bakış",
+      "ru": "LOW CLIENT Gift - Red Gaze"
     }
   },
   {
-    "id": "low_gift_shadow",
+    "id": "low_gift_frost",
     "type": "cape",
     "rarity": "common",
     "names": {
-      "en": "LOW CLIENT Gift - Shadow",
-      "de": "LOW CLIENT Geschenk - Schatten",
-      "fr": "Cadeau LOW CLIENT - Ombre",
-      "es": "Regalo LOW CLIENT - Sombra",
-      "tr": "LOW CLIENT Hediyesi - Gölge",
-      "ru": "Подарок LOW CLIENT - Тень"
+      "en": "LOW CLIENT Gift - Frost Face",
+      "de": "LOW CLIENT Gift - Frost Face",
+      "fr": "LOW CLIENT Gift - Frost Face",
+      "es": "LOW CLIENT Gift - Frost Face",
+      "tr": "LOW CLIENT Hediyesi - Buz Yüzü",
+      "ru": "LOW CLIENT Gift - Frost Face"
     }
   },
   {
-    "id": "low_gift_cyber",
+    "id": "low_gift_ember",
     "type": "cape",
     "rarity": "common",
     "names": {
-      "en": "LOW CLIENT Gift - Cyber",
-      "de": "LOW CLIENT Geschenk - Cyber",
-      "fr": "Cadeau LOW CLIENT - Cyber",
-      "es": "Regalo LOW CLIENT - Cyber",
-      "tr": "LOW CLIENT Hediyesi - Siber",
-      "ru": "Подарок LOW CLIENT - Кибер"
+      "en": "LOW CLIENT Gift - Ember",
+      "de": "LOW CLIENT Gift - Ember",
+      "fr": "LOW CLIENT Gift - Ember",
+      "es": "LOW CLIENT Gift - Ember",
+      "tr": "LOW CLIENT Hediyesi - Kor",
+      "ru": "LOW CLIENT Gift - Ember"
     }
   },
   {
-    "id": "low_gift_sunset",
+    "id": "low_gift_teal",
     "type": "cape",
     "rarity": "common",
     "names": {
-      "en": "LOW CLIENT Gift - Sunset",
-      "de": "LOW CLIENT Geschenk - Sonnenuntergang",
-      "fr": "Cadeau LOW CLIENT - Coucher de soleil",
-      "es": "Regalo LOW CLIENT - Atardecer",
-      "tr": "LOW CLIENT Hediyesi - Gün Batımı",
-      "ru": "Подарок LOW CLIENT - Закат"
+      "en": "LOW CLIENT Gift - Teal Shadow",
+      "de": "LOW CLIENT Gift - Teal Shadow",
+      "fr": "LOW CLIENT Gift - Teal Shadow",
+      "es": "LOW CLIENT Gift - Teal Shadow",
+      "tr": "LOW CLIENT Hediyesi - Turkuaz Gölge",
+      "ru": "LOW CLIENT Gift - Teal Shadow"
     }
   },
   {
-    "id": "low_gift_toxic",
+    "id": "low_gift_sky",
     "type": "cape",
     "rarity": "common",
     "names": {
-      "en": "LOW CLIENT Gift - Toxic",
-      "de": "LOW CLIENT Geschenk - Giftig",
-      "fr": "Cadeau LOW CLIENT - Toxique",
-      "es": "Regalo LOW CLIENT - Tóxico",
-      "tr": "LOW CLIENT Hediyesi - Zehir",
-      "ru": "Подарок LOW CLIENT - Токсичный"
+      "en": "LOW CLIENT Gift - Sky",
+      "de": "LOW CLIENT Gift - Sky",
+      "fr": "LOW CLIENT Gift - Sky",
+      "es": "LOW CLIENT Gift - Sky",
+      "tr": "LOW CLIENT Hediyesi - Gökyüzü",
+      "ru": "LOW CLIENT Gift - Sky"
     }
   },
   {
-    "id": "low_gift_galaxy",
+    "id": "low_gift_bolt",
     "type": "cape",
     "rarity": "common",
     "names": {
-      "en": "LOW CLIENT Gift - Galaxy",
-      "de": "LOW CLIENT Geschenk - Galaxie",
-      "fr": "Cadeau LOW CLIENT - Galaxie",
-      "es": "Regalo LOW CLIENT - Galaxia",
-      "tr": "LOW CLIENT Hediyesi - Galaksi",
-      "ru": "Подарок LOW CLIENT - Галактика"
+      "en": "LOW CLIENT Gift - Bolt",
+      "de": "LOW CLIENT Gift - Bolt",
+      "fr": "LOW CLIENT Gift - Bolt",
+      "es": "LOW CLIENT Gift - Bolt",
+      "tr": "LOW CLIENT Hediyesi - Şimşek",
+      "ru": "LOW CLIENT Gift - Bolt"
     }
   },
   {
-    "id": "low_gift_cherry",
+    "id": "low_gift_wings",
     "type": "cape",
     "rarity": "common",
     "names": {
-      "en": "LOW CLIENT Gift - Cherry",
-      "de": "LOW CLIENT Geschenk - Kirsche",
-      "fr": "Cadeau LOW CLIENT - Cerise",
-      "es": "Regalo LOW CLIENT - Cereza",
-      "tr": "LOW CLIENT Hediyesi - Kiraz",
-      "ru": "Подарок LOW CLIENT - Вишня"
+      "en": "LOW CLIENT Gift - Red Wings",
+      "de": "LOW CLIENT Gift - Red Wings",
+      "fr": "LOW CLIENT Gift - Red Wings",
+      "es": "LOW CLIENT Gift - Red Wings",
+      "tr": "LOW CLIENT Hediyesi - Kızıl Kanat",
+      "ru": "LOW CLIENT Gift - Red Wings"
     }
   },
   {
-    "id": "low_gift_aqua",
+    "id": "low_gift_ghost",
     "type": "cape",
     "rarity": "common",
     "names": {
-      "en": "LOW CLIENT Gift - Aqua",
-      "de": "LOW CLIENT Geschenk - Aqua",
-      "fr": "Cadeau LOW CLIENT - Aqua",
-      "es": "Regalo LOW CLIENT - Aqua",
-      "tr": "LOW CLIENT Hediyesi - Turkuaz",
-      "ru": "Подарок LOW CLIENT - Аква"
+      "en": "LOW CLIENT Gift - Ghost",
+      "de": "LOW CLIENT Gift - Ghost",
+      "fr": "LOW CLIENT Gift - Ghost",
+      "es": "LOW CLIENT Gift - Ghost",
+      "tr": "LOW CLIENT Hediyesi - Hayalet",
+      "ru": "LOW CLIENT Gift - Ghost"
+    }
+  },
+  {
+    "id": "low_gift_mono",
+    "type": "cape",
+    "rarity": "common",
+    "names": {
+      "en": "LOW CLIENT Gift - Monochrome",
+      "de": "LOW CLIENT Gift - Monochrome",
+      "fr": "LOW CLIENT Gift - Monochrome",
+      "es": "LOW CLIENT Gift - Monochrome",
+      "tr": "LOW CLIENT Hediyesi - Siyah Beyaz",
+      "ru": "LOW CLIENT Gift - Monochrome"
+    }
+  },
+  {
+    "id": "low_gift_star",
+    "type": "cape",
+    "rarity": "common",
+    "names": {
+      "en": "LOW CLIENT Gift - Star",
+      "de": "LOW CLIENT Gift - Star",
+      "fr": "LOW CLIENT Gift - Star",
+      "es": "LOW CLIENT Gift - Star",
+      "tr": "LOW CLIENT Hediyesi - Yıldız",
+      "ru": "LOW CLIENT Gift - Star"
+    }
+  },
+  {
+    "id": "low_gift_totem",
+    "type": "cape",
+    "rarity": "common",
+    "names": {
+      "en": "LOW CLIENT Gift - Totem",
+      "de": "LOW CLIENT Gift - Totem",
+      "fr": "LOW CLIENT Gift - Totem",
+      "es": "LOW CLIENT Gift - Totem",
+      "tr": "LOW CLIENT Hediyesi - Totem",
+      "ru": "LOW CLIENT Gift - Totem"
+    }
+  },
+  {
+    "id": "low_gift_voideyes",
+    "type": "cape",
+    "rarity": "common",
+    "names": {
+      "en": "LOW CLIENT Gift - White Eyes",
+      "de": "LOW CLIENT Gift - White Eyes",
+      "fr": "LOW CLIENT Gift - White Eyes",
+      "es": "LOW CLIENT Gift - White Eyes",
+      "tr": "LOW CLIENT Hediyesi - Beyaz Göz",
+      "ru": "LOW CLIENT Gift - White Eyes"
+    }
+  },
+  {
+    "id": "low_gift_nightfire",
+    "type": "cape",
+    "rarity": "common",
+    "names": {
+      "en": "LOW CLIENT Gift - Night Fire",
+      "de": "LOW CLIENT Gift - Night Fire",
+      "fr": "LOW CLIENT Gift - Night Fire",
+      "es": "LOW CLIENT Gift - Night Fire",
+      "tr": "LOW CLIENT Hediyesi - Gece Ateşi",
+      "ru": "LOW CLIENT Gift - Night Fire"
+    }
+  },
+  {
+    "id": "low_gift_pink",
+    "type": "cape",
+    "rarity": "common",
+    "names": {
+      "en": "LOW CLIENT Gift - Pink",
+      "de": "LOW CLIENT Gift - Pink",
+      "fr": "LOW CLIENT Gift - Pink",
+      "es": "LOW CLIENT Gift - Pink",
+      "tr": "LOW CLIENT Hediyesi - Pembe",
+      "ru": "LOW CLIENT Gift - Pink"
+    }
+  },
+  {
+    "id": "low_gift_royalfire",
+    "type": "cape",
+    "rarity": "common",
+    "names": {
+      "en": "LOW CLIENT Gift - Royal Flame",
+      "de": "LOW CLIENT Gift - Royal Flame",
+      "fr": "LOW CLIENT Gift - Royal Flame",
+      "es": "LOW CLIENT Gift - Royal Flame",
+      "tr": "LOW CLIENT Hediyesi - Kraliyet Alevi",
+      "ru": "LOW CLIENT Gift - Royal Flame"
+    }
+  },
+  {
+    "id": "low_gift_crimson",
+    "type": "cape",
+    "rarity": "common",
+    "names": {
+      "en": "LOW CLIENT Gift - Crimson Flame",
+      "de": "LOW CLIENT Gift - Crimson Flame",
+      "fr": "LOW CLIENT Gift - Crimson Flame",
+      "es": "LOW CLIENT Gift - Crimson Flame",
+      "tr": "LOW CLIENT Hediyesi - Kızıl Alev",
+      "ru": "LOW CLIENT Gift - Crimson Flame"
     }
   },
   {

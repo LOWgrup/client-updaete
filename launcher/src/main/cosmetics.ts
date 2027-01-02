@@ -24,20 +24,35 @@ import { apiUrl as api, DEV_MODE, getAccountsFile, getSettings, saveSettings, ty
 const t = (key: Parameters<typeof translate>[1]) => translate(getSettings().language, key);
 const NOTHING: Equipment = { cape: null, hat: null, face: null, back: null, wings: null, pet: null };
 
-// 11 LOW CLIENT gift capes are bundled with the launcher so the gallery is never empty.
+// 19 LOW CLIENT gift capes are bundled with the launcher so the gallery is never empty.
 // Equipping/synchronizing them for other players still requires the configured cosmetics server.
 const GIFT_CAPES = [
-  ['low_gift_royal', 'Royal'], ['low_gift_pulse', 'Pulse'], ['low_gift_nova', 'Nova'],
-  ['low_gift_ice', 'Ice'], ['low_gift_shadow', 'Shadow'], ['low_gift_cyber', 'Cyber'],
-  ['low_gift_sunset', 'Gün Batımı'], ['low_gift_toxic', 'Toxic'], ['low_gift_galaxy', 'Galaxy'],
-  ['low_gift_cherry', 'Cherry'], ['low_gift_aqua', 'Aqua'],
+  ['low_gift_wave', 'Dalga', 'Wave'],
+  ['low_gift_tree', 'Yılbaşı Ağacı', 'Holiday Tree'],
+  ['low_gift_goose', 'Kaz', 'Goose'],
+  ['low_gift_redeyes', 'Kızıl Bakış', 'Red Gaze'],
+  ['low_gift_frost', 'Buz Yüzü', 'Frost Face'],
+  ['low_gift_ember', 'Kor', 'Ember'],
+  ['low_gift_teal', 'Turkuaz Gölge', 'Teal Shadow'],
+  ['low_gift_sky', 'Gökyüzü', 'Sky'],
+  ['low_gift_bolt', 'Şimşek', 'Bolt'],
+  ['low_gift_wings', 'Kızıl Kanat', 'Red Wings'],
+  ['low_gift_ghost', 'Hayalet', 'Ghost'],
+  ['low_gift_mono', 'Siyah Beyaz', 'Monochrome'],
+  ['low_gift_star', 'Yıldız', 'Star'],
+  ['low_gift_totem', 'Totem', 'Totem'],
+  ['low_gift_voideyes', 'Beyaz Göz', 'White Eyes'],
+  ['low_gift_nightfire', 'Gece Ateşi', 'Night Fire'],
+  ['low_gift_pink', 'Pembe', 'Pink'],
+  ['low_gift_royalfire', 'Kraliyet Alevi', 'Royal Flame'],
+  ['low_gift_crimson', 'Kızıl Alev', 'Crimson Flame'],
 ] as const;
 const GIFT_CAPE_DIR = app.isPackaged
   ? join(process.resourcesPath, 'cape-assets')
   : join(__dirname, '..', '..', 'assets', 'capes');
 function bundledGiftCapes(): Cosmetic[] {
-  return GIFT_CAPES.map(([id, name]) => ({
-    id, type: 'cape', rarity: 'common', names: { en: name, tr: name },
+  return GIFT_CAPES.map(([id, tr, en]) => ({
+    id, type: 'cape', rarity: 'common', names: { en, tr },
     textureUrl: pathToFileURL(join(GIFT_CAPE_DIR, `${id}.png`)).href,
     modelUrl: null, thumbnailUrl: null,
   }));

@@ -4,7 +4,7 @@
 // Modelle sind im Minecraft-Modellraum (Pixel, y zeigt nach UNTEN, -z = vorne/Gesicht).
 // "head": Ursprung am Hals, Kopf von y=-8 bis 0, Gesicht bei z=-4.
 // "body": Ursprung am Hals, Körper von y=0 bis 12, Rücken bei z=+2.
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { crc32, deflateSync } from 'node:zlib';
@@ -639,101 +639,36 @@ const hdCapes = [
     const noisy = noise(Math.floor(u * 6), Math.floor(v * 6), 133) > 0.97;
     return noisy ? hex('#ffffff') : shade(c, (v * 3) % 1 < 0.15 ? 0.75 : 1);
   }],
-  ['low_gift_royal', N('LOW CLIENT Gift - Royal', 'LOW CLIENT Geschenk - Royal', 'Cadeau LOW CLIENT - Royal', 'Regalo LOW CLIENT - Royal', 'LOW CLIENT Hediyesi - Royal', 'Подарок LOW CLIENT - Royal'), 'common', (u, v) => {
-    const edge = Math.min(u, 10 - u, v, 16 - v);
-    let c = mix(hex('#17130b'), hex('#3a2a0a'), v / 16);
-    if (edge < 0.24) c = hex('#f6c453');
-    const dx = Math.abs(u - 5);
-    const diamond = dx / 1.55 + Math.abs(v - 7.4) / 2.1;
-    if (diamond < 1) c = mix(hex('#fff1b8'), hex('#d58b16'), diamond);
-    if (Math.abs(v - 7.4) < 0.13 && dx < 3.2) c = hex('#fff4ce');
-    return c;
-  }],
-  ['low_gift_pulse', N('LOW CLIENT Gift - Pulse', 'LOW CLIENT Geschenk - Pulse', 'Cadeau LOW CLIENT - Pulse', 'Regalo LOW CLIENT - Pulse', 'LOW CLIENT Hediyesi - Pulse', 'Подарок LOW CLIENT - Pulse'), 'common', (u, v) => {
-    let c = mix(hex('#07111d'), hex('#102f42'), v / 16);
-    const wave = 7.8 + Math.sin(u * 1.45) * 2.0 + Math.sin(u * 0.55) * 1.0;
-    const d = Math.abs(v - wave);
-    if (d < 0.42) c = hex('#8df7ff');
-    else if (d < 0.95) c = mix(c, hex('#18c8d8'), 0.72);
-    if (Math.abs(u - 5) < 0.5 && Math.abs(v - 7.8) < 3.1) c = hex('#e7fdff');
-    return c;
-  }],
-  ['low_gift_nova', N('LOW CLIENT Gift - Nova', 'LOW CLIENT Geschenk - Nova', 'Cadeau LOW CLIENT - Nova', 'Regalo LOW CLIENT - Nova', 'LOW CLIENT Hediyesi - Nova', 'Подарок LOW CLIENT - Nova'), 'common', (u, v) => {
-    const r = Math.hypot(u - 5, v - 8);
-    let c = mix(hex('#090d24'), hex('#25205a'), v / 16);
-    const ray = Math.abs(Math.atan2(v - 8, u - 5) * 5.5 % 1 - 0.5);
-    if (ray < 0.12 && r < 6.4) c = mix(c, hex('#8d7cff'), 0.8);
-    if (r < 1.0) c = hex('#fff5c4');
-    else if (r < 1.8) c = mix(c, hex('#ffcf67'), 0.85);
-    if ((Math.floor(u * 2) * 17 + Math.floor(v * 2) * 31) % 43 === 0) c = hex('#ffffff');
-    return c;
-  }],
-  ['low_gift_ice', N('LOW CLIENT Gift - Ice', 'LOW CLIENT Geschenk - Eis', 'Cadeau LOW CLIENT - Glace', 'Regalo LOW CLIENT - Hielo', 'LOW CLIENT Hediyesi - Ice', 'Подарок LOW CLIENT - Лёд'), 'common', (u, v) => {
-    let c = mix(hex('#071a35'), hex('#42c9f5'), v / 16);
-    const shard = Math.abs((u * 1.7 + v * 0.85) % 5 - 2.5);
-    if (shard < 0.22 || Math.abs(u - 5) < 0.18) c = hex('#e5fbff');
-    if (Math.abs(u - 5) < 1.1 && Math.abs(v - 8) < 3.8) c = mix(c, hex('#8ceaff'), 0.85);
-    return c;
-  }],
-  ['low_gift_shadow', N('LOW CLIENT Gift - Shadow', 'LOW CLIENT Geschenk - Schatten', 'Cadeau LOW CLIENT - Ombre', 'Regalo LOW CLIENT - Sombra', 'LOW CLIENT Hediyesi - Shadow', 'Подарок LOW CLIENT - Тень'), 'common', (u, v) => {
-    let c = mix(hex('#080713'), hex('#24104a'), v / 16);
-    const wave = 8 + Math.sin(u * 1.4) * 2.8;
-    if (Math.abs(v - wave) < 0.45) c = hex('#c084fc');
-    if (Math.abs(v - wave) < 1.1) c = mix(c, hex('#7134bd'), 0.65);
-    if (Math.abs(u - 5) < 0.22) c = hex('#e9d5ff');
-    return c;
-  }],
-  ['low_gift_cyber', N('LOW CLIENT Gift - Cyber', 'LOW CLIENT Geschenk - Cyber', 'Cadeau LOW CLIENT - Cyber', 'Regalo LOW CLIENT - Cyber', 'LOW CLIENT Hediyesi - Cyber', 'Подарок LOW CLIENT - Кибер'), 'common', (u, v) => {
-    let c = hex('#061923');
-    const grid = (Math.abs(u - Math.round(u)) < 0.12 || Math.abs(v - Math.round(v)) < 0.12);
-    if (grid) c = hex('#087e9d');
-    if ((Math.floor(u * 2) + Math.floor(v * 2)) % 7 < 2) c = hex('#19d9ff');
-    if (Math.abs(u - 5) < 0.7) c = hex('#d8fbff');
-    return c;
-  }],
-  ['low_gift_sunset', N('LOW CLIENT Gift - Sunset', 'LOW CLIENT Geschenk - Sonnenuntergang', 'Cadeau LOW CLIENT - Coucher de soleil', 'Regalo LOW CLIENT - Atardecer', 'LOW CLIENT Hediyesi - Sunset', 'Подарок LOW CLIENT - Закат'), 'common', (u, v) => {
-    let c = mix(hex('#f04455'), hex('#ffbd62'), v / 16);
-    const sun = Math.hypot(u - 5, v - 6.2);
-    if (sun < 2.6) c = hex('#fff0a8');
-    if (sun < 2.1) c = hex('#ff8b62');
-    if (Math.abs(v - 11) < 0.22 || Math.abs(v - 13) < 0.22) c = hex('#6b2d72');
-    return c;
-  }],
-  ['low_gift_toxic', N('LOW CLIENT Gift - Toxic', 'LOW CLIENT Geschenk - Giftig', 'Cadeau LOW CLIENT - Toxique', 'Regalo LOW CLIENT - Tóxico', 'LOW CLIENT Hediyesi - Toxic', 'Подарок LOW CLIENT - Токсичный'), 'common', (u, v) => {
-    let c = mix(hex('#092719'), hex('#1b6b37'), v / 16);
-    const drip = (u * 1.8) % 3.2;
-    if (Math.abs(v - (4 + drip)) < 0.45) c = hex('#a3ff12');
-    if (Math.hypot(u - 5, v - 8) < 2.2) c = hex('#d9ff72');
-    if (Math.hypot(u - 5, v - 8) < 0.9) c = hex('#183b22');
-    return c;
-  }],
-  ['low_gift_galaxy', N('LOW CLIENT Gift - Galaxy', 'LOW CLIENT Geschenk - Galaxie', 'Cadeau LOW CLIENT - Galaxie', 'Regalo LOW CLIENT - Galaxia', 'LOW CLIENT Hediyesi - Galaxy', 'Подарок LOW CLIENT - Галактика'), 'common', (u, v) => {
-    let c = mix(hex('#080b2b'), hex('#32135f'), v / 16);
-    const r = Math.hypot(u - 5, v - 8);
-    if (r < 3.5 && r > 2.5) c = hex('#9b72ff');
-    if (r < 1.0) c = hex('#fff6d5');
-    if ((Math.floor(u * 3) * 19 + Math.floor(v * 3) * 23) % 31 === 0) c = hex('#ffffff');
-    return c;
-  }],
-  ['low_gift_cherry', N('LOW CLIENT Gift - Cherry', 'LOW CLIENT Geschenk - Kirsche', 'Cadeau LOW CLIENT - Cerise', 'Regalo LOW CLIENT - Cereza', 'LOW CLIENT Hediyesi - Cherry', 'Подарок LOW CLIENT - Вишня'), 'common', (u, v) => {
-    let c = mix(hex('#480d24'), hex('#a91f43'), v / 16);
-    const r1 = Math.hypot(u - 3.5, v - 8);
-    const r2 = Math.hypot(u - 6.5, v - 8);
-    if (r1 < 2.2 || r2 < 2.2) c = hex('#f0445e');
-    if ((r1 < 0.7 || r2 < 0.7) || Math.abs(v - 4) < 0.15) c = hex('#fff1f2');
-    if (Math.abs(u - 5) < 0.2 && v < 6) c = hex('#74a85b');
-    return c;
-  }],
-  ['low_gift_aqua', N('LOW CLIENT Gift - Aqua', 'LOW CLIENT Geschenk - Aqua', 'Cadeau LOW CLIENT - Aqua', 'Regalo LOW CLIENT - Aqua', 'LOW CLIENT Hediyesi - Aqua', 'Подарок LOW CLIENT - Аква'), 'common', (u, v) => {
-    let c = mix(hex('#063b48'), hex('#20c7c5'), v / 16);
-    const wave = 7.5 + Math.sin(u * 1.2) * 2.0;
-    if (Math.abs(v - wave) < 0.45) c = hex('#e2fffa');
-    else if (Math.abs(v - wave) < 1.0) c = mix(c, hex('#5df4df'), 0.7);
-    if (Math.abs(u - 5) < 0.28) c = hex('#ffffff');
-    return c;
-  }],
 ];
 for (const [id, names, rarity, design] of hdCapes) add('cape', id, names, rarity, capeTextureHD(design));
+
+// Hediye-Capes: fertige 64×32-Bilder aus tools/gift-capes
+const giftCapes = [
+  ['low_gift_wave', 'Dalga', 'Wave'],
+  ['low_gift_tree', 'Yılbaşı Ağacı', 'Holiday Tree'],
+  ['low_gift_goose', 'Kaz', 'Goose'],
+  ['low_gift_redeyes', 'Kızıl Bakış', 'Red Gaze'],
+  ['low_gift_frost', 'Buz Yüzü', 'Frost Face'],
+  ['low_gift_ember', 'Kor', 'Ember'],
+  ['low_gift_teal', 'Turkuaz Gölge', 'Teal Shadow'],
+  ['low_gift_sky', 'Gökyüzü', 'Sky'],
+  ['low_gift_bolt', 'Şimşek', 'Bolt'],
+  ['low_gift_wings', 'Kızıl Kanat', 'Red Wings'],
+  ['low_gift_ghost', 'Hayalet', 'Ghost'],
+  ['low_gift_mono', 'Siyah Beyaz', 'Monochrome'],
+  ['low_gift_star', 'Yıldız', 'Star'],
+  ['low_gift_totem', 'Totem', 'Totem'],
+  ['low_gift_voideyes', 'Beyaz Göz', 'White Eyes'],
+  ['low_gift_nightfire', 'Gece Ateşi', 'Night Fire'],
+  ['low_gift_pink', 'Pembe', 'Pink'],
+  ['low_gift_royalfire', 'Kraliyet Alevi', 'Royal Flame'],
+  ['low_gift_crimson', 'Kızıl Alev', 'Crimson Flame'],
+];
+for (const [id, tr, en] of giftCapes) {
+  const png = readFileSync(join(ROOT, 'tools', 'gift-capes', `${id}.png`));
+  const names = N(...['en', 'de', 'fr', 'es', 'tr', 'ru'].map((l) => `LOW CLIENT ${l === 'tr' ? 'Hediyesi - ' + tr : 'Gift - ' + en}`));
+  add('cape', id, names, 'common', { png: () => png });
+}
 
 // ================================================================ HÜTE (attach: head)
 function topHat(main, band) {
