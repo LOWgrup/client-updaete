@@ -2477,6 +2477,8 @@ function renderSubs(): void {
     }),
   );
 }
+const KINDS = ['pet', 'emote', 'effect', 'cape', 'color'];
+const KIND_NAMES: Record<string, string[]> = { pet: ['Petler', 'Pets'], emote: ['Emoteler', 'Emotes'], effect: ['Efektler ve animasyon', 'Effects and animation'], cape: ['Pelerinler', 'Capes'], color: ['İsim renkleri', 'Name colours'] };
 function renderShopItems(free: boolean): void {
   const tr = lang === 'tr';
   const owned = settings.owned ?? [];
@@ -2485,7 +2487,7 @@ function renderShopItems(free: boolean): void {
   $('shop-title').textContent = tr ? 'Tek tek al' : 'Buy individually';
   $('shop-note').textContent = off ? (tr ? `Paket indirimin: %${off}` : `Your plan discount: ${off}%`) : '';
   $('shop-grid').replaceChildren(
-    ...SHOP_ITEMS.map((item) => {
+    ...[...SHOP_ITEMS].sort((p, q) => KINDS.indexOf(p.kind) - KINDS.indexOf(q.kind)).flatMap((item, index, list) => {
       const inPlan = (PLAN_PERKS[plan] ?? []).includes(item.id);
       const has = inPlan || owned.includes(item.id);
       const label = has
@@ -2496,10 +2498,14 @@ function renderShopItems(free: boolean): void {
         settings = await ez.saveSettings({ owned: [...owned, item.id] });
         renderSubs();
       });
-      const art = h('div', { className: item.id.startsWith('lc_') ? 'shop-cape' : 'shop-icon', textContent: item.id === 'color' ? 'Aa' : item.id === 'anim' ? '✨' : '' });
-      if (item.id.startsWith('lc_')) art.style.backgroundImage = `url(assets/subscriptions/${item.id}.png)`;
+      const image = item.kind === 'cape' || item.kind === 'pet';
+      const art = h('div', { className: item.kind === 'cape' ? 'shop-cape' : 'shop-icon', textContent: item.kind === 'pet' ? '' : item.icon });
+      if (image) art.style.backgroundImage = `url(assets/subscriptions/${item.id}.png)`;
       const price = localPrice(item.price.map((p) => Math.round(p * (100 - off)) / 100));
-      return h('div', { className: 'glass shop-card' }, art, h('strong', { textContent: tr ? item.tr : item.en }), h('span', { className: 'muted', textContent: price }), button);
+      const card = h('div', { className: 'glass shop-card' }, art, h('strong', { textContent: tr ? item.tr : item.en }), h('span', { className: 'muted', textContent: price }), button);
+      if (list[index - 1]?.kind === item.kind) return [card];
+      const heading = KIND_NAMES[item.kind] ?? [item.kind, item.kind];
+      return [h('h3', { className: 'shop-heading', textContent: tr ? heading[0] : heading[1] }), card];
     }),
   );
 }

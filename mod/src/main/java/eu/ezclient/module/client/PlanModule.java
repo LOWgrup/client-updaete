@@ -18,8 +18,11 @@ public final class PlanModule extends Module {
 	private static final List<String> PERKS = List.of(System.getProperty("lowclient.perks", "").split(","));
 
 	private final ChoiceSetting color = new ChoiceSetting("lc_color", "lc_off",
-		List.of("lc_off", "lc_red", "lc_gold", "lc_green", "lc_aqua", "lc_pink"));
+		colors());
 	private final ChoiceSetting cape = new ChoiceSetting("lc_cape", "lc_off", capes());
+	private final ChoiceSetting emote = new ChoiceSetting("lc_emote", "lc_off", owned("emote_"));
+	private final ChoiceSetting effect = new ChoiceSetting("lc_effect", "lc_off", owned("fx_"));
+	private final ChoiceSetting pet = new ChoiceSetting("lc_pet", "lc_off", owned("pet_"));
 	private final BoolSetting animated = new BoolSetting("lc_animated", false);
 
 	private static List<String> capes() {
@@ -28,21 +31,55 @@ public final class PlanModule extends Module {
 		return list;
 	}
 
+	private static List<String> owned(String prefix) {
+		List<String> list = new ArrayList<>(List.of("lc_off"));
+		for (String perk : PERKS) if (perk.startsWith(prefix)) list.add(perk);
+		return list;
+	}
+
+	private static List<String> colors() {
+		List<String> list = owned("color_");
+		if (PERKS.contains("color")) list.addAll(List.of("lc_red", "lc_gold", "lc_green", "lc_aqua", "lc_pink"));
+		return list;
+	}
+
+	public @Nullable String emote() {
+		return !enabled() || emote.is("lc_off") ? null : emote.get();
+	}
+
+	public @Nullable String effect() {
+		return !enabled() || effect.is("lc_off") ? null : effect.get();
+	}
+
+	/** Model id des Begleiters (ohne "pet_"). */
+	public @Nullable String pet() {
+		return !enabled() || pet.is("lc_off") ? null : pet.get().substring(4);
+	}
+
 	public PlanModule() {
 		super("lc_plan", Category.CLIENT, Items.NETHER_STAR, true);
-		if (PERKS.contains("color")) add(color);
+		if (colors().size() > 1) add(color);
+		if (owned("emote_").size() > 1) add(emote);
+		if (owned("fx_").size() > 1) add(effect);
+		if (owned("pet_").size() > 1) add(pet);
 		if (capes().size() > 1) add(cape);
 		if (PERKS.contains("anim")) add(animated);
 	}
 
 	public @Nullable ChatFormatting nameColor() {
-		if (!enabled() || !PERKS.contains("color")) return null;
+		if (!enabled()) return null;
 		return switch (color.get()) {
 			case "lc_red" -> ChatFormatting.RED;
 			case "lc_gold" -> ChatFormatting.GOLD;
 			case "lc_green" -> ChatFormatting.GREEN;
 			case "lc_aqua" -> ChatFormatting.AQUA;
 			case "lc_pink" -> ChatFormatting.LIGHT_PURPLE;
+			case "color_blue" -> ChatFormatting.BLUE;
+			case "color_purple" -> ChatFormatting.DARK_PURPLE;
+			case "color_teal" -> ChatFormatting.DARK_AQUA;
+			case "color_crimson" -> ChatFormatting.DARK_RED;
+			case "color_white" -> ChatFormatting.WHITE;
+			case "color_forest" -> ChatFormatting.DARK_GREEN;
 			default -> null;
 		};
 	}

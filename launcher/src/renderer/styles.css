@@ -2453,3 +2453,5 @@ input[type='range'] {
 .shop-card .primary-small { align-self:stretch; margin-top:auto; }
 .shop-cape { width:60px; height:96px; background-size:384px 192px; background-position:-6px -6px; image-rendering:pixelated; }
 .shop-icon { display:grid; place-items:center; width:60px; height:96px; font-size:28px; }
+.shop-heading { grid-column:1/-1; margin:10px 0 0; }
+div.shop-icon { background-size:contain; background-repeat:no-repeat; background-position:center; }

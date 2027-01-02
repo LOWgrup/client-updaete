@@ -63,6 +63,7 @@ public class EzClient implements ClientModInitializer {
 	public static final boolean HUD_EDITOR = true;
 	public static KeyMapping zoomKey;
 	public static KeyMapping menuKey;
+	public static KeyMapping emoteKey;
 
 	public static Identifier id(String path) {
 		//#if MC >= 1.21
@@ -79,6 +80,7 @@ public class EzClient implements ClientModInitializer {
 
 		zoomKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.ezclient.zoom", InputConstants.KEY_C, CATEGORY));
 		menuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.ezclient.menu", InputConstants.KEY_RSHIFT, CATEGORY));
+		emoteKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.ezclient.emote", InputConstants.KEY_B, CATEGORY));
 
 		//#if MC >= 1.21.11
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("hud"), EzClient::renderHud);
@@ -136,6 +138,8 @@ public class EzClient implements ClientModInitializer {
 		while (menuKey.consumeClick()) {
 			if (HUD_EDITOR && Mc.screen() == null) Mc.setScreen(new EzMenuScreen());
 		}
+		while (emoteKey.consumeClick()) eu.ezclient.cosmetics.Emotes.play();
+		eu.ezclient.cosmetics.Emotes.tick(mc);
 		Modules.ZOOM.tick(mc);
 		Modules.TOGGLE_SPRINT.apply(mc);
 		CombatTracker.tick(mc);

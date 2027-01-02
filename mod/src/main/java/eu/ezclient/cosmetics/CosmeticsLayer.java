@@ -44,7 +44,7 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 
 	@Override
 	public void submit(PoseStack pose, SubmitNodeCollector collector, int light, AvatarRenderState state, float yRot, float xRot) {
-		if (state.isInvisible || !CosmeticsManager.available()) return;
+		if (state.isInvisible || !Modules.COSMETICS.enabled()) return;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null) return;
 		Entity entity = mc.level.getEntity(state.id);
@@ -81,7 +81,7 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 //$$
 //$$ 	@Override
 //$$ 	public void render(PoseStack pose, MultiBufferSource buffers, int light, PlayerRenderState state, float yRot, float xRot) {
-//$$ 		if (state.isInvisible || !CosmeticsManager.available()) return;
+//$$ 		if (state.isInvisible || !Modules.COSMETICS.enabled()) return;
 //$$ 		Minecraft mc = Minecraft.getInstance();
 //$$ 		if (mc.level == null) return;
 //$$ 		Entity entity = mc.level.getEntity(state.id);
@@ -114,7 +114,7 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 //$$ 	@Override
 //$$ 	public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, float limbSwing, float limbSwingAmount,
 //$$ 		float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
-//$$ 		if (player.isInvisible() || !CosmeticsManager.available()) return;
+//$$ 		if (player.isInvisible() || !Modules.COSMETICS.enabled()) return;
 //$$ 		float seconds = ageInTicks / 20f;
 //$$ 		float movement = Math.min(1f, limbSwingAmount * 1.5f + (player.isFallFlying() ? 1f : 0f));
 //$$ 		ItemStack head = player.getItemBySlot(EquipmentSlot.HEAD);
@@ -154,7 +154,7 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 //$$ 	@Override
 //$$ 	public void render(AbstractClientPlayer player, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks,
 //$$ 		float netHeadYaw, float headPitch, float scale) {
-//$$ 		if (player.isInvisible() || !CosmeticsManager.available()) return;
+//$$ 		if (player.isInvisible() || !Modules.COSMETICS.enabled()) return;
 //$$ 		float seconds = ageInTicks / 20f;
 //$$ 		float movement = Math.min(1f, limbSwingAmount * 1.5f + (player.isFallFlying() ? 1f : 0f));
 //$$ 		ItemStack head = player.getItemBySlot(EquipmentSlot.HEAD);

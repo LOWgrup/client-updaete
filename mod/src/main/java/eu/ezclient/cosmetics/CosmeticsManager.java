@@ -125,8 +125,10 @@ public final class CosmeticsManager {
 	/** Was trägt dieser Spieler in diesem Platz? (null = nichts) */
 	public static @Nullable String equipped(UUID uuid, String slot) {
 		// nur noch Capes (und Skins) – Hüte, Flügel usw. werden nicht mehr angezeigt
-		if (!slot.equals("cape") || !Modules.COSMETICS.enabled()) return null;
+		if (!Modules.COSMETICS.enabled()) return null;
 		boolean own = isOwn(uuid);
+		if (slot.equals("pet")) return own && Modules.COSMETICS.showOwn.on() ? Modules.PLAN.pet() : null;
+		if (!slot.equals("cape")) return null;
 		// Bundled LOW CLIENT gift capes are installed into config/ezclient and work without a cosmetics server.
 		if (own && LocalLook.hasCape() && LocalLook.capeId().equals("local")) {
 			if (!Modules.COSMETICS.showOwn.on()) return null;
@@ -355,6 +357,13 @@ public final class CosmeticsManager {
 	}
 
 	private static byte[] get(String path) throws Exception {
+		// Mağaza petleri modun içinde geliyor, sunucu gerekmez
+		if (path.startsWith("/models/") || path.startsWith("/textures/pets/")) {
+			String name = path.substring(path.lastIndexOf('/') + 1);
+			try (var in = CosmeticsManager.class.getResourceAsStream("/assets/ezclient/pets/" + name)) {
+				if (in != null) return in.readAllBytes();
+			}
+		}
 		HttpRequest request = HttpRequest.newBuilder(URI.create(API + path)).timeout(Duration.ofSeconds(10)).GET().build();
 		HttpResponse<byte[]> response = HTTP.send(request, HttpResponse.BodyHandlers.ofByteArray());
 		if (response.statusCode() != 200) throw new IllegalStateException("HTTP " + response.statusCode() + " für " + path);
